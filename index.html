@@ -259,6 +259,26 @@
       color: rgba(255, 255, 255, 0.25);
     }
 
+    /* 二号机位 · 广西真龙（玄金国风） */
+    a.game-card { text-decoration: none; color: inherit; }
+    .cover-niugui {
+      background:
+        radial-gradient(circle at 28% 22%, rgba(243, 217, 153, 0.38), transparent 55%),
+        radial-gradient(circle at 82% 82%, rgba(184, 37, 37, 0.5), transparent 55%),
+        #120d08;
+    }
+    .cover-glyph {
+      font-size: 68px;
+      font-weight: 900;
+      font-family: "STKaiti", "KaiTi", "Songti SC", serif;
+      color: #f3d999;
+      text-shadow: 0 0 22px rgba(243, 217, 153, 0.45), 0 4px 10px rgba(0, 0, 0, 0.6);
+      transform: rotate(-6deg);
+      transition: transform 0.3s ease;
+      line-height: 1;
+    }
+    .game-card.playable:hover .cover-glyph { transform: rotate(0deg) scale(1.06); }
+
     .badge {
       position: absolute;
       top: 12px;
@@ -611,22 +631,22 @@
           </div>
         </article>
 
-        <article class="game-card locked">
-          <div class="card-cover cover-soon">
-            <span class="badge badge-soon">筹备中</span>
-            <span>✦</span>
+        <a class="game-card playable" id="cardNiugui" href="./niugui.html">
+          <div class="card-cover cover-niugui">
+            <span class="badge badge-live">可玩</span>
+            <div class="cover-glyph">龍</div>
           </div>
           <div class="card-body">
             <div>
-              <div class="card-title">霓虹扫雷</div>
-              <div class="card-desc">赛博质感经典排雷，支持长按插旗与首步防雷。</div>
+              <div class="card-title">广西真龙 · 玄金夜宴</div>
+              <div class="card-desc">河池牛鬼换玄金国风皮，四人一桌、黑桃 2/3 暗杠，古筝配乐，单机对 AI。</div>
             </div>
             <div class="card-footer">
-              <span>二号机位预定</span>
-              <span>敬请期待</span>
+              <span class="card-score">二号机位 · 单机</span>
+              <span class="play-tag">上桌开打 →</span>
             </div>
           </div>
-        </article>
+        </a>
 
         <article class="game-card locked">
           <div class="card-cover cover-soon">
