@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090910" />
+  <title>HSX ARCADE · 小游戏大厅</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23a855f7'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='system-ui,sans-serif' font-weight='800' font-size='26'%3EHSX%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-base: #090910;
+      --accent: #a855f7;
+      --accent-2: #38bdf8;
+      --accent-glow: rgba(168, 85, 247, 0.45);
+      --glass-bg: rgba(15, 16, 26, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-hover: rgba(255, 255, 255, 0.24);
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --board-bg: rgba(10, 11, 20, 0.72);
+      --cell-bg: rgba(255, 255, 255, 0.045);
+      --bg-grad-1: rgba(139, 92, 246, 0.22);
+      --bg-grad-2: rgba(56, 189, 248, 0.16);
+    }
+
+    body[data-theme="cyber"] {
+      --accent: #06b6d4;
+      --accent-2: #f43f5e;
+      --accent-glow: rgba(6, 182, 212, 0.45);
+      --bg-grad-1: rgba(6, 182, 212, 0.22);
+      --bg-grad-2: rgba(244, 63, 94, 0.18);
+    }
+
+    body[data-theme="gold"] {
+      --accent: #f59e0b;
+      --accent-2: #fb7185;
+      --accent-glow: rgba(245, 158, 11, 0.42);
+      --bg-grad-1: rgba(245, 158, 11, 0.20);
+      --bg-grad-2: rgba(234, 88, 12, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: var(--bg-base);
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.4s ease;
+    }
+
+    .bg-aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 20%, var(--bg-grad-1), transparent 46%),
+        radial-gradient(circle at 82% 78%, var(--bg-grad-2), transparent 48%),
+        linear-gradient(180deg, rgba(8, 9, 16, 0.42), rgba(8, 9, 16, 0.72));
+      transition: opacity 0.35s ease;
+    }
+
+    body.zen-mode .bg-aurora { opacity: 0.08; }
+    body.zen-mode .app-shell { opacity: 0; pointer-events: none; transform: scale(0.985); }
+
+    .zen-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(12, 13, 22, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-sub);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .zen-fab:hover { color: #fff; border-color: var(--accent); box-shadow: 0 0 14px var(--accent-glow); }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+      margin-bottom: 26px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: 0.6px; }
+    .brand-sub { font-size: 11px; color: var(--text-sub); letter-spacing: 1px; margin-top: 1px; }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--glass-hover); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0) scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+    .btn-primary:hover { filter: brightness(1.1); border-color: transparent; }
+
+    /* 视图切换 */
+    .view-hidden { display: none !important; }
+
+    /* 大厅区域 */
+    .hall-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 0 4px;
+    }
+    .hall-header h1 { font-size: 24px; font-weight: 800; letter-spacing: 0.4px; }
+    .hall-header p { font-size: 13px; color: var(--text-sub); margin-top: 4px; }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      position: relative;
+      border-radius: 20px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-card.playable { cursor: pointer; }
+    .game-card.playable:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 24px var(--accent-glow);
+    }
+    .game-card.locked { opacity: 0.62; }
+
+    .card-cover {
+      height: 152px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .cover-2048 {
+      background:
+        radial-gradient(circle at 25% 25%, rgba(168, 85, 247, 0.42), transparent 55%),
+        radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.35), transparent 55%),
+        #0e1020;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 46px);
+      gap: 8px;
+      transform: rotate(-6deg);
+      transition: transform 0.3s ease;
+    }
+    .game-card.playable:hover .mini-grid { transform: rotate(0deg) scale(1.06); }
+    .mini-tile {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .cover-soon {
+      background: linear-gradient(135deg, rgba(30, 32, 48, 0.8), rgba(14, 15, 24, 0.9));
+      font-size: 40px;
+      color: rgba(255, 255, 255, 0.25);
+    }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .badge-live {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .badge-soon {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-sub);
+    }
+
+    .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .card-title { font-size: 17px; font-weight: 800; }
+    .card-desc { font-size: 12.5px; color: var(--text-sub); line-height: 1.5; margin-top: 5px; }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .card-score strong { color: #fff; font-size: 13px; }
+    .play-tag { color: var(--accent-2); font-weight: 700; }
+
+    /* 2048 游戏页 */
+    .game-container {
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .game-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .game-head-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .score-group { display: flex; gap: 10px; }
+    .score-box {
+      position: relative;
+      min-width: 88px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      text-align: center;
+    }
+    .score-label { font-size: 10px; color: var(--text-sub); letter-spacing: 1px; text-transform: uppercase; }
+    .score-val { font-size: 20px; font-weight: 800; color: #fff; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .score-pop {
+      position: absolute;
+      right: 10px;
+      top: 4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-2);
+      pointer-events: none;
+      animation: floatUp 0.65s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.15); }
+    }
+
+    .game-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 12px;
+      border-radius: 22px;
+      background: var(--board-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      touch-action: none;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .board-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .grid-bg {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .grid-cell {
+      border-radius: 13px;
+      background: var(--cell-bg);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .tile-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    .tile {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.13s cubic-bezier(0.2, 0.85, 0.3, 1);
+      will-change: transform;
+      z-index: 10;
+    }
+
+    .tile-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .tile-new .tile-inner { animation: tileSpawn 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .tile-merge { z-index: 18; }
+    .tile-merge .tile-inner { animation: tilePop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes tileSpawn {
+      0% { transform: scale(0.35); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes tilePop {
+      0% { transform: scale(0.86); }
+      55% { transform: scale(1.13); }
+      100% { transform: scale(1); }
+    }
+
+    /* 各数字霓虹配色 */
+    .t-2 .tile-inner    { background: linear-gradient(135deg, rgba(51, 65, 85, 0.88), rgba(30, 41, 59, 0.92)); color: #e2e8f0; border-color: rgba(148, 163, 184, 0.35); }
+    .t-4 .tile-inner    { background: linear-gradient(135deg, rgba(49, 46, 129, 0.92), rgba(30, 27, 75, 0.96)); color: #e0e7ff; border-color: rgba(129, 140, 248, 0.45); box-shadow: 0 0 12px rgba(99, 102, 241, 0.25); }
+    .t-8 .tile-inner    { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border-color: rgba(147, 197, 253, 0.6); box-shadow: 0 0 16px rgba(59, 130, 246, 0.45); }
+    .t-16 .tile-inner   { background: linear-gradient(135deg, #0891b2, #0e7490); color: #fff; border-color: rgba(103, 232, 249, 0.65); box-shadow: 0 0 18px rgba(6, 182, 212, 0.5); }
+    .t-32 .tile-inner   { background: linear-gradient(135deg, #7c3aed, #5b21b6); color: #fff; border-color: rgba(196, 181, 253, 0.65); box-shadow: 0 0 20px rgba(139, 92, 246, 0.55); }
+    .t-64 .tile-inner   { background: linear-gradient(135deg, #c026d3, #86198f); color: #fff; border-color: rgba(240, 171, 252, 0.7); box-shadow: 0 0 22px rgba(217, 70, 239, 0.58); }
+    .t-128 .tile-inner  { background: linear-gradient(135deg, #e11d48, #9f1239); color: #fff; border-color: rgba(253, 164, 175, 0.75); box-shadow: 0 0 24px rgba(244, 63, 94, 0.62); }
+    .t-256 .tile-inner  { background: linear-gradient(135deg, #ea580c, #c2410c); color: #fff; border-color: rgba(253, 186, 116, 0.8); box-shadow: 0 0 26px rgba(249, 115, 22, 0.65); }
+    .t-512 .tile-inner  { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; border-color: rgba(253, 224, 71, 0.82); box-shadow: 0 0 28px rgba(245, 158, 11, 0.7); }
+    .t-1024 .tile-inner { background: linear-gradient(135deg, #10b981, #047857); color: #fff; border-color: rgba(167, 243, 208, 0.9); box-shadow: 0 0 30px rgba(16, 185, 129, 0.78); }
+    .t-2048 .tile-inner,
+    .t-super .tile-inner {
+      background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 34px rgba(236, 72, 153, 0.85), 0 0 18px rgba(245, 158, 11, 0.75);
+    }
+
+    .t-1024 .tile-inner::after,
+    .t-2048 .tile-inner::after,
+    .t-super .tile-inner::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+      animation: shimmer 2.4s infinite linear;
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .board-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(8, 10, 18, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+    .board-overlay h2 { font-size: 28px; font-weight: 800; }
+    .board-overlay p { font-size: 14px; color: var(--text-sub); }
+    .overlay-actions { display: flex; gap: 10px; margin-top: 6px; }
+
+    .game-hint {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 14px;
+      line-height: 1.6;
+    }
+
+    /* 壁纸弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 6, 12, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      border-radius: 20px;
+      background: rgba(16, 18, 30, 0.94);
+      border: 1px solid var(--glass-border);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-title { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+    .modal-desc { font-size: 12.5px; color: var(--text-sub); margin-bottom: 14px; line-height: 1.5; }
+    .modal-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .modal-input:focus { border-color: var(--accent); }
+    .modal-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-top: 10px; }
+
+    @media (max-width: 520px) {
+      .app-shell { padding: 14px 12px 54px; }
+      .topbar { padding: 12px 14px; margin-bottom: 18px; }
+      .board-wrap { padding: 10px; border-radius: 18px; }
+      .grid-bg { gap: 8px; }
+      .score-box { min-width: 74px; padding: 7px 10px; }
+      .score-val { font-size: 18px; }
+      .btn { padding: 7px 11px; font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="bg-aurora"></div>
+
+  <button class="zen-fab" id="zenBtn" title="快捷键 Alt+S" type="button">赏图 Alt+S</button>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" id="brandHome">
+        <div class="brand-dot">HSX</div>
+        <div>
+          <div class="brand-title">HSX ARCADE</div>
+          <div class="brand-sub">hsx.loc.cc · 私人小游戏大厅</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn" id="themeBtn" type="button">主题：紫夜星云</button>
+        <button class="btn" id="wpBtn" type="button">壁纸</button>
+      </div>
+    </header>
+
+    <!-- 游戏大厅 -->
+    <main id="hallView">
+      <div class="hall-header">
+        <div>
+          <h1>游戏大厅</h1>
+          <p>点开就能玩，后续新玩具会一格一格往里添。</p>
+        </div>
+      </div>
+
+      <section class="game-grid">
+        <article class="game-card playable" id="card2048">
+          <div class="card-cover cover-2048">
+            <span class="badge badge-live">可玩</span>
+            <div class="mini-grid">
+              <div class="mini-tile" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">64</div>
+              <div class="mini-tile" style="background:linear-gradient(135deg,#c026d3,#86198f);">128</div>
+              <div class="mini-tile" style="background:linear-gradient(135deg,#ea580c,#c2410c);">512</div>
+              <div class="mini-tile" style="background:linear-gradient(135deg,#f59e0b,#ec4899,#8b5cf6);">2048</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">2048 · 霓虹磨砂版</div>
+              <div class="card-desc">暗黑玻璃棋盘、粒子爆裂、合成音效、5 步撤销，电脑手机皆可划。</div>
+            </div>
+            <div class="card-footer">
+              <span class="card-score">最高分 <strong id="hallBest2048">0</strong></span>
+              <span class="play-tag">立即开玩 →</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card locked">
+          <div class="card-cover cover-soon">
+            <span class="badge badge-soon">筹备中</span>
+            <span>✦</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">霓虹扫雷</div>
+              <div class="card-desc">赛博质感经典排雷，支持长按插旗与首步防雷。</div>
+            </div>
+            <div class="card-footer">
+              <span>二号机位预定</span>
+              <span>敬请期待</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card locked">
+          <div class="card-cover cover-soon">
+            <span class="badge badge-soon">筹备中</span>
+            <span>◈</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">光轨贪吃蛇</div>
+              <div class="card-desc">流光拖尾与加速连击，几十秒一局的摸鱼神器。</div>
+            </div>
+            <div class="card-footer">
+              <span>三号机位预定</span>
+              <span>敬请期待</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card locked">
+          <div class="card-cover cover-soon">
+            <span class="badge badge-soon">筹备中</span>
+            <span>◎</span>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">五子棋 · 重制版</div>
+              <div class="card-desc">纯前端秒回 AI 对弈，暗黑棋盘颜值翻新。</div>
+            </div>
+            <div class="card-footer">
+              <span>四号机位预定</span>
+              <span>敬请期待</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- 2048 游戏界面 -->
+    <section class="game-container view-hidden" id="game2048View">
+      <div class="game-head">
+        <div class="game-head-left">
+          <button class="btn" id="backHallBtn" type="button">← 大厅</button>
+          <button class="btn" id="share2048Btn" title="复制 2048 直达链接" type="button">复制链接</button>
+        </div>
+        <div class="score-group">
+          <div class="score-box" id="scoreBox">
+            <div class="score-label">得分</div>
+            <div class="score-val" id="scoreVal">0</div>
+          </div>
+          <div class="score-box">
+            <div class="score-label">最高</div>
+            <div class="score-val" id="bestVal">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-toolbar">
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="undoBtn" type="button">撤销 (0)</button>
+          <button class="btn" id="soundBtn" type="button">音效：开</button>
+        </div>
+        <button class="btn btn-primary" id="restartBtn" type="button">新开一局</button>
+      </div>
+
+      <div class="board-wrap" id="boardWrap">
+        <div class="board-inner" id="boardInner">
+          <div class="grid-bg">
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+            <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+          </div>
+          <div class="tile-layer" id="tileLayer"></div>
+          <canvas class="fx-canvas" id="fxCanvas"></canvas>
+        </div>
+
+        <div class="board-overlay view-hidden" id="gameOverlay">
+          <h2 id="overlayTitle">游戏结束</h2>
+          <p id="overlayMsg">最终得分：0</p>
+          <div class="overlay-actions">
+            <button class="btn" id="overlaySecondaryBtn" type="button">撤销一步</button>
+            <button class="btn btn-primary" id="overlayPrimaryBtn" type="button">再来一局</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-hint">
+        方向键 / WASD / 滑动棋盘操作 · Z 键撤销 · 大数字压角落更容易合出 2048
+      </div>
+    </section>
+  </div>
+
+  <!-- 壁纸设置弹窗 -->
+  <div class="modal-backdrop view-hidden" id="wpModal">
+    <div class="modal-card">
+      <div class="modal-title">自定义背景壁纸</div>
+      <div class="modal-desc">可选择本地图片（保存在当前浏览器），或粘贴网络图床直链。</div>
+      <input class="modal-input" id="wpUrlInput" placeholder="粘贴图片链接 (https://...)" type="text" />
+      <input accept="image/*" id="wpFileInput" style="display:none;" type="file" />
+      <div class="modal-row">
+        <button class="btn" id="wpPickFileBtn" type="button">选本地图</button>
+        <button class="btn" id="wpClearBtn" type="button">恢复默认</button>
+        <button class="btn btn-primary" id="wpSaveUrlBtn" type="button">应用链接</button>
+        <button class="btn" id="wpCloseBtn" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const STORAGE_BEST = 'hsx_2048_best_v1';
+    const STORAGE_THEME = 'hsx_arcade_theme_v1';
+    const STORAGE_WP = 'hsx_arcade_wp_v1';
+    const STORAGE_SOUND = 'hsx_arcade_sound_v1';
+
+    const THEMES = [
+      { id: 'nebula', label: '紫夜星云' },
+      { id: 'cyber',  label: '赛博霓虹' },
+      { id: 'gold',   label: '暗金流光' }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+
+    const bgLayer = $('bgLayer');
+    const hallView = $('hallView');
+    const game2048View = $('game2048View');
+    const hallBest2048 = $('hallBest2048');
+    const themeBtn = $('themeBtn');
+    const zenBtn = $('zenBtn');
+    const share2048Btn = $('share2048Btn');
+
+    // 主题与壁纸初始化
+    let themeIdx = 0;
+    const savedTheme = localStorage.getItem(STORAGE_THEME);
+    if (savedTheme) {
+      const idx = THEMES.findIndex((t) => t.id === savedTheme);
+      if (idx >= 0) themeIdx = idx;
+    }
+
+    function applyTheme() {
+      const t = THEMES[themeIdx];
+      document.body.setAttribute('data-theme', t.id);
+      themeBtn.textContent = '主题：' + t.label;
+      localStorage.setItem(STORAGE_THEME, t.id);
+    }
+    applyTheme();
+
+    themeBtn.addEventListener('click', () => {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      applyTheme();
+    });
+
+    function applyWallpaper(src) {
+      if (src) {
+        bgLayer.style.backgroundImage = 'url("' + src.replace(/"/g, '%22') + '")';
+      } else {
+        bgLayer.style.backgroundImage = '';
+      }
+    }
+    applyWallpaper(localStorage.getItem(STORAGE_WP) || '');
+
+    // 纯净赏图
+    function toggleZen() {
+      document.body.classList.toggle('zen-mode');
+      zenBtn.textContent = document.body.classList.contains('zen-mode') ? '退出赏图 Alt+S' : '赏图 Alt+S';
+    }
+    zenBtn.addEventListener('click', toggleZen);
+
+    // 壁纸弹窗
+    const wpModal = $('wpModal');
+    const wpUrlInput = $('wpUrlInput');
+    const wpFileInput = $('wpFileInput');
+
+    $('wpBtn').addEventListener('click', () => {
+      const cur = localStorage.getItem(STORAGE_WP) || '';
+      wpUrlInput.value = cur.startsWith('http') ? cur : '';
+      wpModal.classList.remove('view-hidden');
+    });
+    $('wpCloseBtn').addEventListener('click', () => wpModal.classList.add('view-hidden'));
+    wpModal.addEventListener('click', (e) => {
+      if (e.target === wpModal) wpModal.classList.add('view-hidden');
+    });
+
+    $('wpSaveUrlBtn').addEventListener('click', () => {
+      const url = wpUrlInput.value.trim();
+      if (!url) return;
+      localStorage.setItem(STORAGE_WP, url);
+      applyWallpaper(url);
+      wpModal.classList.add('view-hidden');
+    });
+
+    $('wpClearBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_WP);
+      applyWallpaper('');
+      wpUrlInput.value = '';
+      wpModal.classList.add('view-hidden');
+    });
+
+    $('wpPickFileBtn').addEventListener('click', () => wpFileInput.click());
+    wpFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1920;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxW) {
+            h = Math.round(h * (maxW / w));
+            w = maxW;
+          }
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/jpeg', 0.86);
+          try { localStorage.setItem(STORAGE_WP, dataUrl); } catch (err) {}
+          applyWallpaper(dataUrl);
+          wpModal.classList.add('view-hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      wpFileInput.value = '';
+    });
+
+    // =====================
+    // Web Audio 合成音效
+    // =====================
+    let soundOn = localStorage.getItem(STORAGE_SOUND) !== '0';
+    let audioCtx = null;
+    const soundBtn = $('soundBtn');
+    function updateSoundBtn() {
+      soundBtn.textContent = soundOn ? '音效：开' : '音效：关';
+    }
+    updateSoundBtn();
+    soundBtn.addEventListener('click', () => {
+      soundOn = !soundOn;
+      localStorage.setItem(STORAGE_SOUND, soundOn ? '1' : '0');
+      updateSoundBtn();
+    });
+
+    function playTone(type, val) {
+      if (!soundOn) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'move') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(125, now + 0.05);
+          gain.gain.setValueAtTime(0.045, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'merge') {
+          const step = Math.min(11, Math.max(1, Math.round(Math.log2(val || 4))));
+          const baseFreq = 260 * Math.pow(1.09, step);
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.11);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+      } catch (err) {}
+    }
+
+    // =====================
+    // 粒子特效引擎
+    // =====================
+    const fxCanvas = $('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+    let fxRunning = false;
+
+    const TILE_COLORS = {
+      4: '#818cf8', 8: '#3b82f6', 16: '#06b6d4', 32: '#8b5cf6',
+      64: '#d946ef', 128: '#f43f5e', 256: '#f97316', 512: '#f59e0b',
+      1024: '#10b981', 2048: '#ec4899'
+    };
+
+    function resizeFx() {
+      const rect = fxCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fxCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      fxCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function spawnParticles(cx, cy, val) {
+      const color = TILE_COLORS[val] || '#f59e0b';
+      const count = val >= 128 ? 20 : 12;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const spd = 1.6 + Math.random() * 3.4;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 2.2 + Math.random() * 2.8,
+          alpha: 1,
+          color: color
+        });
+      }
+      if (!fxRunning) {
+        fxRunning = true;
+        requestAnimationFrame(tickFx);
+      }
+    }
+
+    function tickFx() {
+      const rect = fxCanvas.getBoundingClientRect();
+      fxCtx.clearRect(0, 0, rect.width, rect.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.94;
+        p.vy *= 0.94;
+        p.alpha -= 0.032;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        fxCtx.globalAlpha = p.alpha;
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+      fxCtx.globalAlpha = 1;
+      if (particles.length > 0) {
+        requestAnimationFrame(tickFx);
+      } else {
+        fxRunning = false;
+      }
+    }
+
+    // =====================
+    // 2048 核心逻辑
+    // =====================
+    const boardWrap = $('boardWrap');
+    const boardInner = $('boardInner');
+    const tileLayer = $('tileLayer');
+    const scoreBox = $('scoreBox');
+    const scoreVal = $('scoreVal');
+    const bestVal = $('bestVal');
+    const undoBtn = $('undoBtn');
+    const gameOverlay = $('gameOverlay');
+    const overlayTitle = $('overlayTitle');
+    const overlayMsg = $('overlayMsg');
+    const overlayPrimaryBtn = $('overlayPrimaryBtn');
+    const overlaySecondaryBtn = $('overlaySecondaryBtn');
+
+    let grid = [];
+    let score = 0;
+    let best = parseInt(localStorage.getItem(STORAGE_BEST) || '0', 10) || 0;
+    let history = [];
+    let nextTileId = 1;
+    let wonAlready = false;
+    let gameActive = false;
+    let tileDomMap = new Map();
+
+    hallBest2048.textContent = best;
+    bestVal.textContent = best;
+
+    function getMetrics() {
+      const size = boardInner.clientWidth || 320;
+      const gap = window.innerWidth <= 520 ? 8 : 10;
+      const cell = (size - gap * 3) / 4;
+      return { size, gap, cell };
+    }
+
+    function cellPos(r, c, m) {
+      return { x: c * (m.cell + m.gap), y: r * (m.cell + m.gap) };
+    }
+
+    function tileFontSize(val, cell) {
+      if (val >= 1000) return Math.round(cell * 0.28);
+      if (val >= 100) return Math.round(cell * 0.34);
+      return Math.round(cell * 0.42);
+    }
+
+    function tileClass(val) {
+      return val <= 2048 ? 't-' + val : 't-super';
+    }
+
+    function createTileEl(tile, extraClass) {
+      const m = getMetrics();
+      const pos = cellPos(tile.r, tile.c, m);
+      const el = document.createElement('div');
+      el.className = 'tile ' + tileClass(tile.val) + (extraClass ? ' ' + extraClass : '');
+      el.style.width = m.cell + 'px';
+      el.style.height = m.cell + 'px';
+      el.style.fontSize = tileFontSize(tile.val, m.cell) + 'px';
+      el.style.transform = 'translate3d(' + pos.x + 'px,' + pos.y + 'px,0)';
+      const inner = document.createElement('div');
+      inner.className = 'tile-inner';
+      inner.textContent = tile.val;
+      el.appendChild(inner);
+      tileLayer.appendChild(el);
+      return el;
+    }
+
+    function layoutAllTiles() {
+      const m = getMetrics();
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const t = grid[r][c];
+          if (!t) continue;
+          const el = tileDomMap.get(t.id);
+          if (!el) continue;
+          const pos = cellPos(r, c, m);
+          el.style.width = m.cell + 'px';
+          el.style.height = m.cell + 'px';
+          el.style.fontSize = tileFontSize(t.val, m.cell) + 'px';
+          el.style.transform = 'translate3d(' + pos.x + 'px,' + pos.y + 'px,0)';
+        }
+      }
+      resizeFx();
+    }
+
+    function clearDying() {
+      const dying = tileLayer.querySelectorAll('.tile-dying');
+      for (let i = 0; i < dying.length; i++) dying[i].remove();
+    }
+
+    function syncFullDom() {
+      tileLayer.innerHTML = '';
+      tileDomMap.clear();
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const t = grid[r][c];
+          if (t) {
+            tileDomMap.set(t.id, createTileEl(t, ''));
+          }
+        }
+      }
+    }
+
+    function updateHud(added) {
+      scoreVal.textContent = score;
+      if (score > best) {
+        best = score;
+        localStorage.setItem(STORAGE_BEST, String(best));
+      }
+      bestVal.textContent = best;
+      hallBest2048.textContent = best;
+      undoBtn.textContent = '撤销 (' + history.length + ')';
+
+      if (added > 0) {
+        const pop = document.createElement('div');
+        pop.className = 'score-pop';
+        pop.textContent = '+' + added;
+        scoreBox.appendChild(pop);
+        setTimeout(() => pop.remove(), 660);
+      }
+    }
+
+    function spawnRandom() {
+      const empty = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          if (!grid[r][c]) empty.push({ r, c });
+        }
+      }
+      if (!empty.length) return;
+      const pick = empty[Math.floor(Math.random() * empty.length)];
+      const tile = {
+        id: nextTileId++,
+        val: Math.random() < 0.9 ? 2 : 4,
+        r: pick.r,
+        c: pick.c
+      };
+      grid[pick.r][pick.c] = tile;
+      tileDomMap.set(tile.id, createTileEl(tile, 'tile-new'));
+    }
+
+    function initGame() {
+      grid = [
+        [null, null, null, null],
+        [null, null, null, null],
+        [null, null, null, null],
+        [null, null, null, null]
+      ];
+      score = 0;
+      history = [];
+      wonAlready = false;
+      gameOverlay.classList.add('view-hidden');
+      tileLayer.innerHTML = '';
+      tileDomMap.clear();
+      spawnRandom();
+      spawnRandom();
+      updateHud(0);
+      resizeFx();
+    }
+
+    function cloneState() {
+      return {
+        score: score,
+        grid: grid.map((row) => row.map((t) => (t ? { id: t.id, val: t.val, r: t.r, c: t.c } : null)))
+      };
+    }
+
+    function undoMove() {
+      if (!history.length) return;
+      const prev = history.pop();
+      grid = prev.grid;
+      score = prev.score;
+      gameOverlay.classList.add('view-hidden');
+      syncFullDom();
+      updateHud(0);
+    }
+
+    function canMove() {
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const t = grid[r][c];
+          if (!t) return true;
+          if (r < 3 && grid[r + 1][c] && grid[r + 1][c].val === t.val) return true;
+          if (c < 3 && grid[r][c + 1] && grid[r][c + 1].val === t.val) return true;
+        }
+      }
+      return false;
+    }
+
+    function showOverlay(isWin) {
+      if (isWin) {
+        overlayTitle.textContent = '达成 2048！';
+        overlayMsg.textContent = '当前得分：' + score + '，还可以继续冲更高分。';
+        overlayPrimaryBtn.textContent = '继续挑战';
+        overlaySecondaryBtn.textContent = '新开一局';
+        overlayPrimaryBtn.onclick = () => gameOverlay.classList.add('view-hidden');
+        overlaySecondaryBtn.onclick = () => initGame();
+      } else {
+        overlayTitle.textContent = '棋局已满';
+        overlayMsg.textContent = '本局得分：' + score + ' · 最高纪录：' + best;
+        overlayPrimaryBtn.textContent = '再来一局';
+        overlaySecondaryBtn.textContent = '撤销一步';
+        overlayPrimaryBtn.onclick = () => initGame();
+        overlaySecondaryBtn.onclick = () => undoMove();
+      }
+      gameOverlay.classList.remove('view-hidden');
+    }
+
+    function move(dir) {
+      if (!gameActive || !gameOverlay.classList.contains('view-hidden')) return;
+      clearDying();
+
+      const snapshot = cloneState();
+      const vectors = {
+        up:    { dr: -1, dc: 0 },
+        down:  { dr: 1,  dc: 0 },
+        left:  { dr: 0,  dc: -1 },
+        right: { dr: 0,  dc: 1 }
+      };
+      const v = vectors[dir];
+      const rows = [0, 1, 2, 3];
+      const cols = [0, 1, 2, 3];
+      if (v.dr === 1) rows.reverse();
+      if (v.dc === 1) cols.reverse();
+
+      const mergedFlags = [
+        [false, false, false, false],
+        [false, false, false, false],
+        [false, false, false, false],
+        [false, false, false, false]
+      ];
+
+      let moved = false;
+      let addedScore = 0;
+      let maxMerged = 0;
+      const m = getMetrics();
+      const mergesToCreate = [];
+
+      for (let ri = 0; ri < 4; ri++) {
+        for (let ci = 0; ci < 4; ci++) {
+          const r = rows[ri];
+          const c = cols[ci];
+          const tile = grid[r][c];
+          if (!tile) continue;
+
+          let nr = r;
+          let nc = c;
+          while (true) {
+            const tr = nr + v.dr;
+            const tc = nc + v.dc;
+            if (tr < 0 || tr > 3 || tc < 0 || tc > 3) break;
+            if (!grid[tr][tc]) {
+              nr = tr;
+              nc = tc;
+            } else if (grid[tr][tc].val === tile.val && !mergedFlags[tr][tc]) {
+              nr = tr;
+              nc = tc;
+              break;
+            } else {
+              break;
+            }
+          }
+
+          if (nr === r && nc === c) continue;
+          moved = true;
+          const el = tileDomMap.get(tile.id);
+
+          if (grid[nr][nc]) {
+            const target = grid[nr][nc];
+            const targetEl = tileDomMap.get(target.id);
+            const newVal = tile.val * 2;
+
+            grid[r][c] = null;
+            const mergedTile = { id: nextTileId++, val: newVal, r: nr, c: nc };
+            grid[nr][nc] = mergedTile;
+            mergedFlags[nr][nc] = true;
+
+            addedScore += newVal;
+            if (newVal > maxMerged) maxMerged = newVal;
+
+            const dest = cellPos(nr, nc, m);
+            if (el) {
+              el.classList.add('tile-dying');
+              el.style.transform = 'translate3d(' + dest.x + 'px,' + dest.y + 'px,0)';
+              tileDomMap.delete(tile.id);
+            }
+            if (targetEl) {
+              targetEl.classList.add('tile-dying');
+              tileDomMap.delete(target.id);
+            }
+
+            mergesToCreate.push({ tile: mergedTile, cx: dest.x + m.cell / 2, cy: dest.y + m.cell / 2 });
+          } else {
+            grid[r][c] = null;
+            tile.r = nr;
+            tile.c = nc;
+            grid[nr][nc] = tile;
+
+            if (el) {
+              const dest = cellPos(nr, nc, m);
+              el.style.transform = 'translate3d(' + dest.x + 'px,' + dest.y + 'px,0)';
+            }
+          }
+        }
+      }
+
+      if (!moved) return;
+
+      history.push(snapshot);
+      if (history.length > 5) history.shift();
+
+      score += addedScore;
+      updateHud(addedScore);
+
+      if (maxMerged > 0) {
+        playTone('merge', maxMerged);
+      } else {
+        playTone('move', 0);
+      }
+
+      setTimeout(() => {
+        clearDying();
+        for (let i = 0; i < mergesToCreate.length; i++) {
+          const item = mergesToCreate[i];
+          if (grid[item.tile.r][item.tile.c] && grid[item.tile.r][item.tile.c].id === item.tile.id) {
+            tileDomMap.set(item.tile.id, createTileEl(item.tile, 'tile-merge'));
+            spawnParticles(item.cx, item.cy, item.tile.val);
+          }
+        }
+        spawnRandom();
+
+        if (!wonAlready && maxMerged >= 2048) {
+          wonAlready = true;
+          setTimeout(() => showOverlay(true), 240);
+        } else if (!canMove()) {
+          setTimeout(() => showOverlay(false), 260);
+        }
+      }, 125);
+    }
+
+    // =====================
+    // 独立路由（支持 #2048 直达与浏览器前进后退）
+    // =====================
+    let initialized2048 = false;
+
+    function show2048View() {
+      hallView.classList.add('view-hidden');
+      game2048View.classList.remove('view-hidden');
+      gameActive = true;
+      document.title = '2048 · HSX ARCADE';
+      requestAnimationFrame(() => {
+        if (!initialized2048) {
+          initialized2048 = true;
+          initGame();
+        } else {
+          layoutAllTiles();
+        }
+      });
+    }
+
+    function showHallView() {
+      gameActive = false;
+      game2048View.classList.add('view-hidden');
+      hallView.classList.remove('view-hidden');
+      document.title = 'HSX ARCADE · 小游戏大厅';
+      hallBest2048.textContent = best;
+    }
+
+    function syncRoute() {
+      const hash = (window.location.hash || '').toLowerCase();
+      if (hash === '#2048' || hash === '#/2048') {
+        show2048View();
+      } else {
+        showHallView();
+      }
+    }
+
+    function go2048() {
+      if (window.location.hash.toLowerCase() !== '#2048') {
+        window.location.hash = '#2048';
+      } else {
+        show2048View();
+      }
+    }
+
+    function goHall() {
+      if (window.location.hash) {
+        if (window.history && window.history.pushState) {
+          window.history.pushState(null, '', window.location.pathname + window.location.search);
+          showHallView();
+        } else {
+          window.location.hash = '';
+        }
+      } else {
+        showHallView();
+      }
+    }
+
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+
+    $('card2048').addEventListener('click', go2048);
+    $('backHallBtn').addEventListener('click', goHall);
+    $('brandHome').addEventListener('click', goHall);
+    $('restartBtn').addEventListener('click', initGame);
+    undoBtn.addEventListener('click', undoMove);
+
+    share2048Btn.addEventListener('click', () => {
+      const url = window.location.origin + window.location.pathname + '#2048';
+      const done = () => {
+        share2048Btn.textContent = '已复制';
+        setTimeout(() => { share2048Btn.textContent = '复制链接'; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(() => {
+          window.prompt('复制下面链接发给朋友：', url);
+        });
+      } else {
+        window.prompt('复制下面链接发给朋友：', url);
+      }
+    });
+
+    // 键盘事件
+    window.addEventListener('keydown', (e) => {
+      if (e.altKey && (e.key === 's' || e.key === 'S')) {
+        e.preventDefault();
+        toggleZen();
+        return;
+      }
+      if (!wpModal.classList.contains('view-hidden')) return;
+      if (!gameActive) return;
+
+      const map = {
+        ArrowUp: 'up', w: 'up', W: 'up',
+        ArrowDown: 'down', s: 'down', S: 'down',
+        ArrowLeft: 'left', a: 'left', A: 'left',
+        ArrowRight: 'right', d: 'right', D: 'right'
+      };
+      if (map[e.key]) {
+        e.preventDefault();
+        move(map[e.key]);
+      } else if (e.key === 'z' || e.key === 'Z') {
+        undoMove();
+      }
+    });
+
+    // 触屏与鼠标拖拽
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+
+    function handleSwipe(dx, dy) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      if (Math.abs(dx) > Math.abs(dy)) {
+        move(dx > 0 ? 'right' : 'left');
+      } else {
+        move(dy > 0 ? 'down' : 'up');
+      }
+    }
+
+    boardWrap.addEventListener('touchstart', (e) => {
+      if (!e.touches.length) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    boardWrap.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      handleSwipe(e.changedTouches[0].clientX - startX, e.changedTouches[0].clientY - startY);
+    }, { passive: true });
+
+    boardWrap.addEventListener('mousedown', (e) => {
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      handleSwipe(e.clientX - startX, e.clientY - startY);
+    });
+
+    window.addEventListener('resize', () => {
+      if (gameActive) layoutAllTiles();
+    });
+
+    // 首次进入按 URL 哈希定位视图
+    syncRoute();
+  })();
+  </script>
+</body>
+</html>
