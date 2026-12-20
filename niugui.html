@@ -2117,7 +2117,7 @@
       <li><strong>54 张牌堆与开局仪式</strong>：随机 1 人抽 1 张按点数逆时针数位（抽牌人算第 1 位，A=1..K=13，大小王=1），随后放回牌堆重洗，从定好的起始位逆时针发完 54 张（14 / 14 / 13 / 13）。</li>
       <li><strong>本地大小顺序</strong>：<code>大王 &gt; 小王 &gt; 3 &gt; 2 &gt; A &gt; K &gt; Q &gt; J &gt; 10 &gt; 9 &gt; 8 &gt; 7 &gt; 6 &gt; 5 &gt; 4</code>；同点比花色 <code>♠ &gt; ♥ &gt; ♣ &gt; ♦</code>。<strong>♦4</strong> 最小且先手，首手必带 ♦4。</li>
       <li><strong>真龙与双龙（严格防剧透）</strong>：<code>♠2</code> 与 <code>♠3</code> 为真龙牌，仅在实际打出到牌桌时才亮明身份；AI 严禁偷看暗牌。牌局打至 3 人出完手牌才结算，绝不提前剧透。</li>
-      <li><strong>合法牌型</strong>：单张、对子（大小王仅单出）、五张牌（<code>同花顺 &gt; 铁支 &gt; 葫芦 &gt; 同花 &gt; 顺子</code>）。三张不可单出。支持<strong>鼠标/手指左右滑动批量选牌</strong>与<strong>点数/花色理牌</strong>。</li>
+      <li><strong>合法牌型</strong>：单张、对子、三张、四张（大小王仅单出）、五张牌（<code>同花顺 &gt; 铁支 &gt; 葫芦 &gt; 同花 &gt; 顺子</code>）。纯三张、纯四张均可单出（同张数比大小，四张不算炸弹；也可带一张凑五张铁支）。支持<strong>鼠标/手指左右滑动批量选牌</strong>与<strong>点数/花色理牌</strong>。</li>
       <li><strong>积分结算</strong>：2v2（1+2 大胜 ±2 / 1+3 小胜 ±1 / 1+4 平局 0）；1v3 双龙（头游双龙大胜 +9/-3、二三游平局 0、末游双龙折戟 -6/+2）。</li>
     </ul>
   </div>
@@ -2141,7 +2141,7 @@
       <div>
         <div class="ol-label" style="margin-bottom:4px;">你的昵称（微信群开黑显示）</div>
         <div class="ol-field-row">
-          <input class="ol-input" id="olNickname" maxlength="10" placeholder="例如：老黄 / 玩家1" />
+          <input class="ol-input" id="olNickname" maxlength="10" placeholder="留空则按座次显示 玩家1~4" />
         </div>
       </div>
 
@@ -2690,8 +2690,29 @@
       };
     }
 
-    if (len === 3) return { valid: false, reason: '三张不可单出（请凑五张葫芦）' };
-    if (len === 4) return { valid: false, reason: '四张不可单出（请带一张凑铁支）' };
+    if (len === 3) {
+      if (cards.some(c => c.isJoker)) return { valid: false, reason: '大小王只能单出，不能凑三张' };
+      if (cards[0].val !== cards[1].val || cards[1].val !== cards[2].val) {
+        return { valid: false, reason: '三张点数需相同（或凑五张顺子/同花/葫芦）' };
+      }
+      return {
+        valid: true, type: 'triple', shortName: '三张',
+        name: `三张 · 三${cards[0].label}`,
+        count: 3, subRank: 0, keyPowers: [Math.max(cards[0].power, cards[1].power, cards[2].power)]
+      };
+    }
+    if (len === 4) {
+      if (cards.some(c => c.isJoker)) return { valid: false, reason: '大小王只能单出，不能凑四张' };
+      const v0 = cards[0].val;
+      if (!cards.every(c => c.val === v0)) {
+        return { valid: false, reason: '四张点数需相同（纯四张单出，或带一张凑五张铁支）' };
+      }
+      return {
+        valid: true, type: 'quad', shortName: '四张',
+        name: `四张 · 四${cards[0].label}`,
+        count: 4, subRank: 0, keyPowers: [Math.max(...cards.map(c => c.power))]
+      };
+    }
 
     if (len === 5) {
       if (cards.some(c => c.isJoker)) return { valid: false, reason: '大小王只能单出，不能编入五张牌' };
@@ -2746,7 +2767,7 @@
       return { valid: false, reason: '这五张牌不是合法牌型' };
     }
 
-    return { valid: false, reason: '仅支持单张、对子或五张牌' };
+    return { valid: false, reason: '仅支持单张、对子、三张、四张或五张牌' };
   }
 
   function canBeat(cand, target) {
@@ -2787,6 +2808,38 @@
         for (let i = 0; i < list.length; i++) {
           for (let j = i + 1; j < list.length; j++) pushIfOk([list[i], list[j]]);
         }
+      }
+    }
+
+    if ((!targetEval || targetEval.count === 3) && hand.length >= 3) {
+      const byVal = new Map();
+      for (const c of sorted) {
+        if (c.isJoker) continue;
+        if (!byVal.has(c.val)) byVal.set(c.val, []);
+        byVal.get(c.val).push(c);
+      }
+      for (const list of byVal.values()) {
+        if (list.length >= 3) {
+          for (let i = 0; i < list.length; i++) {
+            for (let j = i + 1; j < list.length; j++) {
+              for (let k = j + 1; k < list.length; k++) {
+                pushIfOk([list[i], list[j], list[k]]);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    if ((!targetEval || targetEval.count === 4) && hand.length >= 4) {
+      const byVal = new Map();
+      for (const c of sorted) {
+        if (c.isJoker) continue;
+        if (!byVal.has(c.val)) byVal.set(c.val, []);
+        byVal.get(c.val).push(c);
+      }
+      for (const list of byVal.values()) {
+        if (list.length === 4) pushIfOk(list.slice(0, 4));
       }
     }
 
@@ -3114,11 +3167,11 @@
         const tag = (cards.some(c => c.isSpade2) ? '♠2' : '') + (cards.some(c => c.isSpade3) ? '♠3' : '');
         showBanner(`${dragonSealSvg()} 真龙现世！${playerLabelHtml(playerIdx)} 亮出 ${tag}`, true, 2000);
       }
-    } else if (ev.count === 5 || (ev.count === 1 && cards[0].isJoker)) {
+    } else if (ev.count === 5 || ev.count === 4 || (ev.count === 1 && cards[0].isJoker)) {
       audio.combo();
       triggerTableRipple(false);
       spawnSparks('#fce7a8', '#d9b36c');
-      const label = ev.count === 5
+      const label = (ev.count === 5 || ev.count === 4)
         ? `${playerLabelHtml(playerIdx)} · ${ev.shortName}`
         : `${playerLabelHtml(playerIdx)} · ${cards[0].label}压场`;
       showBanner(label, ev.subRank >= 4, 1500);
@@ -3217,7 +3270,7 @@
 
       if (state.lastPlay && isPubliclyKnownTeammate(p, state.lastPlay.player)) {
         const tp = state.lastPlay.evalResult.keyPowers[0];
-        if (state.hands[p].length > 2 && (state.lastPlay.evalResult.count === 5 || tp >= 140)) {
+        if (state.hands[p].length > 2 && (state.lastPlay.evalResult.count === 5 || state.lastPlay.evalResult.count === 4 || state.lastPlay.evalResult.count === 3 || tp >= 140)) {
           executePass(p);
           return;
         }
@@ -3226,8 +3279,12 @@
       let chosen = moves[0];
       if (!targetEval) {
         const fives = moves.filter(m => m.ev.count === 5 && m.ev.subRank <= 3);
+        const quads = moves.filter(m => m.ev.count === 4 && m.ev.keyPowers[0] < 150 && !m.cards.some(c => c.isDragon));
+        const triples = moves.filter(m => m.ev.count === 3 && m.ev.keyPowers[0] < 150 && !m.cards.some(c => c.isDragon));
         const pairs = moves.filter(m => m.ev.count === 2 && m.ev.keyPowers[0] < 150);
         if (fives.length > 0) chosen = fives[0];
+        else if (quads.length > 0) chosen = quads[0];
+        else if (triples.length > 0) chosen = triples[0];
         else if (pairs.length > 0) chosen = pairs[0];
         else chosen = moves[0];
       } else {
@@ -3899,7 +3956,7 @@
     localNames: ['玩家1', '玩家2', '玩家3', '玩家4'],
     turnDeadline: 0,
     serverOffsetMs: 0,
-    lastTableSig: ['', '', '', ''],
+    lastTableSig: ['__init__', '__init__', '__init__', '__init__'],
     lastRitualSig: '',
     pingTimer: null,
     reconnectTimer: null,
@@ -4341,11 +4398,11 @@
         } else {
           showBanner(`${dragonSealSvg()} 真龙现世！${playerLabelHtml(loc)} 亮出 ${(ev.dragonTags || []).join(' ')}`, true, 2000);
         }
-      } else if (ev.ev && (ev.ev.count === 5 || (ev.ev.count === 1 && ev.cards && ev.cards[0].isJoker))) {
+      } else if (ev.ev && (ev.ev.count === 5 || ev.ev.count === 4 || (ev.ev.count === 1 && ev.cards && ev.cards[0].isJoker))) {
         audio.combo();
         triggerTableRipple(false);
         spawnSparks('#fce7a8', '#d9b36c');
-        const lbl = ev.ev.count === 5
+        const lbl = (ev.ev.count === 5 || ev.ev.count === 4)
           ? `${playerLabelHtml(loc)} · ${ev.ev.shortName}`
           : `${playerLabelHtml(loc)} · ${ev.cards[0].label}压场`;
         showBanner(lbl, ev.ev.subRank >= 4, 1500);
@@ -4374,9 +4431,12 @@
       return;
     }
 
-    const nameInput = document.getElementById('olNickname').value.trim();
-    const myName = nameInput || '玩家';
-    try { localStorage.setItem(OL_STORAGE_NAME, myName); } catch (e) {}
+    const rawName = document.getElementById('olNickname').value.trim();
+    const myName = rawName === '玩家' ? '' : rawName;
+    try {
+      if (myName) localStorage.setItem(OL_STORAGE_NAME, myName);
+      else localStorage.removeItem(OL_STORAGE_NAME);
+    } catch (e) {}
 
     showOlError('');
     net.manualClose = false;
@@ -4603,8 +4663,10 @@
 
     // 恢复本地昵称与服务器地址，并解析 ?ws=... 和 ?room=...
     try {
-      const savedName = localStorage.getItem(OL_STORAGE_NAME);
+      const rawSavedName = localStorage.getItem(OL_STORAGE_NAME);
+      const savedName = (rawSavedName && rawSavedName.trim() !== '玩家') ? rawSavedName.trim() : '';
       if (savedName) document.getElementById('olNickname').value = savedName;
+      else if (rawSavedName === '玩家') localStorage.removeItem(OL_STORAGE_NAME);
       const params = new URLSearchParams(window.location.search);
       const wsParam = params.get('ws');
       if (wsParam) saveConfiguredEndpoint(wsParam);
