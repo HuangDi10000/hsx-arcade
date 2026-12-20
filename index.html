@@ -279,6 +279,21 @@
     }
     .game-card.playable:hover .cover-glyph { transform: rotate(0deg) scale(1.06); }
 
+    /* AI 实战词卡（蓝紫灯火） */
+    .cover-aivocab {
+      background:
+        radial-gradient(circle at 28% 22%, rgba(56, 189, 248, 0.40), transparent 55%),
+        radial-gradient(circle at 82% 82%, rgba(168, 85, 247, 0.45), transparent 55%),
+        #0b1020;
+    }
+    .cover-aivocab .cover-glyph-ai {
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 56px;
+      letter-spacing: -2px;
+      color: #a5f3fc;
+      text-shadow: 0 0 22px rgba(56, 189, 248, 0.5), 0 4px 10px rgba(0, 0, 0, 0.6);
+    }
+
     .badge {
       position: absolute;
       top: 12px;
@@ -644,6 +659,23 @@
             <div class="card-footer">
               <span class="card-score">二号机位 · 单机</span>
               <span class="play-tag">上桌开打 →</span>
+            </div>
+          </div>
+        </a>
+
+        <a class="game-card playable" id="cardAivocab" href="./ai-vocab">
+          <div class="card-cover cover-aivocab">
+            <span class="badge badge-live">可玩</span>
+            <div class="cover-glyph cover-glyph-ai">AI</div>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">AI 实战词卡 · 铁面考官</div>
+              <div class="card-desc">24 个 AI 术语，缺字填空、整词盲拼、听音拼写，5 天递进自动排课。</div>
+            </div>
+            <div class="card-footer">
+              <span class="card-score">学习 · 24 词</span>
+              <span class="play-tag">立即开考 →</span>
             </div>
           </div>
         </a>
