@@ -92,10 +92,25 @@
     z-index: 1;
     display: flex;
     flex-direction: column;
-    width: 100vw;
-    height: 100dvh;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
   }
+
+  /* 强制 90° 横屏容器（专治 iOS Safari 锁竖屏 / 微信内置浏览器） */
+  body.force-landscape {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--lvw, 100dvh);
+    height: var(--lvh, 100dvw);
+    transform: rotate(90deg) translateY(-100%);
+    transform-origin: top left;
+    overflow: hidden;
+  }
+
+  /* 桌面大屏默认隐藏横屏切换按钮，仅移动端显示 */
+  #btnRotate { display: none; }
 
   /* 顶部玄金 HUD */
   .top-hud {
@@ -1184,6 +1199,7 @@
 
   /* ================= 紧凑视口适配 ================= */
   @media (max-width: 900px) {
+    #btnRotate { display: inline-flex; }
     :root { --hud-h: 40px; }
     .top-hud { padding: 0 8px; }
     .brand-title { font-size: 12px; }
@@ -1376,215 +1392,308 @@
     }
   }
 
-  /* ================= 手机横屏独立排版（针对 844×390 / 932×430 等矮屏） ================= */
-  @media (max-height: 520px) and (orientation: landscape) {
-    :root { --hud-h: 32px; }
+  /* ================= 手机横屏独立排版（真横屏 + 强制90°横屏统一驱动） ================= */
+  body.landscape-mode { --hud-h: 32px; }
+  body.landscape-mode #btnRotate { display: inline-flex; }
 
-    /* 1. 顶栏压成单行 32px，左右留安全区 */
-    .top-hud {
-      height: 32px;
-      flex-wrap: nowrap;
-      padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
-      gap: 6px;
-    }
-    .hud-left { flex: 0 1 auto; gap: 6px; }
-    .brand-title { font-size: 11.5px; letter-spacing: 0.6px; }
-    .hud-pill { padding: 1px 7px; font-size: 10px; }
-    .hud-actions { flex: 0 0 auto; gap: 4px; overflow: visible; }
-    .hud-btn { height: 23px; padding: 0 7px; font-size: 10.5px; gap: 3px; border-radius: 6px; }
-    .hud-btn .ui-ico { width: 11.5px; height: 11.5px; }
-
-    /* 2. 记牌器撤出纵向流：左上角悬浮紧凑胶囊，点开改居中浮层 */
-    .tracker-dock {
-      position: fixed;
-      top: 35px;
-      left: max(10px, env(safe-area-inset-left));
-      width: auto;
-      padding: 0;
-      gap: 4px;
-      background: transparent;
-      border-bottom: none;
-      pointer-events: none;
-      z-index: 48;
-      justify-content: flex-start;
-    }
-    .tracker-bar {
-      pointer-events: auto;
-      padding: 2px 5px;
-      gap: 4px;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
-    }
-    #btnToggleHistory { pointer-events: auto; }
-    .tracker-toggle-btn { height: 21px; padding: 0 6px; font-size: 10px; gap: 3px; }
-    .tracker-toggle-btn .ui-ico { width: 11px; height: 11px; }
-    .dragon-seals { padding-right: 0; border-right: none; gap: 3px; }
-    .dragon-chip { height: 21px; padding: 0 5px; font-size: 10px; }
-
-    .tracker-bar:not(.collapsed) .tracker-cells {
-      position: fixed;
-      top: 62px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 3px;
-      padding: 5px 8px;
-      max-width: calc(100vw - 24px);
-      background: var(--glass-strong);
-      border: 1px solid rgba(217, 179, 108, 0.55);
-      border-radius: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.88);
-      z-index: 70;
-      overflow-x: auto;
-    }
-    .t-cell { min-width: 24px; padding: 2px 3px; }
-    .t-rank { font-size: 9.5px; }
-    .t-cnt { font-size: 10.5px; }
-
-    .history-drawer {
-      top: 62px;
-      right: max(10px, env(safe-area-inset-right));
-      width: 250px;
-      max-height: calc(100dvh - 76px);
-    }
-
-    /* 3. 牌桌紧凑背景 */
-    .banquet-table-outer {
-      width: min(68vw, 560px);
-      height: min(56vh, 198px);
-      top: 42%;
-      border-radius: 100px;
-      padding: 7px;
-    }
-    .banquet-table-fret { border-radius: 93px; padding: 4px; }
-    .banquet-table-surface { border-radius: 89px; }
-    .corner-filigree { width: 22px; height: 22px; }
-    .cf-tl { top: 8px; left: 30px; }
-    .cf-tr { top: 8px; right: 30px; }
-    .cf-bl { bottom: 8px; left: 30px; }
-    .cf-br { bottom: 8px; right: 30px; }
-    .table-watermark { top: 9%; font-size: 9px; letter-spacing: 3px; }
-    .compass-hub, .compass-svg { width: 72px; height: 72px; }
-    .compass-label { font-size: 9px; }
-
-    /* 4. 顶部玩家3 单行极薄铭牌 + 紧贴出牌区 */
-    .seat-cluster-top { top: 3px; gap: 3px; }
-    .seat-cluster-top .seat-card {
-      min-width: 0;
-      padding: 3px 8px 3px 4px;
-      border-radius: 10px;
-      gap: 6px;
-    }
-    .seat-cluster-top .avatar-wrap { width: 24px; height: 24px; }
-    .seat-cluster-top .avatar-svg-box { width: 22px; height: 22px; }
-    .seat-cluster-top .seat-info { flex-direction: row; align-items: center; gap: 6px; }
-    .seat-cluster-top .seat-name-row { font-size: 11px; }
-    .seat-cluster-top .seat-meta-row { font-size: 10px; gap: 4px; }
-    .seat-cluster-top .badge-tray { width: auto; }
-
-    /* 5. 左右玩家4、玩家2 贴安全区，横向出牌绝不顶牌堆 */
-    .seat-cluster-left {
-      left: max(10px, env(safe-area-inset-left));
-      top: 41%;
-      flex-direction: row;
-      align-items: center;
-      gap: 8px;
-    }
-    .seat-cluster-right {
-      right: max(10px, env(safe-area-inset-right));
-      top: 41%;
-      flex-direction: row-reverse;
-      align-items: center;
-      gap: 8px;
-    }
-    .seat-col { width: 96px; gap: 3px; }
-    .seat-card { padding: 4px 6px 4px 4px; gap: 6px; border-radius: 10px; }
-    .avatar-wrap { width: 26px; height: 26px; }
-    .avatar-svg-box { width: 24px; height: 24px; }
-    .seat-name-row { font-size: 11px; }
-    .seat-meta-row { font-size: 9.5px; gap: 3px; }
-    .count-pill { font-size: 9.5px; padding: 1px 4px; }
-    .role-badge { font-size: 9px; padding: 1px 5px; }
-    .mini-fan { display: none; }
-
-    /* 6. 小牌尺寸统一 38x54，释放中间大通道 */
-    .played-zone { min-height: 0; }
-    .pass-pill { padding: 3px 11px; font-size: 11px; }
-    .card.small { width: 38px; height: 54px; border-radius: 5px; }
-    .card.small::before { inset: 2px; border-radius: 4px; }
-    .card.small .corner-tl { top: 2px; left: 1px; width: 13px; }
-    .card.small .corner-br { bottom: 2px; right: 1px; width: 13px; }
-    .card.small .card-rank { font-size: 10.5px; }
-    .card.small .card-suit-mini { width: 7.5px; height: 7.5px; margin-top: 1px; }
-    .card.small .card-center-art { width: 16px; height: 16px; }
-    .card.small.court .card-center-art { width: 18px; height: 24px; padding: 1px; }
-    .card.small .dragon-seal-corner { width: 11px; height: 11px; right: 2px; top: 2px; }
-    .card.small .joker-vtext { font-size: 8px; letter-spacing: 0px; padding-top: 0; }
-    .played-row .card.small:not(:first-child) { margin-left: -16px; }
-
-    /* 7. 底部操作栏 + 紧凑手牌（高 69px） */
-    .bottom-dock {
-      padding: 0 max(10px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-      background: linear-gradient(to top, rgba(7, 6, 5, 0.94) 55%, rgba(7, 6, 5, 0) 100%);
-    }
-    .action-dock { gap: 3px; margin-bottom: 2px; }
-    .hint-pill { min-height: 18px; padding: 1px 10px; font-size: 10.5px; }
-    .btn-dock { padding: 2px 7px; gap: 5px; flex-wrap: nowrap; }
-    .act-btn { height: 24px; padding: 0 9px; font-size: 11px; gap: 3px; }
-    .act-btn .ui-ico { width: 11px; height: 11px; }
-    .act-btn.primary { padding: 0 13px; }
-
-    .hand-container {
-      min-height: 82px;
-      padding: 11px 4px 2px;
-    }
-    .card {
-      width: 48px;
-      height: 69px;
-      border-radius: 6px;
-    }
-    .card::before { inset: 2px; border-radius: 4px; }
-    .card.selected { transform: translateY(-11px); }
-    .corner-tl { top: 3px; left: 2px; width: 15px; }
-    .corner-br { bottom: 3px; right: 2px; width: 15px; }
-    .card-rank { font-size: 12.5px; }
-    .card-suit-mini { width: 9px; height: 9px; margin-top: 1px; }
-    .card-center-art { width: 20px; height: 20px; }
-    .card.court .card-center-art { width: 24px; height: 32px; padding: 2px; }
-    .dragon-seal-corner { width: 13px; height: 13px; right: 2px; top: 2px; }
-    .joker-vtext { font-size: 9px; letter-spacing: 0.5px; }
-    .d4-tag { font-size: 8px; left: 3px; bottom: 3px; padding: 0 3px; }
-
-    /* 8. 玩家1铭牌沉底左下角（远离上方玩家4），玩家1出牌区居中安全通道 */
-    .seat-col-bottom {
-      left: max(10px, env(safe-area-inset-left));
-      bottom: max(6px, env(safe-area-inset-bottom));
-      width: 98px;
-      gap: 3px;
-      z-index: 25;
-    }
-    .played-bottom {
-      bottom: calc(142px + env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-    }
-
-    /* 9. 横屏弹窗紧凑化，避免 390px 高度下溢底 */
-    .modal-backdrop { padding: 8px; }
-    .modal-box { max-height: 92dvh; padding: 10px 14px; border-radius: 12px; }
-    .modal-header { margin-bottom: 6px; padding-bottom: 6px; }
-    .modal-title { font-size: 13.5px; }
-    .ritual-stage { gap: 6px; }
-    .ritual-card-slot .card { width: 54px; height: 78px; }
-    .mini-radar { width: 150px; height: 100px; }
-    .radar-node { font-size: 10px; padding: 2px 7px; }
-    .ritual-step { font-size: 11px; padding: 2px 10px; }
-    .ritual-desc { font-size: 11.5px; line-height: 1.4; }
-    .score-table { margin: 6px 0 8px; font-size: 11.5px; }
-    .score-table th, .score-table td { padding: 5px 4px; }
-    .banner-toast { top: 22%; padding: 6px 16px; font-size: 12.5px; }
+  /* 1. 顶栏压成单行 32px，自适应不挤爆，左右留安全区 */
+  body.landscape-mode .top-hud {
+    height: 32px;
+    flex-wrap: nowrap;
+    padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+    gap: 6px;
   }
+  body.force-landscape .top-hud {
+    padding: 0 max(8px, env(safe-area-inset-bottom)) 0 max(8px, env(safe-area-inset-top));
+  }
+  body.landscape-mode .hud-left {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 5px;
+    overflow: hidden;
+  }
+  body.landscape-mode .brand-title {
+    font-size: 11px;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.landscape-mode .hud-pill {
+    padding: 1px 6px;
+    font-size: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  body.landscape-mode .hud-actions {
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    justify-content: flex-start;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.landscape-mode .hud-actions::-webkit-scrollbar { display: none; }
+  body.landscape-mode .hud-btn {
+    height: 23px;
+    padding: 0 6px;
+    font-size: 10px;
+    gap: 3px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+  body.landscape-mode .hud-btn .ui-ico { width: 11px; height: 11px; }
+  body.narrow-landscape .brand-title { max-width: 78px; }
+  body.narrow-landscape .hud-btn { padding: 0 5px; font-size: 9.5px; gap: 2px; }
+
+  /* 2. 记牌器撤出纵向流：左上角悬浮紧凑胶囊，点开改居中浮层 */
+  body.landscape-mode .tracker-dock {
+    position: fixed;
+    top: calc(var(--hud-h) + 3px);
+    left: max(10px, env(safe-area-inset-left));
+    width: auto;
+    padding: 0;
+    gap: 4px;
+    background: transparent;
+    border-bottom: none;
+    pointer-events: none;
+    z-index: 48;
+    justify-content: flex-start;
+  }
+  body.force-landscape .tracker-dock {
+    left: max(10px, env(safe-area-inset-top));
+  }
+  body.landscape-mode .tracker-bar {
+    flex: 0 0 auto;
+    pointer-events: auto;
+    padding: 2px 5px;
+    gap: 4px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  }
+  body.landscape-mode #btnToggleHistory { pointer-events: auto; }
+  body.landscape-mode .tracker-toggle-btn { height: 21px; padding: 0 6px; font-size: 10px; gap: 3px; }
+  body.landscape-mode .tracker-toggle-btn .ui-ico { width: 11px; height: 11px; }
+  body.landscape-mode .dragon-seals { padding-right: 0; border-right: none; gap: 3px; }
+  body.landscape-mode .dragon-chip { height: 21px; padding: 0 5px; font-size: 10px; }
+
+  body.landscape-mode .tracker-bar:not(.collapsed) .tracker-cells {
+    position: fixed;
+    top: calc(var(--hud-h) + 28px);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    display: flex;
+    grid-template-columns: none;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 8px;
+    max-width: calc(var(--lvw, 100vw) - 24px);
+    background: var(--glass-strong);
+    border: 1px solid rgba(217, 179, 108, 0.55);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.88);
+    z-index: 70;
+    overflow-x: auto;
+  }
+  body.landscape-mode .t-cell { min-width: 24px; padding: 2px 3px; }
+  body.landscape-mode .t-rank { font-size: 9.5px; }
+  body.landscape-mode .t-cnt { font-size: 10.5px; }
+
+  body.landscape-mode .history-drawer {
+    top: calc(var(--hud-h) + 28px);
+    right: max(10px, env(safe-area-inset-right));
+    width: 250px;
+    max-height: calc(var(--lvh, 100dvh) - 72px);
+  }
+  body.force-landscape .history-drawer {
+    right: max(10px, env(safe-area-inset-bottom));
+  }
+
+  /* 3. 牌桌紧凑背景 */
+  body.landscape-mode .banquet-table-outer {
+    width: min(68%, 560px);
+    height: min(54%, 192px);
+    top: 41%;
+    border-radius: 100px;
+    padding: 7px;
+  }
+  body.landscape-mode .banquet-table-fret { border-radius: 93px; padding: 4px; }
+  body.landscape-mode .banquet-table-surface { border-radius: 89px; }
+  body.landscape-mode .corner-filigree { width: 22px; height: 22px; }
+  body.landscape-mode .cf-tl { top: 8px; left: 30px; }
+  body.landscape-mode .cf-tr { top: 8px; right: 30px; }
+  body.landscape-mode .cf-bl { bottom: 8px; left: 30px; }
+  body.landscape-mode .cf-br { bottom: 8px; right: 30px; }
+  body.landscape-mode .table-watermark { top: 9%; font-size: 9px; letter-spacing: 3px; }
+  body.landscape-mode .compass-hub, body.landscape-mode .compass-svg { width: 70px; height: 70px; }
+  body.landscape-mode .compass-label { font-size: 9px; }
+
+  /* 4. 顶部玩家3 单行极薄铭牌 + 紧贴出牌区 */
+  body.landscape-mode .seat-cluster-top { top: 3px; gap: 3px; }
+  body.landscape-mode .seat-cluster-top .seat-card {
+    min-width: 0;
+    padding: 3px 8px 3px 4px;
+    border-radius: 10px;
+    gap: 6px;
+  }
+  body.landscape-mode .seat-cluster-top .avatar-wrap { width: 24px; height: 24px; }
+  body.landscape-mode .seat-cluster-top .avatar-svg-box { width: 22px; height: 22px; }
+  body.landscape-mode .seat-cluster-top .seat-info { flex-direction: row; align-items: center; gap: 6px; }
+  body.landscape-mode .seat-cluster-top .seat-name-row { font-size: 11px; }
+  body.landscape-mode .seat-cluster-top .seat-meta-row { font-size: 10px; gap: 4px; }
+  body.landscape-mode .seat-cluster-top .badge-tray { width: auto; }
+
+  /* 5. 左右玩家4、玩家2 贴安全区，横向出牌绝不顶牌堆 */
+  body.landscape-mode .seat-cluster-left {
+    left: max(10px, env(safe-area-inset-left));
+    top: 41%;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  body.force-landscape .seat-cluster-left {
+    left: max(10px, env(safe-area-inset-top));
+  }
+  body.landscape-mode .seat-cluster-right {
+    right: max(10px, env(safe-area-inset-right));
+    top: 41%;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 8px;
+  }
+  body.force-landscape .seat-cluster-right {
+    right: max(10px, env(safe-area-inset-bottom));
+  }
+  body.landscape-mode .seat-col { width: 94px; gap: 3px; }
+  body.landscape-mode .seat-card { padding: 4px 6px 4px 4px; gap: 6px; border-radius: 10px; }
+  body.landscape-mode .avatar-wrap { width: 26px; height: 26px; }
+  body.landscape-mode .avatar-svg-box { width: 24px; height: 24px; }
+  body.landscape-mode .seat-name-row { font-size: 11px; }
+  body.landscape-mode .seat-meta-row { font-size: 9.5px; gap: 3px; }
+  body.landscape-mode .count-pill { font-size: 9.5px; padding: 1px 4px; }
+  body.landscape-mode .role-badge { font-size: 9px; padding: 1px 5px; }
+  body.landscape-mode .mini-fan { display: none; }
+
+  /* 6. 小牌尺寸统一 38x54，释放中间大通道 */
+  body.landscape-mode .played-zone { min-height: 0; }
+  body.landscape-mode .pass-pill { padding: 3px 11px; font-size: 11px; }
+  body.landscape-mode .card.small { width: 38px; height: 54px; border-radius: 5px; }
+  body.landscape-mode .card.small::before { inset: 2px; border-radius: 4px; }
+  body.landscape-mode .card.small .corner-tl { top: 2px; left: 1px; width: 13px; }
+  body.landscape-mode .card.small .corner-br { bottom: 2px; right: 1px; width: 13px; }
+  body.landscape-mode .card.small .card-rank { font-size: 10.5px; }
+  body.landscape-mode .card.small .card-suit-mini { width: 7.5px; height: 7.5px; margin-top: 1px; }
+  body.landscape-mode .card.small .card-center-art { width: 16px; height: 16px; }
+  body.landscape-mode .card.small.court .card-center-art { width: 18px; height: 24px; padding: 1px; }
+  body.landscape-mode .card.small .dragon-seal-corner { width: 11px; height: 11px; right: 2px; top: 2px; }
+  body.landscape-mode .card.small .joker-vtext { font-size: 8px; letter-spacing: 0px; padding-top: 0; }
+  body.landscape-mode .played-row .card.small:not(:first-child) { margin-left: -16px; }
+
+  /* 7. 底部操作栏 + 紧凑手牌（高 69px） */
+  body.landscape-mode .bottom-dock {
+    padding: 0 max(10px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    background: linear-gradient(to top, rgba(7, 6, 5, 0.94) 55%, rgba(7, 6, 5, 0) 100%);
+  }
+  body.force-landscape .bottom-dock {
+    padding: 0 max(10px, env(safe-area-inset-bottom)) 4px max(10px, env(safe-area-inset-top));
+  }
+  body.landscape-mode .action-dock { gap: 3px; margin-bottom: 2px; }
+  body.landscape-mode .hint-pill { min-height: 18px; padding: 1px 10px; font-size: 10.5px; }
+  body.landscape-mode .btn-dock { padding: 2px 7px; gap: 5px; flex-wrap: nowrap; }
+  body.landscape-mode .act-btn { height: 24px; padding: 0 9px; font-size: 11px; gap: 3px; }
+  body.landscape-mode .act-btn .ui-ico { width: 11px; height: 11px; }
+  body.landscape-mode .act-btn.primary { padding: 0 13px; }
+
+  body.landscape-mode .hand-container {
+    min-height: 82px;
+    padding: 11px 4px 2px;
+  }
+  body.landscape-mode .card {
+    width: 48px;
+    height: 69px;
+    border-radius: 6px;
+  }
+  body.landscape-mode .card::before { inset: 2px; border-radius: 4px; }
+  body.landscape-mode .card.selected { transform: translateY(-11px); }
+  body.landscape-mode .corner-tl { top: 3px; left: 2px; width: 15px; }
+  body.landscape-mode .corner-br { bottom: 3px; right: 2px; width: 15px; }
+  body.landscape-mode .card-rank { font-size: 12.5px; }
+  body.landscape-mode .card-suit-mini { width: 9px; height: 9px; margin-top: 1px; }
+  body.landscape-mode .card-center-art { width: 20px; height: 20px; }
+  body.landscape-mode .card.court .card-center-art { width: 24px; height: 32px; padding: 2px; }
+  body.landscape-mode .dragon-seal-corner { width: 13px; height: 13px; right: 2px; top: 2px; }
+  body.landscape-mode .joker-vtext { font-size: 9px; letter-spacing: 0.5px; }
+  body.landscape-mode .d4-tag { font-size: 8px; left: 3px; bottom: 3px; padding: 0 3px; }
+
+  /* 8. 玩家1铭牌沉底左下角（远离上方玩家4），玩家1出牌区居中安全通道 */
+  body.landscape-mode .seat-col-bottom {
+    left: max(10px, env(safe-area-inset-left));
+    bottom: max(6px, env(safe-area-inset-bottom));
+    width: 96px;
+    gap: 3px;
+    z-index: 25;
+  }
+  body.force-landscape .seat-col-bottom {
+    left: max(10px, env(safe-area-inset-top));
+    bottom: 6px;
+  }
+  body.landscape-mode .played-bottom {
+    bottom: calc(134px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  body.force-landscape .played-bottom {
+    bottom: 134px;
+  }
+
+  /* 9. 横屏弹窗紧凑化，避免 390px 高度下溢底 */
+  body.landscape-mode .modal-backdrop { padding: 8px; }
+  body.landscape-mode .modal-box {
+    max-width: min(520px, calc(var(--lvw, 100vw) - 24px));
+    max-height: calc(var(--lvh, 100dvh) - 18px);
+    padding: 10px 14px;
+    border-radius: 12px;
+  }
+  body.landscape-mode .modal-header { margin-bottom: 6px; padding-bottom: 6px; }
+  body.landscape-mode .modal-title { font-size: 13.5px; }
+  body.landscape-mode .ritual-stage { gap: 6px; }
+  body.landscape-mode .ritual-card-slot .card { width: 54px; height: 78px; }
+  body.landscape-mode .mini-radar { width: 150px; height: 100px; }
+  body.landscape-mode .radar-node { font-size: 10px; padding: 2px 7px; }
+  body.landscape-mode .ritual-step { font-size: 11px; padding: 2px 10px; }
+  body.landscape-mode .ritual-desc { font-size: 11.5px; line-height: 1.4; }
+  body.landscape-mode .score-table { margin: 6px 0 8px; font-size: 11.5px; }
+  body.landscape-mode .score-table th, body.landscape-mode .score-table td { padding: 5px 4px; }
+  body.landscape-mode .banner-toast { top: 22%; padding: 6px 16px; font-size: 12.5px; }
+
+  /* 10. 极矮横屏（<= 380px，如带地址栏的 Safari/微信）防重叠精调 */
+  body.ultra-short-landscape { --hud-h: 28px; }
+  body.ultra-short-landscape .top-hud { height: 28px; }
+  body.ultra-short-landscape .hud-btn { height: 21px; }
+  body.ultra-short-landscape .banquet-table-outer {
+    height: min(50%, 152px);
+    top: 40%;
+  }
+  body.ultra-short-landscape .compass-hub, body.ultra-short-landscape .compass-svg { width: 58px; height: 58px; }
+  body.ultra-short-landscape .seat-cluster-top { top: 2px; gap: 2px; }
+  body.ultra-short-landscape .seat-cluster-left, body.ultra-short-landscape .seat-cluster-right { top: 40%; gap: 6px; }
+  body.ultra-short-landscape .card.small { width: 32px; height: 46px; }
+  body.ultra-short-landscape .card.small .card-rank { font-size: 9.5px; }
+  body.ultra-short-landscape .card.small .card-center-art { width: 14px; height: 14px; }
+  body.ultra-short-landscape .played-row .card.small:not(:first-child) { margin-left: -14px; }
+  body.ultra-short-landscape .action-dock { gap: 2px; margin-bottom: 1px; }
+  body.ultra-short-landscape .hint-pill { min-height: 16px; padding: 0 8px; font-size: 10px; }
+  body.ultra-short-landscape .act-btn { height: 22px; padding: 0 8px; font-size: 10.5px; }
+  body.ultra-short-landscape .hand-container { min-height: 68px; padding: 8px 4px 2px; }
+  body.ultra-short-landscape .card { width: 42px; height: 60px; }
+  body.ultra-short-landscape .card.selected { transform: translateY(-8px); }
+  body.ultra-short-landscape .card-rank { font-size: 11px; }
+  body.ultra-short-landscape .card-center-art { width: 17px; height: 17px; }
+  body.ultra-short-landscape .played-bottom { bottom: calc(114px + env(safe-area-inset-bottom)); }
+  body.force-landscape.ultra-short-landscape .played-bottom { bottom: 114px; }
 
   /* ================= 联机大厅 & 房间状态样式 ================= */
   .hud-btn.online-live {
@@ -1757,16 +1866,14 @@
     border-color: rgba(225, 29, 72, 0.8);
     color: #fecdd3;
   }
-  @media (max-height: 520px) and (orientation: landscape) {
-    .ol-section { gap: 6px; }
-    .ol-input { height: 30px; font-size: 12px; }
-    .ol-room-head { padding: 5px 9px; }
-    .ol-room-code { font-size: 16px; }
-    .ol-seats-grid { gap: 5px; }
-    .ol-seat-tile { padding: 5px 8px; }
-    .ol-seat-name { font-size: 11.5px; }
-    .ol-seat-sub { font-size: 9.5px; }
-  }
+  body.landscape-mode .ol-section { gap: 6px; }
+  body.landscape-mode .ol-input { height: 30px; font-size: 12px; }
+  body.landscape-mode .ol-room-head { padding: 5px 9px; }
+  body.landscape-mode .ol-room-code { font-size: 16px; }
+  body.landscape-mode .ol-seats-grid { gap: 5px; }
+  body.landscape-mode .ol-seat-tile { padding: 5px 8px; }
+  body.landscape-mode .ol-seat-name { font-size: 11.5px; }
+  body.landscape-mode .ol-seat-sub { font-size: 9.5px; }
 </style>
 </head>
 <body>
@@ -1825,6 +1932,10 @@
       <button class="hud-btn" id="btnOnline" title="联机开房 / 加入好友房间">
         <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
         <span id="onlineBtnText">联机</span>
+      </button>
+      <button class="hud-btn" id="btnRotate" title="一键切换横屏 / 竖屏">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M19 4a4 4 0 0 1 2 3.5V9M21 9l-2-1.5M21 9l1.5-2"/></svg>
+        <span id="rotateText">横屏</span>
       </button>
       <button class="hud-btn" id="btnNewGame" title="重新开局">
         <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
@@ -2981,12 +3092,24 @@
     const rect = anchorEl.getBoundingClientRect();
     pop.classList.add('show');
     const popW = pop.offsetWidth || 100;
-    let left = rect.left + rect.width / 2 - popW / 2;
-    left = Math.max(8, Math.min(window.innerWidth - popW - 8, left));
     const popH = pop.offsetHeight || 52;
-    let top = rect.bottom + 6;
-    if (top + popH > window.innerHeight - 8) {
-      top = Math.max(8, rect.top - popH - 6);
+    const lvw = getLogicalWidth();
+    const lvh = getLogicalHeight();
+    let anchorCenterX, anchorBottomY, anchorTopY;
+    if (isForceLandscape()) {
+      anchorCenterX = rect.top + rect.height / 2;
+      anchorBottomY = window.innerWidth - rect.left;
+      anchorTopY = window.innerWidth - rect.right;
+    } else {
+      anchorCenterX = rect.left + rect.width / 2;
+      anchorBottomY = rect.bottom;
+      anchorTopY = rect.top;
+    }
+    let left = anchorCenterX - popW / 2;
+    left = Math.max(8, Math.min(lvw - popW - 8, left));
+    let top = anchorBottomY + 6;
+    if (top + popH > lvh - 8) {
+      top = Math.max(8, anchorTopY - popH - 6);
     }
     pop.style.left = `${left}px`;
     pop.style.top = `${top}px`;
@@ -3436,14 +3559,24 @@
     }
     const cards = myHandEl.querySelectorAll('.card');
     if (cards.length === 0) return -1;
+    const rotated = isForceLandscape();
     for (let i = cards.length - 1; i >= 0; i--) {
       const rect = cards[i].getBoundingClientRect();
-      if (clientX >= rect.left && clientX <= rect.right) return i;
+      if (rotated) {
+        if (clientY >= rect.top && clientY <= rect.bottom) return i;
+      } else {
+        if (clientX >= rect.left && clientX <= rect.right) return i;
+      }
     }
     const firstRect = cards[0].getBoundingClientRect();
     const lastRect = cards[cards.length - 1].getBoundingClientRect();
-    if (clientX < firstRect.left) return 0;
-    if (clientX > lastRect.right) return cards.length - 1;
+    if (rotated) {
+      if (clientY < firstRect.top) return 0;
+      if (clientY > lastRect.bottom) return cards.length - 1;
+    } else {
+      if (clientX < firstRect.left) return 0;
+      if (clientX > lastRect.right) return cards.length - 1;
+    }
     return -1;
   }
 
@@ -3596,11 +3729,28 @@
     updateActionControlsOnly();
   }
 
+  let forceLandscape = false;
+  let orientationLockedByApp = false;
+
+  function isForceLandscape() {
+    return forceLandscape && window.innerHeight >= window.innerWidth;
+  }
+
+  function getLogicalWidth() {
+    return isForceLandscape() ? window.innerHeight : window.innerWidth;
+  }
+
+  function getLogicalHeight() {
+    return isForceLandscape() ? window.innerWidth : window.innerHeight;
+  }
+
   function isMobileLandscape() {
+    if (isForceLandscape()) return true;
     return window.innerHeight <= 520 && window.innerWidth > window.innerHeight;
   }
 
   function isMobilePortrait() {
+    if (isForceLandscape()) return false;
     return window.innerWidth <= 600 && window.innerHeight >= window.innerWidth;
   }
 
@@ -3611,22 +3761,23 @@
       myHandEl.style.removeProperty('--hand-overlap');
       return;
     }
-    const cardW = cards[0].getBoundingClientRect().width || (isMobileLandscape() ? 48 : (isMobilePortrait() ? 54 : 74));
     const landscape = isMobileLandscape();
     const portrait = isMobilePortrait();
+    const lvw = getLogicalWidth();
+    const cardW = cards[0].offsetWidth || (landscape ? (getLogicalHeight() <= 380 ? 42 : 48) : (portrait ? 54 : 74));
 
     let availW;
     if (landscape) {
       // 横屏左下角留出玩家1铭牌空间，对称居中排手牌，保证手牌与左下角铭牌绝不相撞
-      availW = Math.max(240, window.innerWidth - 236);
+      availW = Math.max(240, lvw - 236);
     } else if (portrait) {
       // 竖屏充分利用屏幕宽度，左右各留 8px 呼吸边距，确保 14 张单排完整落屏不裁切
-      availW = Math.max(240, window.innerWidth - 16);
+      availW = Math.max(240, lvw - 16);
     } else {
       availW = Math.max(300, handContainer.clientWidth - 24);
     }
 
-    const defaultOverlap = landscape ? -14 : (portrait ? -20 : (window.innerWidth <= 900 ? -26 : -28));
+    const defaultOverlap = landscape ? -14 : (portrait ? -20 : (lvw <= 900 ? -26 : -28));
     const defaultStep = Math.max(18, cardW + defaultOverlap);
     const maxStepToFit = (availW - cardW) / (n - 1);
     const step = Math.min(defaultStep, maxStepToFit);
@@ -3734,8 +3885,8 @@
 
   function spawnSparks(c1, c2) {
     const layer = document.getElementById('fxLayer');
-    const cx = window.innerWidth * 0.5;
-    const cy = window.innerHeight * 0.38;
+    const cx = getLogicalWidth() * 0.5;
+    const cy = getLogicalHeight() * 0.38;
     for (let i = 0; i < 18; i++) {
       const sp = document.createElement('div');
       sp.className = 'spark';
@@ -3818,14 +3969,83 @@
     document.getElementById('trackerToggleText').textContent = collapsed ? '记牌器 ▸' : '记牌器 ▾';
   }
 
+  function updateRotateButtonUI() {
+    const btn = document.getElementById('btnRotate');
+    const txt = document.getElementById('rotateText');
+    if (!btn || !txt) return;
+    const active = isForceLandscape() || orientationLockedByApp;
+    btn.classList.toggle('active', active);
+    txt.textContent = active ? '竖屏' : '横屏';
+  }
+
+  async function toggleLandscapeMode() {
+    if (isForceLandscape()) {
+      forceLandscape = false;
+      syncResponsiveLayout(false);
+      showBanner('已恢复竖屏模式', false, 1100);
+      return;
+    }
+    if (orientationLockedByApp) {
+      try {
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      } catch (_) {}
+      orientationLockedByApp = false;
+      syncResponsiveLayout(false);
+      showBanner('已解除横屏锁定', false, 1100);
+      return;
+    }
+    if (window.innerWidth > window.innerHeight) {
+      showBanner('当前已是横屏', false, 1000);
+      return;
+    }
+    // 优先尝试原生横屏锁定，被 iOS Safari / 微信拦截时自动切 90° 强制横屏
+    let nativeLocked = false;
+    try {
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        await screen.orientation.lock('landscape');
+        nativeLocked = true;
+        orientationLockedByApp = true;
+      }
+    } catch (_) {
+      nativeLocked = false;
+    }
+    if (!nativeLocked) {
+      forceLandscape = true;
+    }
+    syncResponsiveLayout(false);
+    showBanner('已切换横屏（再点可还原）', false, 1300);
+  }
+
   function syncResponsiveLayout(forceCollapseSync = false) {
-    const bucket = isMobileLandscape() ? 'land' : (isMobilePortrait() ? 'port' : 'desk');
+    // 物理横屏时自动关闭强制旋转，避免 180° 倒置
+    if (forceLandscape && window.innerWidth > window.innerHeight) {
+      forceLandscape = false;
+    }
+    const forced = isForceLandscape();
+    const landscape = isMobileLandscape();
+    const lvw = getLogicalWidth();
+    const lvh = getLogicalHeight();
+
+    document.body.classList.toggle('force-landscape', forced);
+    document.body.classList.toggle('landscape-mode', landscape);
+    document.body.classList.toggle('ultra-short-landscape', landscape && lvh <= 380);
+    document.body.classList.toggle('narrow-landscape', landscape && lvw <= 780);
+    document.documentElement.style.setProperty('--lvw', `${lvw}px`);
+    document.documentElement.style.setProperty('--lvh', `${lvh}px`);
+
+    const bucket = landscape ? 'land' : (isMobilePortrait() ? 'port' : 'desk');
     if (forceCollapseSync || bucket !== lastViewportBucket) {
       lastViewportBucket = bucket;
       setTrackerCollapsed(bucket !== 'desk');
     }
+    updateRotateButtonUI();
     layoutMyHand();
   }
+
+  document.getElementById('btnRotate').addEventListener('click', () => {
+    audio.click();
+    toggleLandscapeMode();
+  });
 
   document.getElementById('btnToggleTracker').addEventListener('click', (e) => {
     e.stopPropagation();
