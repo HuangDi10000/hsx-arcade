@@ -413,7 +413,7 @@
   <!-- 四方国风角色铭牌与操作悬浮层 -->
   <div class="ui-layer">
     <div class="seat-card seat-2" id="seat-2">
-      <div class="ava-ring"><img class="ava-img" id="ava-2" src="./assets/mj-ava-2.webp?v=2" alt="素雪"><span class="dealer-seal">庄</span></div>
+      <div class="ava-ring"><img class="ava-img" id="ava-2" src="./assets/mj-ava-2.webp?v=3" alt="素雪"><span class="dealer-seal">庄</span></div>
       <div class="seat-info">
         <div class="seat-name" id="name-2">对家 · 素雪</div>
         <div class="seat-stats"><span id="cnt-2">13张</span><span class="seat-score" id="score-2">0分</span></div>
@@ -421,7 +421,7 @@
     </div>
 
     <div class="seat-card seat-3" id="seat-3">
-      <div class="ava-ring"><img class="ava-img" id="ava-3" src="./assets/mj-ava-3.webp?v=2" alt="青鸾"><span class="dealer-seal">庄</span></div>
+      <div class="ava-ring"><img class="ava-img" id="ava-3" src="./assets/mj-ava-3.webp?v=3" alt="青鸾"><span class="dealer-seal">庄</span></div>
       <div class="seat-info">
         <div class="seat-name" id="name-3">上家 · 青鸾</div>
         <div class="seat-stats"><span id="cnt-3">13张</span><span class="seat-score" id="score-3">0分</span></div>
@@ -429,17 +429,17 @@
     </div>
 
     <div class="seat-card seat-1" id="seat-1">
-      <div class="ava-ring"><img class="ava-img" id="ava-1" src="./assets/mj-ava-1.webp?v=2" alt="朱雀"><span class="dealer-seal">庄</span></div>
+      <div class="ava-ring"><img class="ava-img" id="ava-1" src="./assets/mj-ava-1.webp?v=3" alt="朱雀"><span class="dealer-seal">庄</span></div>
       <div class="seat-info">
         <div class="seat-name" id="name-1">下家 · 朱雀</div>
         <div class="seat-stats"><span id="cnt-1">13张</span><span class="seat-score" id="score-1">0分</span></div>
       </div>
     </div>
 
-    <div class="seat-card seat-0" id="seat-0" title="点击切换我的角色头像">
-      <div class="ava-ring"><img class="ava-img" id="ava-0" src="./assets/mj-ava-0.webp?v=2" alt="凤华"><span class="dealer-seal">庄</span></div>
+    <div class="seat-card seat-0" id="seat-0" title="点击修改我的昵称与头像">
+      <div class="ava-ring"><img class="ava-img" id="ava-0" src="./assets/mj-ava-0.webp?v=3" alt="凤华"><span class="dealer-seal">庄</span></div>
       <div class="seat-info">
-        <div class="seat-name" id="name-0">我 · 圣上</div>
+        <div class="seat-name" id="name-0">我 · 凤华</div>
         <div class="seat-stats"><span id="cnt-0">14张</span><span class="seat-score" id="score-0">0分</span></div>
       </div>
     </div>
@@ -468,10 +468,10 @@
       <div class="ava-pick-wrap" style="margin-bottom:10px;">
         <div class="ava-pick-title">选择我的角色头像（全桌联机实时同步）</div>
         <div class="ava-picker-row" id="avaPickerRow">
-          <button class="ava-choice active" type="button" data-ava="0"><img src="./assets/mj-ava-0.webp?v=2" alt="凤华"><span>凤华</span></button>
-          <button class="ava-choice" type="button" data-ava="1"><img src="./assets/mj-ava-1.webp?v=2" alt="朱雀"><span>朱雀</span></button>
-          <button class="ava-choice" type="button" data-ava="2"><img src="./assets/mj-ava-2.webp?v=2" alt="素雪"><span>素雪</span></button>
-          <button class="ava-choice" type="button" data-ava="3"><img src="./assets/mj-ava-3.webp?v=2" alt="青鸾"><span>青鸾</span></button>
+          <button class="ava-choice active" type="button" data-ava="0"><img src="./assets/mj-ava-0.webp?v=3" alt="凤华"><span>凤华</span></button>
+          <button class="ava-choice" type="button" data-ava="1"><img src="./assets/mj-ava-1.webp?v=3" alt="朱雀"><span>朱雀</span></button>
+          <button class="ava-choice" type="button" data-ava="2"><img src="./assets/mj-ava-2.webp?v=3" alt="素雪"><span>素雪</span></button>
+          <button class="ava-choice" type="button" data-ava="3"><img src="./assets/mj-ava-3.webp?v=3" alt="青鸾"><span>青鸾</span></button>
         </div>
       </div>
       <div id="olEntryView" class="ol-block">
@@ -533,6 +533,32 @@
     </div>
   </div>
 
+  <!-- 个人角色与本地昵称弹窗（点击左下角头像/名字打开） -->
+  <div class="modal-mask" id="profileModal">
+    <div class="modal-box" style="width:min(430px,94%);">
+      <div class="modal-head">
+        <span class="modal-title">我的角色与昵称</span>
+        <button class="close-btn" data-close="profileModal" type="button">×</button>
+      </div>
+      <div class="ol-block">
+        <div class="ava-pick-wrap">
+          <div class="ava-pick-title">选择我的角色立绘（单机/联机同步生效）</div>
+          <div class="ava-picker-row" id="profAvaRow">
+            <button class="ava-choice active" type="button" data-ava="0"><img src="./assets/mj-ava-0.webp?v=3" alt="凤华"><span>凤华</span></button>
+            <button class="ava-choice" type="button" data-ava="1"><img src="./assets/mj-ava-1.webp?v=3" alt="朱雀"><span>朱雀</span></button>
+            <button class="ava-choice" type="button" data-ava="2"><img src="./assets/mj-ava-2.webp?v=3" alt="素雪"><span>素雪</span></button>
+            <button class="ava-choice" type="button" data-ava="3"><img src="./assets/mj-ava-3.webp?v=3" alt="青鸾"><span>青鸾</span></button>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:var(--text-sub);margin-top:2px;">我的专属昵称（仅保存在本设备浏览器，留空则显示默认角色名）</div>
+        <div class="ol-row">
+          <input class="ol-input" id="profNickInput" maxlength="12" placeholder="如：圣上（留空默认按角色名）">
+          <button class="primary-btn" id="btnProfSave" type="button" style="padding:8px 18px;font-size:12.5px;">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 规则与设置弹窗 -->
   <div class="modal-mask" id="rulesModal">
     <div class="modal-box">
@@ -569,16 +595,19 @@ import {
 /* ==================== 1. 常量与 2D Atlas 牌面缩略工厂 ==================== */
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
 const AVA_LABELS = ['凤华', '朱雀', '素雪', '青鸾'];
-const avatarUrl = (id) => `./assets/mj-ava-${((Number(id) || 0) % 4 + 4) % 4}.webp?v=2`;
+const avatarUrl = (id) => `./assets/mj-ava-${((Number(id) || 0) % 4 + 4) % 4}.webp?v=3`;
 const STORAGE_AVATAR = 'hsx_mj_avatar_v1';
+const STORAGE_NICK = 'hsx_mj_nick_v1';
 let myAvatar = 0;
+let myNick = '';
 try {
   const sv = Number(localStorage.getItem(STORAGE_AVATAR));
   if (Number.isInteger(sv) && sv >= 0 && sv <= 3) myAvatar = sv;
+  myNick = String(localStorage.getItem(STORAGE_NICK) || '').trim().slice(0, 12);
 } catch (_) {}
 
 const PLAYERS = [
-  { name: '我 · 圣上', short: '我' },
+  { name: '我 · 凤华', short: '我' },
   { name: '下家 · 朱雀', short: '朱雀' },
   { name: '对家 · 素雪', short: '素雪' },
   { name: '上家 · 青鸾', short: '青鸾' }
@@ -586,21 +615,28 @@ const PLAYERS = [
 
 function applySinglePlayerAvatars() {
   const order = [myAvatar, ...[0, 1, 2, 3].filter(x => x !== myAvatar)];
-  const roleNames = ['我 · 圣上', `下家 · ${AVA_LABELS[order[1]]}`, `对家 · ${AVA_LABELS[order[2]]}`, `上家 · ${AVA_LABELS[order[3]]}`];
+  const myDisplay = myNick ? myNick : `我 · ${AVA_LABELS[order[0]]}`;
+  const roleNames = [myDisplay, `下家 · ${AVA_LABELS[order[1]]}`, `对家 · ${AVA_LABELS[order[2]]}`, `上家 · ${AVA_LABELS[order[3]]}`];
   for (let i = 0; i < 4; i++) {
     const img = document.getElementById(`ava-${i}`);
     if (img) img.src = avatarUrl(order[i]);
     const nm = document.getElementById(`name-${i}`);
     if (nm) nm.textContent = roleNames[i];
     PLAYERS[i].name = roleNames[i];
-    PLAYERS[i].short = i === 0 ? '我' : AVA_LABELS[order[i]];
+    PLAYERS[i].short = i === 0 ? (myNick || '我') : AVA_LABELS[order[i]];
   }
 }
 
-function syncAvatarPickerUI() {
-  document.querySelectorAll('#avaPickerRow .ava-choice').forEach(btn => {
+function syncAvatarPickerUI(syncInputs = false) {
+  document.querySelectorAll('#avaPickerRow .ava-choice, #profAvaRow .ava-choice').forEach(btn => {
     btn.classList.toggle('active', Number(btn.dataset.ava) === myAvatar);
   });
+  if (syncInputs) {
+    const olIn = document.getElementById('olNickInput');
+    const prIn = document.getElementById('profNickInput');
+    if (olIn) olIn.value = myNick;
+    if (prIn) prIn.value = myNick;
+  }
 }
 
 function createAtlasTileEl(code, sizeCls = 'sm', isBack = false) {
@@ -2428,7 +2464,11 @@ function connectMjRoom(roomId) {
   const cleanId = String(roomId || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (cleanId.length < 4) { document.getElementById('olErr').textContent = '请输入 4 位有效房号'; return; }
   document.getElementById('olErr').textContent = ''; document.getElementById('olRoomErr').textContent = '';
-  const nick = document.getElementById('olNickInput').value.trim();
+  const nick = document.getElementById('olNickInput').value.trim().slice(0, 12);
+  if (nick !== myNick) {
+    myNick = nick;
+    try { localStorage.setItem(STORAGE_NICK, myNick); } catch (_) {}
+  }
   const wsUrl = `${MJ_API_ORIGIN.replace(/^http/i, 'ws')}/ws/mj?room=${encodeURIComponent(cleanId)}&token=${encodeURIComponent(net.token)}&name=${encodeURIComponent(nick)}&avatar=${myAvatar}`;
   if (net.ws) { net.manualClose = true; try { net.ws.close(); } catch (_) {} }
   net.manualClose = false; net.active = true; net.roomId = cleanId; net.lastSettledRound = -1;
@@ -2483,12 +2523,30 @@ function selectMyAvatar(id) {
   }
   showMinorToast(`已切换角色头像：${AVA_LABELS[myAvatar]}`, 1200);
 }
-document.querySelectorAll('#avaPickerRow .ava-choice').forEach(btn => {
+function saveMyNick(raw) {
+  myNick = String(raw || '').trim().slice(0, 12);
+  try { localStorage.setItem(STORAGE_NICK, myNick); } catch (_) {}
+  syncAvatarPickerUI(true);
+  if (net.active) {
+    wsSend({ type: 'set_name', name: myNick });
+  } else {
+    applySinglePlayerAvatars();
+  }
+  closeModal('profileModal');
+  showMinorToast(myNick ? `昵称已设为：${myNick}` : '已恢复默认角色名', 1300);
+}
+document.querySelectorAll('#avaPickerRow .ava-choice, #profAvaRow .ava-choice').forEach(btn => {
   btn.addEventListener('click', () => selectMyAvatar(Number(btn.dataset.ava)));
 });
 document.getElementById('seat-0').addEventListener('click', () => {
-  if (net.active) { updateOnlineUI(); openModal('onlineModal'); }
-  else selectMyAvatar((myAvatar + 1) % 4);
+  syncAvatarPickerUI(true);
+  openModal('profileModal');
+});
+document.getElementById('btnProfSave').addEventListener('click', () => {
+  saveMyNick(document.getElementById('profNickInput').value);
+});
+document.getElementById('profNickInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') saveMyNick(e.currentTarget.value);
 });
 
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
@@ -2602,7 +2660,7 @@ window.__MJ_ENGINE__ = {
 };
 
 applySinglePlayerAvatars();
-syncAvatarPickerUI();
+syncAvatarPickerUI(true);
 syncViewport();
 startRound(true);
 const initRoom = new URLSearchParams(location.search).get('room');
