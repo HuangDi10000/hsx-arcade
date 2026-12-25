@@ -184,7 +184,72 @@
     background: rgba(168, 128, 48, 0.34);
     color: var(--gold-bright);
   }
+  .hud-btn.online-live {
+    border-color: #34d399;
+    background: rgba(16, 82, 58, 0.72);
+    color: #a7f3d0;
+  }
   #btnRotate { display: none; }
+
+  /* 联机大厅弹窗样式 */
+  .ol-block { display: flex; flex-direction: column; gap: 9px; }
+  .ol-row { display: flex; gap: 8px; align-items: center; }
+  .ol-input {
+    flex: 1;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid var(--gold-line);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 13px;
+    outline: none;
+  }
+  .ol-input:focus { border-color: var(--gold-bright); }
+  .ol-room-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(27, 138, 99, 0.2);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+  }
+  .ol-room-code { font-size: 22px; font-weight: 900; color: var(--gold-bright); letter-spacing: 3px; }
+  .ol-seats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .ol-seat {
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ol-seat.human { border-color: rgba(52, 211, 153, 0.55); background: rgba(16, 82, 58, 0.28); }
+  .ol-seat-n { font-size: 12.5px; font-weight: 800; color: #fff; }
+  .ol-seat-s { font-size: 10.5px; color: var(--text-sub); }
+  .ol-err { font-size: 11.5px; color: #fda4af; min-height: 16px; }
+  .ach-toast {
+    position: fixed;
+    top: calc(var(--hud-h) + 10px);
+    left: 50%;
+    transform: translate(-50%, -14px);
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(26, 20, 8, 0.96);
+    border: 1.5px solid #fde047;
+    color: #fef08a;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 95;
+    transition: opacity 0.2s, transform 0.2s;
+    white-space: nowrap;
+  }
+  .ach-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
   /* ================= 牌桌核心舞台 ================= */
   .stage {
@@ -746,7 +811,7 @@
   @media (max-width: 640px) {
     :root { --hud-h: 36px; }
     .top-hud { padding: 0 6px; gap: 4px; }
-    .brand-prefix { display: none; }
+    .brand-prefix, .hud-pill.wall { display: none; }
     .brand-name { font-size: 12px; }
     .back-link { padding: 0 6px; font-size: 10.5px; height: 22px; }
     .hud-pill { padding: 1px 5px; font-size: 9.5px; }
@@ -876,6 +941,7 @@
     <div class="hud-actions">
       <button class="hud-btn active" id="btnSound" type="button">音效</button>
       <button class="hud-btn" id="btnRules" type="button">规则</button>
+      <button class="hud-btn" id="btnOnline" type="button"><span id="onlineBtnText">联机</span></button>
       <button class="hud-btn" id="btnRotate" type="button"><span id="rotateText">横屏</span></button>
       <button class="hud-btn" id="btnNew" type="button">新局</button>
     </div>
@@ -887,7 +953,7 @@
     <div class="seat-badge seat-2" id="seat-2">
       <div class="seat-ava p2">北</div>
       <div class="seat-meta">
-        <div class="seat-name-row"><span>对家 · 雀神</span><span class="dealer-tag">庄</span></div>
+        <div class="seat-name-row"><span id="name-2">对家 · 雀神</span><span class="dealer-tag">庄</span></div>
         <div class="seat-sub"><span id="cnt-2">13张</span><span class="seat-score" id="score-2">0分</span></div>
       </div>
     </div>
@@ -895,7 +961,7 @@
     <div class="seat-badge seat-3" id="seat-3">
       <div class="seat-ava p3">西</div>
       <div class="seat-meta">
-        <div class="seat-name-row"><span>上家 · 青龙</span><span class="dealer-tag">庄</span></div>
+        <div class="seat-name-row"><span id="name-3">上家 · 青龙</span><span class="dealer-tag">庄</span></div>
         <div class="seat-sub"><span id="cnt-3">13张</span><span class="seat-score" id="score-3">0分</span></div>
       </div>
     </div>
@@ -903,7 +969,7 @@
     <div class="seat-badge seat-1" id="seat-1">
       <div class="seat-ava p1">东</div>
       <div class="seat-meta">
-        <div class="seat-name-row"><span>下家 · 朱雀</span><span class="dealer-tag">庄</span></div>
+        <div class="seat-name-row"><span id="name-1">下家 · 朱雀</span><span class="dealer-tag">庄</span></div>
         <div class="seat-sub"><span id="cnt-1">13张</span><span class="seat-score" id="score-1">0分</span></div>
       </div>
     </div>
@@ -911,7 +977,7 @@
     <div class="seat-badge seat-0" id="seat-0">
       <div class="seat-ava p0">南</div>
       <div class="seat-meta">
-        <div class="seat-name-row"><span>我 · 圣上</span><span class="dealer-tag">庄</span></div>
+        <div class="seat-name-row"><span id="name-0">我 · 圣上</span><span class="dealer-tag">庄</span></div>
         <div class="seat-sub"><span id="cnt-0">14张</span><span class="seat-score" id="score-0">0分</span></div>
       </div>
     </div>
@@ -949,6 +1015,49 @@
 
 <!-- 呼牌特效提示 -->
 <div class="call-toast" id="callToast">碰！</div>
+<div class="ach-toast" id="achToast">🏆 解锁成就</div>
+
+<!-- 联机好友开房弹窗 -->
+<div class="modal-mask" id="onlineModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <span class="modal-title">红中麻将 · 好友联机开房</span>
+      <button class="close-btn" data-close="onlineModal" type="button">×</button>
+    </div>
+
+    <div id="olEntryView" class="ol-block">
+      <div style="font-size:12px;color:var(--text-sub);">微信群甩链接即可 1~4 人同桌开黑，空位由 AI 自动补位。</div>
+      <input class="ol-input" id="olNickInput" maxlength="12" placeholder="你的昵称（留空按座次显示 玩家1~4）">
+      <button class="primary-btn" id="btnOlCreate" type="button" style="width:100%;">创建新房间（自动生成 4 位房号）</button>
+      <div style="font-size:11.5px;color:var(--text-sub);margin-top:4px;">已有房号？直接加入</div>
+      <div class="ol-row">
+        <input class="ol-input" id="olRoomInput" maxlength="8" placeholder="输入 4 位房号" style="text-transform:uppercase;">
+        <button class="hud-btn active" id="btnOlJoin" type="button" style="height:36px;padding:0 16px;font-size:12.5px;">加入房间</button>
+      </div>
+      <div class="ol-err" id="olErr"></div>
+    </div>
+
+    <div id="olRoomView" class="ol-block" style="display:none;">
+      <div class="ol-room-bar">
+        <div>
+          <div style="font-size:10.5px;color:#a7f3d0;">当前房号 · <span id="olConnState">已连接</span></div>
+          <div class="ol-room-code" id="olRoomCode">0000</div>
+        </div>
+        <button class="hud-btn active" id="btnOlCopyLink" type="button" style="height:30px;padding:0 12px;">复制邀请链接</button>
+      </div>
+      <div class="ol-seats" id="olSeatsGrid"></div>
+      <div class="toggle-row" style="margin-top:0;">
+        <span><strong>房间规则 · 允许点炮胡</strong></span>
+        <button class="hud-btn" id="btnOlToggleDp" type="button">已关闭</button>
+      </div>
+      <div class="ol-err" id="olRoomErr"></div>
+      <div class="modal-foot">
+        <button class="primary-btn" id="btnOlStart" type="button">开始对局</button>
+        <button class="hud-btn" id="btnOlLeave" type="button" style="height:36px;padding:0 16px;">退出联机</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- 结算 + 抓马弹窗 -->
 <div class="modal-mask" id="resultModal">
@@ -1762,6 +1871,22 @@
   }
 
   /* ==================== 6. 胡牌抓马 & 荒庄结算 ==================== */
+  function unlockArcadeAch(id, title) {
+    try {
+      const KEY = 'hsx_arcade_ach_v1';
+      const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+      if (data[id]) return;
+      data[id] = { at: Date.now(), title };
+      localStorage.setItem(KEY, JSON.stringify(data));
+      const el = document.getElementById('achToast');
+      if (el) {
+        el.textContent = `🏆 成就解锁 · ${title}`;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2600);
+      }
+    } catch (_) {}
+  }
+
   function finishWin(winner, loser, winTile, huRes, winType) {
     clearTimers();
     st.phase = 'over';
@@ -1775,6 +1900,11 @@
     const maTiles = [];
     for (let i = 0; i < maCount; i++) maTiles.push(st.wall.pop());
     const hitCount = maTiles.filter(isMaHit).length;
+
+    if (winner === 0) {
+      unlockArcadeAch('mj_win', '开胡大吉');
+      if (hitCount >= 3 || huRes.fans.includes('四红中天胡')) unlockArcadeAch('mj_ma3', '满马财神');
+    }
 
     const deltas = st.roundGangDelta.slice();
     const eachPay = huRes.basePts + hitCount * 2;
@@ -1901,6 +2031,19 @@
 
   function handleActionClick(a) {
     sfx.ensure();
+    if (net.active) {
+      if (a.type === 'zimo') wsSend({ type: 'self_action', action: 'zimo' });
+      else if (a.type === 'self_gang') wsSend({ type: 'self_action', action: 'self_gang', tile: a.tile });
+      else if (a.type === 'pass_self') { hideActionBar(); setStatus('已跳过，请选牌打出'); }
+      else if (['dianpao', 'qianggang', 'minggang', 'peng'].includes(a.type)) {
+        wsSend({ type: 'claim_action', action: a.type });
+        hideActionBar();
+      } else if (a.type === 'pass_claim' || a.type === 'pass_qg') {
+        wsSend({ type: 'claim_action', action: 'pass' });
+        hideActionBar();
+      }
+      return;
+    }
     if (a.type === 'zimo') {
       finishWin(0, null, st.hands[0][st.hands[0].length - 1], a.huRes, 'zimo');
     } else if (a.type === 'self_gang') {
@@ -2058,7 +2201,13 @@
         renderAll(false);
         return;
       }
-      discardTile(0, idx);
+      if (net.active) {
+        wsSend({ type: 'discard', index: idx });
+        st.selectedIdx = -1;
+        renderAll(false);
+      } else {
+        discardTile(0, idx);
+      }
     } else {
       st.selectedIdx = idx;
       sfx.draw();
@@ -2160,9 +2309,342 @@
   document.querySelectorAll('[data-close]').forEach(btn => {
     btn.addEventListener('click', () => closeModal(btn.dataset.close));
   });
+  /* ==================== 9. 好友联机模块（Cloudflare Durable Objects） ==================== */
+  const MJ_API_ORIGIN = (location.protocol === 'http:' || location.protocol === 'https:') && /hsx\.loc\.cc$/i.test(location.hostname)
+    ? location.origin
+    : 'https://hsx.loc.cc';
+
+  const net = {
+    active: false,
+    roomId: '',
+    token: '',
+    mySeat: 0,
+    hostSeat: 0,
+    phase: 'lobby',
+    ws: null,
+    pingTimer: null,
+    manualClose: false,
+    lastSettledRound: -1,
+    seatsMeta: []
+  };
+
+  try {
+    net.token = localStorage.getItem('hsx_mj_token_v1') || '';
+    if (!net.token) {
+      net.token = 'mj_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem('hsx_mj_token_v1', net.token);
+    }
+  } catch (_) {
+    net.token = 'mj_' + Math.random().toString(36).slice(2);
+  }
+
+  function absToLocal(absSeat) {
+    return (absSeat - net.mySeat + 4) % 4;
+  }
+
+  function wsSend(obj) {
+    if (net.ws && net.ws.readyState === WebSocket.OPEN) {
+      try { net.ws.send(JSON.stringify(obj)); } catch (_) {}
+    }
+  }
+
+  function updateOnlineUI() {
+    const btn = document.getElementById('btnOnline');
+    const txt = document.getElementById('onlineBtnText');
+    btn.classList.toggle('online-live', net.active);
+    txt.textContent = net.active ? `房${net.roomId}` : '联机';
+    document.getElementById('olEntryView').style.display = net.active ? 'none' : 'flex';
+    document.getElementById('olRoomView').style.display = net.active ? 'flex' : 'none';
+    if (!net.active) return;
+
+    document.getElementById('olRoomCode').textContent = net.roomId;
+    const grid = document.getElementById('olSeatsGrid');
+    grid.innerHTML = '';
+    const isHost = net.mySeat === net.hostSeat;
+    (net.seatsMeta || []).forEach(s => {
+      const div = document.createElement('div');
+      div.className = `ol-seat${s.kind === 'human' ? ' human' : ''}`;
+      const tags = [];
+      if (s.idx === net.hostSeat) tags.push('房主');
+      if (s.idx === net.mySeat) tags.push('我');
+      const status = s.kind === 'human' ? (s.connected ? '在线真人' : '暂离断线') : 'AI 补位';
+      div.innerHTML = `<div class="ol-seat-n">${s.name}${tags.length ? ' · ' + tags.join('/') : ''}</div><div class="ol-seat-s">${status} · ${s.score}分</div>`;
+      grid.appendChild(div);
+    });
+    const dpBtn = document.getElementById('btnOlToggleDp');
+    dpBtn.textContent = st.allowDianpao ? '已开启' : '已关闭';
+    dpBtn.classList.toggle('active', st.allowDianpao);
+    dpBtn.disabled = !isHost;
+
+    const startBtn = document.getElementById('btnOlStart');
+    startBtn.style.display = net.phase === 'playing' ? 'none' : 'inline-block';
+    startBtn.disabled = !isHost;
+    startBtn.textContent = isHost ? (net.phase === 'settled' ? '再来一局' : '立即开桌') : '等待房主开桌...';
+  }
+
+  function applyOnlineMjState(msg) {
+    net.roomId = msg.roomId;
+    net.mySeat = msg.mySeat;
+    net.hostSeat = msg.hostSeat;
+    net.phase = msg.phase;
+    net.seatsMeta = msg.seats || [];
+    st.round = msg.round;
+    st.dealer = absToLocal(msg.dealer);
+    st.allowDianpao = !!msg.allowDianpao;
+
+    // 同步四家名字与积分到本地第一人称视角
+    net.seatsMeta.forEach(s => {
+      const loc = absToLocal(s.idx);
+      const nameEl = document.getElementById(`name-${loc}`);
+      if (nameEl) nameEl.textContent = s.name;
+      PLAYERS[loc].name = s.name;
+      PLAYERS[loc].short = s.idx === net.mySeat ? '我' : s.name.slice(0, 4);
+      st.scores[loc] = s.score;
+    });
+
+    updateOnlineUI();
+
+    if (msg.phase === 'lobby' || !msg.game) {
+      closeModal('resultModal');
+      hideActionBar();
+      hideTingBar();
+      setStatus(`联机房 ${msg.roomId} · 等待房主开桌`);
+      openModal('onlineModal');
+      return;
+    }
+
+    closeModal('onlineModal');
+    const g = msg.game;
+    st.wall = new Array(g.wallCount).fill(0);
+    st.hands = [[], [], [], []];
+    st.melds = [[], [], [], []];
+    st.rivers = [[], [], [], []];
+
+    for (let abs = 0; abs < 4; abs++) {
+      const loc = absToLocal(abs);
+      if (abs === net.mySeat) {
+        st.hands[0] = g.myHand.slice();
+      } else {
+        st.hands[loc] = new Array(g.handCounts[abs]).fill(0);
+      }
+      st.melds[loc] = (g.melds[abs] || []).map(m => ({ type: m.type, tile: m.tile < 0 ? 0 : m.tile, hidden: m.tile < 0 }));
+      st.rivers[loc] = (g.rivers[abs] || []).slice();
+    }
+    st.turn = absToLocal(g.turn);
+    st.phase = msg.phase === 'playing' ? g.subPhase : 'over';
+    st.lastDiscard = g.lastDiscard ? { player: absToLocal(g.lastDiscard.player), tile: g.lastDiscard.tile } : null;
+    st.drawnTileIdx = (st.turn === 0 && st.hands[0].length % 3 === 2) ? st.hands[0].length - 1 : -1;
+
+    if (msg.event && msg.event.kind === 'call') {
+      sfx.call();
+      showToast(`${PLAYERS[absToLocal(msg.event.seat)].short} · ${msg.event.call}！`);
+    } else if (msg.event && msg.event.kind === 'discard') {
+      sfx.discard();
+    }
+
+    renderAll(true);
+
+    // 联机自摸/杠/碰/抢杠操作按钮
+    if (msg.phase === 'playing') {
+      closeModal('resultModal');
+      if (g.myClaimActions) {
+        const ca = g.myClaimActions;
+        const acts = [];
+        if (ca.options.includes('qianggang')) acts.push({ type: 'qianggang', label: '抢杠胡', cls: 'hu' });
+        if (ca.options.includes('dianpao')) acts.push({ type: 'dianpao', label: '胡', cls: 'hu' });
+        if (ca.options.includes('minggang')) acts.push({ type: 'minggang', label: '杠', cls: 'gang' });
+        if (ca.options.includes('peng')) acts.push({ type: 'peng', label: '碰', cls: 'peng' });
+        acts.push({ type: 'pass_claim', label: '过', cls: 'pass' });
+        showActionBar(acts);
+        setStatus(`${PLAYERS[absToLocal(ca.from)].name} ${ca.isQiangGang ? '补杠' : '打出'} ${tileName(ca.tile)}，请响应`);
+      } else if (g.mySelfActions && g.mySelfActions.length) {
+        const acts = [];
+        g.mySelfActions.forEach(a => {
+          if (a.type === 'zimo') acts.push({ type: 'zimo', label: '自摸胡', cls: 'hu' });
+          if (a.type === 'self_gang') acts.push({ type: 'self_gang', label: '杠', cls: 'gang', tile: a.tile });
+        });
+        acts.push({ type: 'pass_self', label: '过', cls: 'pass' });
+        showActionBar(acts);
+        setStatus('轮到你行动：可胡/杠或选牌打出');
+      } else {
+        hideActionBar();
+        setStatus(st.turn === 0 ? '轮到你出牌：单击选牌看听牌，再点打出' : `等待 ${PLAYERS[st.turn].name} 出牌...`);
+      }
+      updateTingPreviewForPlayer();
+    } else if (msg.phase === 'settled' && g.settlement && net.lastSettledRound !== msg.round) {
+      net.lastSettledRound = msg.round;
+      hideActionBar();
+      hideTingBar();
+      const s = g.settlement;
+      const locDeltas = [0, 0, 0, 0];
+      for (let abs = 0; abs < 4; abs++) locDeltas[absToLocal(abs)] = s.deltas[abs];
+
+      if (s.isDraw) {
+        document.getElementById('resModalTitle').textContent = '本局荒庄（流局）';
+        document.getElementById('resHeadline').textContent = '牌墙摸空 · 庄家连庄';
+        document.getElementById('resSubline').textContent = '本局仅结算已完成杠分';
+        document.getElementById('resHandPreview').innerHTML = '';
+        document.getElementById('maSection').style.display = 'none';
+      } else {
+        sfx.hu();
+        const wLoc = absToLocal(s.winner);
+        if (wLoc === 0) {
+          unlockArcadeAch('mj_win', '开胡大吉');
+          if (s.hitCount >= 3 || (s.fans && s.fans.includes('四红中天胡'))) unlockArcadeAch('mj_ma3', '满马财神');
+        }
+        document.getElementById('resModalTitle').textContent = '联机结算 · 抓马奖码';
+        document.getElementById('resHeadline').textContent =
+          `${PLAYERS[wLoc].name} ${s.winType === 'zimo' ? '自摸胡牌' : (s.winType === 'qianggang' ? '抢杠胡' : '胡牌')}！`;
+        document.getElementById('resSubline').textContent =
+          `${s.fans.join(' · ')}（底 ${s.basePts} 分） + 中 ${s.hitCount} 马（+${s.hitCount * 2} 分/家）`;
+        const hp = document.getElementById('resHandPreview');
+        hp.innerHTML = '';
+        (s.winnerMelds || []).forEach(m => {
+          const grp = document.createElement('div');
+          grp.className = 'meld-group';
+          for (let k = 0; k < (m.type === 'peng' ? 3 : 4); k++) grp.appendChild(createTileEl(m.tile, 'small', false));
+          hp.appendChild(grp);
+        });
+        (s.winnerHand || []).forEach(t => hp.appendChild(createTileEl(t, 'small', false)));
+        const ms = document.getElementById('maSection');
+        const mr = document.getElementById('maRow');
+        ms.style.display = 'block';
+        document.getElementById('maTitle').textContent = `抓马 ${s.maTiles.length} 张 · 中 ${s.hitCount} 马`;
+        mr.innerHTML = '';
+        s.maTiles.forEach(t => {
+          const hit = isMaHit(t);
+          const slot = document.createElement('div');
+          slot.className = `ma-slot${hit ? ' hit' : ''}`;
+          slot.appendChild(createTileEl(t, 'small', false));
+          const tag = document.createElement('span');
+          tag.className = 'ma-tag';
+          tag.textContent = hit ? '中马!' : '未中';
+          slot.appendChild(tag);
+          mr.appendChild(slot);
+        });
+      }
+      renderScoreTable(locDeltas);
+      const nextBtn = document.getElementById('btnNextRound');
+      nextBtn.textContent = net.mySeat === net.hostSeat ? '房主开下一局' : '等待房主开局...';
+      nextBtn.disabled = net.mySeat !== net.hostSeat;
+      openModal('resultModal');
+    }
+  }
+
+  function connectMjRoom(roomId) {
+    const cleanId = String(roomId || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (cleanId.length < 4) {
+      document.getElementById('olErr').textContent = '请输入 4 位有效房号';
+      return;
+    }
+    document.getElementById('olErr').textContent = '';
+    document.getElementById('olRoomErr').textContent = '';
+    const nick = document.getElementById('olNickInput').value.trim();
+    const wsBase = MJ_API_ORIGIN.replace(/^http/i, 'ws');
+    const wsUrl = `${wsBase}/ws/mj?room=${encodeURIComponent(cleanId)}&token=${encodeURIComponent(net.token)}&name=${encodeURIComponent(nick)}`;
+
+    if (net.ws) { net.manualClose = true; try { net.ws.close(); } catch (_) {} }
+    net.manualClose = false;
+    net.active = true;
+    net.roomId = cleanId;
+    net.lastSettledRound = -1;
+    clearTimers();
+    updateOnlineUI();
+    document.getElementById('olConnState').textContent = '连接中...';
+
+    const sock = new WebSocket(wsUrl);
+    net.ws = sock;
+    sock.onopen = () => {
+      document.getElementById('olConnState').textContent = '已连接';
+      clearInterval(net.pingTimer);
+      net.pingTimer = setInterval(() => {
+        if (net.ws && net.ws.readyState === WebSocket.OPEN) {
+          try { net.ws.send('ping'); } catch (_) {}
+        }
+      }, 25000);
+    };
+    sock.onmessage = (e) => {
+      if (e.data === 'pong') return;
+      let msg;
+      try { msg = JSON.parse(e.data); } catch (_) { return; }
+      if (msg.type === 'mj_state') applyOnlineMjState(msg);
+      else if (msg.type === 'error') {
+        document.getElementById('olErr').textContent = msg.message || '操作失败';
+        document.getElementById('olRoomErr').textContent = msg.message || '操作失败';
+        showToast(msg.message || '操作失败', true, 1600);
+        if (msg.code === 'ROOM_FULL' || msg.code === 'IN_PROGRESS') {
+          leaveOnlineMj(false);
+          openModal('onlineModal');
+        }
+      }
+    };
+    sock.onclose = () => {
+      clearInterval(net.pingTimer);
+      if (net.manualClose || !net.active) return;
+      document.getElementById('olConnState').textContent = '已断开，重试中...';
+      setTimeout(() => { if (net.active && !net.manualClose) connectMjRoom(net.roomId); }, 2000);
+    };
+  }
+
+  function leaveOnlineMj(notifyServer = true) {
+    net.manualClose = true;
+    clearInterval(net.pingTimer);
+    if (notifyServer) wsSend({ type: 'leave_room' });
+    if (net.ws) { try { net.ws.close(); } catch (_) {} net.ws = null; }
+    net.active = false;
+    net.roomId = '';
+    const defaults = [['我 · 圣上', '我'], ['下家 · 朱雀', '下家'], ['对家 · 雀神', '对家'], ['上家 · 青龙', '上家']];
+    defaults.forEach(([n, s], i) => {
+      PLAYERS[i].name = n; PLAYERS[i].short = s;
+      const el = document.getElementById(`name-${i}`);
+      if (el) el.textContent = n;
+    });
+    const nextBtn = document.getElementById('btnNextRound');
+    nextBtn.textContent = '再来一局';
+    nextBtn.disabled = false;
+    updateOnlineUI();
+    closeModal('onlineModal');
+    startRound(true);
+  }
+
+  document.getElementById('btnOnline').addEventListener('click', () => { updateOnlineUI(); openModal('onlineModal'); });
+  document.getElementById('btnOlCreate').addEventListener('click', async () => {
+    const errEl = document.getElementById('olErr');
+    errEl.textContent = '正在创建房间...';
+    try {
+      const resp = await fetch(`${MJ_API_ORIGIN}/api/mj/room/create`);
+      const data = await resp.json();
+      if (!data.ok || !data.roomId) throw new Error(data.error || '建房失败');
+      connectMjRoom(data.roomId);
+    } catch (e) {
+      errEl.textContent = `建房失败：${e.message || '请检查网络'}`;
+    }
+  });
+  document.getElementById('btnOlJoin').addEventListener('click', () => {
+    connectMjRoom(document.getElementById('olRoomInput').value);
+  });
+  document.getElementById('btnOlCopyLink').addEventListener('click', () => {
+    const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(net.roomId)}`;
+    const ok = () => showToast(`邀请链接已复制（房 ${net.roomId}）`, false, 1300);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(ok).catch(() => window.prompt('复制发给好友：', url));
+    } else {
+      window.prompt('复制发给好友：', url);
+    }
+  });
+  document.getElementById('btnOlToggleDp').addEventListener('click', () => wsSend({ type: 'toggle_dianpao' }));
+  document.getElementById('btnOlStart').addEventListener('click', () => wsSend({ type: 'start_game' }));
+  document.getElementById('btnOlLeave').addEventListener('click', () => leaveOnlineMj(true));
+
   document.getElementById('btnRules').addEventListener('click', () => openModal('rulesModal'));
-  document.getElementById('btnNew').addEventListener('click', () => startRound(false));
-  document.getElementById('btnNextRound').addEventListener('click', () => startRound(false));
+  document.getElementById('btnNew').addEventListener('click', () => {
+    if (net.active) openModal('onlineModal');
+    else startRound(false);
+  });
+  document.getElementById('btnNextRound').addEventListener('click', () => {
+    if (net.active) wsSend({ type: 'next_round' });
+    else startRound(false);
+  });
   document.getElementById('btnRotate').addEventListener('click', toggleLandscape);
   document.getElementById('btnSound').addEventListener('click', (e) => {
     sfx.enabled = !sfx.enabled;
@@ -2170,6 +2652,7 @@
     e.currentTarget.textContent = sfx.enabled ? '音效' : '静音';
   });
   document.getElementById('btnToggleDianpao').addEventListener('click', (e) => {
+    if (net.active) { wsSend({ type: 'toggle_dianpao' }); return; }
     st.allowDianpao = !st.allowDianpao;
     e.currentTarget.classList.toggle('active', st.allowDianpao);
     e.currentTarget.textContent = st.allowDianpao ? '已开启' : '已关闭';
@@ -2186,6 +2669,13 @@
 
   syncViewport();
   startRound(true);
+
+  // 若通过好友邀请链接 (?room=XXXX) 打开，自动弹出联机大厅并填好房号
+  const initRoom = new URLSearchParams(location.search).get('room');
+  if (initRoom) {
+    document.getElementById('olRoomInput').value = initRoom.toUpperCase();
+    openModal('onlineModal');
+  }
 })();
 </script>
 </body>

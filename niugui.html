@@ -3541,8 +3541,20 @@
     saveScores();
     updateUI();
 
-    if (deltas[0] > 0) audio.win();
-    else if (deltas[0] < 0) audio.lose();
+    function unlockNgAch(id, title) {
+      try {
+        const KEY = 'hsx_arcade_ach_v1';
+        const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+        if (data[id]) return;
+        data[id] = { at: Date.now(), title };
+        localStorage.setItem(KEY, JSON.stringify(data));
+      } catch (_) {}
+    }
+    if (deltas[0] > 0) {
+      audio.win();
+      unlockNgAch('ng_win', '真龙出世');
+      if (deltas[0] >= 9) unlockNgAch('ng_1v3', '双龙翻盘');
+    } else if (deltas[0] < 0) audio.lose();
 
     document.getElementById('resultTitle').innerHTML = `${dragonSealSvg()} 第 ${state.round} 局结算（${is1v3 ? '1v3 双龙局' : '2v2 暗打局'}）`;
     document.getElementById('resultSummary').innerHTML = summaryHtml;
@@ -4667,8 +4679,16 @@
 
   function renderOnlineSettlement(s) {
     const myDelta = s.deltas[net.mySeat] || 0;
-    if (myDelta > 0) audio.win();
-    else if (myDelta < 0) audio.lose();
+    if (myDelta > 0) {
+      audio.win();
+      try {
+        const KEY = 'hsx_arcade_ach_v1';
+        const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+        if (!data.ng_win) data.ng_win = { at: Date.now(), title: '真龙出世' };
+        if (myDelta >= 9 && !data.ng_1v3) data.ng_1v3 = { at: Date.now(), title: '双龙翻盘' };
+        localStorage.setItem(KEY, JSON.stringify(data));
+      } catch (_) {}
+    } else if (myDelta < 0) audio.lose();
 
     document.getElementById('resultTitle').innerHTML =
       `${dragonSealSvg()} 第 ${state.round} 局结算（${s.is1v3 ? '1v3 双龙局' : '2v2 暗打局'}）`;

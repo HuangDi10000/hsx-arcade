@@ -1087,10 +1087,22 @@
     st.shakeTime = Math.max(st.shakeTime, dur);
   }
 
+  function unlockSnakeAch(id, title) {
+    try {
+      const KEY = 'hsx_arcade_ach_v1';
+      const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+      if (data[id]) return;
+      data[id] = { at: Date.now(), title };
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (_) {}
+  }
+
   function addScore(base, gx, gy, tag = '') {
     const boostMult = st.boosting ? 1.5 : 1;
     const pts = Math.round(base * st.combo * boostMult);
     st.score += pts;
+    if (st.score >= 200) unlockSnakeAch('snake_200', '光速狂飙');
+    if (st.combo >= 5) unlockSnakeAch('snake_x5', '五连光轨');
     if (st.score > bestScore) {
       bestScore = st.score;
       localStorage.setItem(BEST_KEY, String(bestScore));

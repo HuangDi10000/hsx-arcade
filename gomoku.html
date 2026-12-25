@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>毒舌五子棋 · 棋圣对弈 · HSX ARCADE</title>
+<style>
+  :root {
+    --bg: #0c0a08;
+    --panel: rgba(22, 18, 14, 0.96);
+    --panel-strong: rgba(16, 13, 10, 0.98);
+    --gold: #e8c77b;
+    --gold-line: rgba(232, 199, 123, 0.34);
+    --text: #f5efe4;
+    --sub: #a89a84;
+    --accent: #e11d48;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100dvh; overflow: hidden;
+    background: radial-gradient(ellipse 80% 70% at 50% 42%, #1d1610 0%, #0d0a07 65%, #070504 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    touch-action: manipulation;
+  }
+  .app {
+    display: flex; flex-direction: column;
+    width: 100%; height: 100dvh; max-width: 980px; margin: 0 auto;
+    padding: max(6px, env(safe-area-inset-top)) 10px max(8px, env(safe-area-inset-bottom));
+    gap: 7px;
+  }
+
+  /* 顶栏（全页零毛玻璃，安卓 60fps 优先） */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 10px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--gold-line);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .back-btn {
+    display: inline-flex; align-items: center; height: 26px; padding: 0 8px;
+    border-radius: 7px; border: 1px solid var(--gold-line);
+    background: rgba(255, 255, 255, 0.05); color: var(--gold);
+    text-decoration: none; font-size: 11px; font-weight: 800; flex-shrink: 0;
+  }
+  .title { font-size: 14px; font-weight: 900; color: var(--gold); letter-spacing: 0.5px; white-space: nowrap; }
+  .top-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .btn {
+    height: 26px; padding: 0 9px; border-radius: 7px;
+    border: 1px solid var(--gold-line); background: rgba(38, 30, 22, 0.95);
+    color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn.active { border-color: var(--gold); background: rgba(180, 134, 48, 0.34); color: #fef08a; }
+
+  /* 毒舌棋圣气泡栏 */
+  .banter-bar {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 11px; border-radius: 12px;
+    background: var(--panel); border: 1px solid rgba(232, 199, 123, 0.42);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0; min-height: 46px;
+  }
+  .master-ava {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #3b2a18, #140e08);
+    border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 900; color: var(--gold);
+  }
+  .master-ava.panic { border-color: #f43f5e; color: #fda4af; background: linear-gradient(135deg, #541221, #1c070d); }
+  .master-ava.smug { border-color: #fde047; color: #fef08a; }
+  .banter-body { flex: 1; min-width: 0; }
+  .banter-meta { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--sub); margin-bottom: 2px; }
+  .banter-tag { padding: 0 5px; border-radius: 4px; background: rgba(232, 199, 123, 0.16); color: var(--gold); font-weight: 800; }
+  .banter-text { font-size: 12.5px; color: #fbf4e4; font-weight: 600; line-height: 1.35; }
+
+  /* 主区域 */
+  .main-stage {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+  }
+  .board-frame {
+    position: relative;
+    height: 100%; aspect-ratio: 1 / 1; max-width: 100%; max-height: 100%;
+    padding: 6px; border-radius: 16px;
+    background: linear-gradient(145deg, #4b351e, #24180d);
+    border: 1.5px solid rgba(232, 199, 123, 0.5);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .board-frame.obsidian {
+    background: linear-gradient(145deg, #222638, #101320);
+    border-color: rgba(148, 163, 184, 0.42);
+  }
+  canvas#boardCanvas { width: 100%; height: 100%; display: block; border-radius: 10px; cursor: pointer; }
+
+  /* 右侧控制栏（桌面） */
+  .side-panel {
+    width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 9px;
+  }
+  .card {
+    padding: 11px; border-radius: 13px;
+    background: var(--panel); border: 1px solid var(--gold-line);
+  }
+  .card-t { font-size: 11.5px; font-weight: 800; color: var(--gold); margin-bottom: 7px; }
+  .chip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .chip {
+    padding: 6px 5px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04); color: var(--sub);
+    font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center;
+  }
+  .chip.active { border-color: var(--gold); background: rgba(202, 148, 48, 0.28); color: #fff; }
+  .score-row { display: flex; justify-content: space-between; font-size: 12px; color: #ddd2be; padding: 3px 0; }
+  .score-row strong { color: var(--gold); }
+
+  /* 移动端底部控制条 */
+  .mobile-bar {
+    display: none; flex-shrink: 0;
+    align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 8px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--gold-line);
+    flex-wrap: wrap;
+  }
+  .mob-group { display: flex; align-items: center; gap: 4px; }
+
+  .ach-toast {
+    position: fixed; top: 52px; left: 50%; transform: translate(-50%, -12px);
+    padding: 7px 16px; border-radius: 999px;
+    background: rgba(24, 18, 6, 0.96); border: 1.5px solid #fde047; color: #fef08a;
+    font-size: 12px; font-weight: 800; opacity: 0; pointer-events: none; z-index: 90;
+    transition: opacity 0.2s, transform 0.2s; white-space: nowrap;
+  }
+  .ach-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* 胜负浮层 */
+  .win-banner {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    padding: 14px 20px; border-radius: 14px; text-align: center;
+    background: var(--panel-strong); border: 1.5px solid var(--gold);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.8);
+    display: none; flex-direction: column; gap: 8px; min-width: 230px; z-index: 15;
+  }
+  .win-banner.show { display: flex; }
+  .win-banner h3 { font-size: 18px; color: #fef08a; }
+  .win-banner p { font-size: 12px; color: #dfd5c2; line-height: 1.45; }
+  .primary-btn {
+    padding: 8px 20px; border-radius: 999px; border: 1px solid #fde68a;
+    background: linear-gradient(135deg, #c8232c, #881219); color: #fff7dc;
+    font-size: 13px; font-weight: 900; cursor: pointer;
+  }
+
+  @media (max-width: 780px) {
+    .app { padding: max(5px, env(safe-area-inset-top)) 7px max(7px, env(safe-area-inset-bottom)); gap: 6px; }
+    .side-panel { display: none; }
+    .mobile-bar { display: flex; }
+    .board-frame { width: min(100%, calc(100dvh - 196px)); height: auto; max-height: 100%; padding: 4px; }
+    .title { font-size: 13px; }
+    .title-sub { display: none; }
+    .btn { padding: 0 7px; font-size: 10.5px; }
+    .banter-bar { padding: 6px 9px; min-height: 42px; }
+    .banter-text { font-size: 11.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-btn" href="./index.html">← 大厅</a>
+      <div class="title">毒舌五子棋<span class="title-sub"> · 棋圣对弈</span></div>
+    </div>
+    <div class="top-btns">
+      <button class="btn active" id="btnSound" type="button">音效</button>
+      <button class="btn" id="btnUndo" type="button">悔棋</button>
+      <button class="btn" id="btnHint" type="button">支招</button>
+      <button class="btn" id="btnReset" type="button">重开</button>
+    </div>
+  </header>
+
+  <section class="banter-bar">
+    <div class="master-ava" id="masterAva">棋</div>
+    <div class="banter-body">
+      <div class="banter-meta">
+        <span class="banter-tag" id="masterTitle">毒舌棋圣 · 宗师</span>
+        <span id="turnLabel">黑棋先手（你执黑）</span>
+      </div>
+      <div class="banter-text" id="banterText">坐稳了，别第一手就往边角瞎糊，天元附近才是体面人的地方。</div>
+    </div>
+  </section>
+
+  <main class="main-stage">
+    <div class="board-frame" id="boardFrame">
+      <canvas id="boardCanvas"></canvas>
+      <div class="win-banner" id="winBanner">
+        <h3 id="winTitle">黑棋五连胜！</h3>
+        <p id="winSub">行啊，这步冲四真把我晃到了。</p>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="primary-btn" id="btnPlayAgain" type="button">再来一盘</button>
+          <button class="btn" id="btnHideWin" type="button" style="height:34px;padding:0 12px;">复盘看棋</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side-panel">
+      <div class="card">
+        <div class="card-t">对战模式 / 棋力</div>
+        <div class="chip-grid" id="modeGridDesktop">
+          <button class="chip" data-mode="easy" type="button">入门 AI</button>
+          <button class="chip active" data-mode="mid" type="button">宗师 AI</button>
+          <button class="chip" data-mode="hard" type="button">棋圣 AI</button>
+          <button class="chip" data-mode="pvp" type="button">双人同屏</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-t">棋盘材质</div>
+        <div class="chip-grid">
+          <button class="chip active" data-theme="wood" type="button">温润檀木</button>
+          <button class="chip" data-theme="obsidian" type="button">暗夜曜石</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-t">本机战绩</div>
+        <div class="score-row"><span>战胜 AI 局数</span><strong id="statWins">0</strong></div>
+        <div class="score-row"><span>被棋圣暴打</span><strong id="statLosses">0</strong></div>
+        <div class="score-row"><span>当前步数</span><strong id="statMoves">0</strong></div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="mobile-bar">
+    <div class="mob-group" id="modeGridMobile">
+      <button class="btn" data-mode="easy" type="button">入门</button>
+      <button class="btn active" data-mode="mid" type="button">宗师</button>
+      <button class="btn" data-mode="hard" type="button">棋圣</button>
+      <button class="btn" data-mode="pvp" type="button">双人</button>
+    </div>
+    <div class="mob-group">
+      <button class="btn active" data-theme="wood" type="button">檀木</button>
+      <button class="btn" data-theme="obsidian" type="button">曜石</button>
+    </div>
+  </section>
+</div>
+
+<div class="ach-toast" id="achToast">🏆 成就解锁</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 15;
+  const EMPTY = 0, BLACK = 1, WHITE = 2;
+  const STAT_KEY = 'hsx_gomoku_stats_v1';
+  const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+
+  const canvas = document.getElementById('boardCanvas');
+  const ctx = canvas.getContext('2d');
+  const boardFrame = document.getElementById('boardFrame');
+  const masterAva = document.getElementById('masterAva');
+  const masterTitle = document.getElementById('masterTitle');
+  const turnLabel = document.getElementById('turnLabel');
+  const banterText = document.getElementById('banterText');
+  const winBanner = document.getElementById('winBanner');
+
+  /* ==================== 1. 毒舌棋圣台词库 ==================== */
+  const LINES = {
+    openEdge: [
+      '开局就往棋盘边角躲，你是来下五子棋还是来贴瓷砖的？',
+      '大好河山放着不占，偏偏缩在边线画圈，有个性。',
+      '行，这手放角落我算你战略性让三步。'
+    ],
+    openGood: [
+      '中腹落子，还算懂点棋理，接下来看你怎么接招。',
+      '天元附近摆架势？行，那我就不让着你了。',
+      '有点东西，这开局像练过两天。'
+    ],
+    aiAttack4: [
+      '活四冲脸了兄弟，睁大眼睛看清楚再落子！',
+      '这一手下来你只剩一个点能救，赶紧堵吧，晚了就凉了。',
+      '我这把刀都架脖子上了，还不快防？'
+    ],
+    aiAttack3: [
+      '偷偷给你埋了个活三，猜猜我下一步要连哪边？',
+      '注意看棋盘啊，再不管这边等会儿可就双杀了。',
+      '这叫温水煮青蛙，你慢慢品。'
+    ],
+    playerThreat: [
+      '哟呵，还真给你走出冲四了？行，算我刚才嘴太快。',
+      '等等！你小子偷偷攒了活三？吓我一跳，先堵为敬！',
+      '不错啊，这步有点东西，逼得我都得认真防守了。'
+    ],
+    blunder: [
+      '？？你刚才真没看见我这儿连成一排吗，纯纯送人头啊！',
+      '我都把杀招摆明面上了你还不管，那我就不客气了！',
+      '这步下得我都不好意思赢了，真不堵啊？'
+    ],
+    undo: [
+      '又悔棋？行行行，落子无悔是给别人定的规矩，你是圣上你说了算。',
+      '时光倒流大法发动！这次想清楚了再点啊。',
+      '悔一手我当没看见，连悔两手可就有点耍赖了哈。'
+    ],
+    hint: [
+      '蓝圈标给你了，这步我都喂到嘴边了总不能点歪吧？',
+      '免费支一招，赢了可别说是我放的水。'
+    ],
+    aiWin: [
+      '五连收官！不服气点「再来一盘」，我随时奉陪。',
+      '棋圣的名号可不是白叫的，这局承让了！',
+      '怎么样，这波双杀连招丝不丝滑？'
+    ],
+    playerWin: [
+      '靠，真让你给下穿了！行，今天算你棋高一筹，下盘我必找回场子。',
+      '服了服了，这手绝杀我确实没算到，甘拜下风！',
+      '把棋圣打服了可还行，赶紧去大厅领你的金色勋章吧！'
+    ],
+    normal: [
+      '嗯，中规中矩，看看咱俩谁先露出破绽。',
+      '这一手有点保守，不敢跟我对攻吗？',
+      '棋局刚开始热身，好戏还在后头。',
+      '落子挺果断嘛，就是不知道有没有算到后面两步。',
+      '我在等你犯错，你可别给我机会。'
+    ]
+  };
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function say(text, mood = 'normal') {
+    banterText.textContent = text;
+    masterAva.className = 'master-ava' + (mood === 'panic' ? ' panic' : (mood === 'smug' ? ' smug' : ''));
+    masterAva.textContent = mood === 'panic' ? '汗' : (mood === 'smug' ? '笑' : '棋');
+  }
+
+  /* ==================== 2. 落子木声 Web Audio ==================== */
+  class WoodAudio {
+    constructor() { this.ctx = null; this.enabled = true; }
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return this.ctx;
+    }
+    stone(isBlack) {
+      const ac = this.ensure(); if (!ac) return;
+      const t = ac.currentTime;
+      const osc = ac.createOscillator(), g = ac.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isBlack ? 310 : 380, t);
+      osc.frequency.exponentialRampToValueAtTime(110, t + 0.055);
+      g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      osc.connect(g); g.connect(ac.destination); osc.start(t); osc.stop(t + 0.065);
+    }
+    fanfare(win) {
+      const ac = this.ensure(); if (!ac) return;
+      const notes = win ? [523, 659, 784, 1046] : [392, 349, 294];
+      notes.forEach((f, i) => {
+        setTimeout(() => {
+          const t = ac.currentTime;
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+          o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.23);
+        }, i * 85);
+      });
+    }
+  }
+  const sfx = new WoodAudio();
+
+  /* ==================== 3. 强力 Alpha-Beta 五子棋 AI 引擎 ==================== */
+  const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  const inBounds = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
+
+  function findWinLine(board, r, c, color) {
+    for (const [dr, dc] of DIRS) {
+      const line = [[r, c]];
+      for (let s = 1; s < 5; s++) {
+        const nr = r + dr * s, nc = c + dc * s;
+        if (inBounds(nr, nc) && board[nr][nc] === color) line.push([nr, nc]); else break;
+      }
+      for (let s = 1; s < 5; s++) {
+        const nr = r - dr * s, nc = c - dc * s;
+        if (inBounds(nr, nc) && board[nr][nc] === color) line.unshift([nr, nc]); else break;
+      }
+      if (line.length >= 5) return line;
+    }
+    return null;
+  }
+
+  // 评估单点落某色子后的威胁分值（精确识别连五、活四、冲四、活三、眠三、活二）
+  function evalPoint(board, r, c, color) {
+    let score = 0;
+    let open4 = 0, half4 = 0, open3 = 0;
+    for (const [dr, dc] of DIRS) {
+      let cnt = 1;
+      let openEnds = 0;
+      let nr = r + dr, nc = c + dc;
+      while (inBounds(nr, nc) && board[nr][nc] === color) { cnt++; nr += dr; nc += dc; }
+      if (inBounds(nr, nc) && board[nr][nc] === EMPTY) openEnds++;
+
+      nr = r - dr; nc = c - dc;
+      while (inBounds(nr, nc) && board[nr][nc] === color) { cnt++; nr -= dr; nc -= dc; }
+      if (inBounds(nr, nc) && board[nr][nc] === EMPTY) openEnds++;
+
+      if (cnt >= 5) return 1_000_000;
+      if (cnt === 4) {
+        if (openEnds === 2) { open4++; score += 120_000; }
+        else if (openEnds === 1) { half4++; score += 16_000; }
+      } else if (cnt === 3) {
+        if (openEnds === 2) { open3++; score += 14_000; }
+        else if (openEnds === 1) score += 1_800;
+      } else if (cnt === 2) {
+        if (openEnds === 2) score += 1_200;
+        else if (openEnds === 1) score += 220;
+      } else if (openEnds === 2) {
+        score += 40;
+      }
+    }
+    if (half4 >= 2 || (half4 >= 1 && open3 >= 1)) score += 95_000;
+    else if (open3 >= 2) score += 68_000;
+    // 中心位置微加分
+    score += (7 - Math.max(Math.abs(r - 7), Math.abs(c - 7))) * 6;
+    return score;
+  }
+
+  function getCandidates(board, maxCount = 14) {
+    const seen = new Uint8Array(N * N);
+    const list = [];
+    let hasStone = false;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (board[r][c] === EMPTY) continue;
+        hasStone = true;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (!inBounds(nr, nc) || board[nr][nc] !== EMPTY) continue;
+            const k = nr * N + nc;
+            if (seen[k]) continue;
+            seen[k] = 1;
+            const atk = evalPoint(board, nr, nc, WHITE);
+            const def = evalPoint(board, nr, nc, BLACK);
+            list.push({ r: nr, c: nc, prio: Math.max(atk, def * 0.96) + Math.min(atk, def) * 0.35, atk, def });
+          }
+        }
+      }
+    }
+    if (!hasStone) return [{ r: 7, c: 7, prio: 100, atk: 100, def: 100 }];
+    list.sort((a, b) => b.prio - a.prio);
+    return list.slice(0, maxCount);
+  }
+
+  function evalBoardStatic(board) {
+    let wScore = 0, bScore = 0;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = board[r][c];
+        if (v === EMPTY) continue;
+        if (v === WHITE) wScore += evalPoint(board, r, c, WHITE);
+        else bScore += evalPoint(board, r, c, BLACK);
+      }
+    }
+    return wScore - bScore * 1.05;
+  }
+
+  function alphaBeta(board, depth, alpha, beta, maximizing) {
+    const cands = getCandidates(board, depth >= 2 ? 10 : 8);
+    if (!cands.length || depth === 0) return evalBoardStatic(board);
+    if (maximizing) {
+      let best = -1e12;
+      for (const m of cands) {
+        if (m.atk >= 1_000_000) return 900_000 + depth * 1000;
+        board[m.r][m.c] = WHITE;
+        const val = alphaBeta(board, depth - 1, alpha, beta, false);
+        board[m.r][m.c] = EMPTY;
+        if (val > best) best = val;
+        if (best > alpha) alpha = best;
+        if (beta <= alpha) break;
+      }
+      return best;
+    } else {
+      let best = 1e12;
+      for (const m of cands) {
+        if (m.def >= 1_000_000) return -900_000 - depth * 1000;
+        board[m.r][m.c] = BLACK;
+        const val = alphaBeta(board, depth - 1, alpha, beta, true);
+        board[m.r][m.c] = EMPTY;
+        if (val < best) best = val;
+        if (best < beta) beta = best;
+        if (beta <= alpha) break;
+      }
+      return best;
+    }
+  }
+
+  function computeBestMove(board, forColor, diff) {
+    const cands = getCandidates(board, diff === 'hard' ? 14 : 10);
+    if (!cands.length) return { r: 7, c: 7, atk: 0, def: 0 };
+    // 1. 必胜直连五
+    for (const m of cands) {
+      const s = forColor === WHITE ? m.atk : m.def;
+      if (s >= 1_000_000) return m;
+    }
+    // 2. 必防对手连五
+    for (const m of cands) {
+      const opp = forColor === WHITE ? m.def : m.atk;
+      if (opp >= 1_000_000) return m;
+    }
+    // 3. 入门档：启发式带小随机
+    if (diff === 'easy') {
+      const pool = cands.slice(0, Math.min(4, cands.length));
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    // 4. 必胜活四/冲四活三直接出击
+    const topOwn = forColor === WHITE ? cands[0].atk : cands[0].def;
+    if (topOwn >= 95_000) return cands[0];
+
+    // 5. Alpha-Beta 搜索（宗师 depth=2，棋圣 depth=3）
+    const depth = diff === 'hard' ? 2 : 1;
+    let bestMove = cands[0];
+    let bestVal = forColor === WHITE ? -1e12 : 1e12;
+    for (const m of cands.slice(0, diff === 'hard' ? 10 : 8)) {
+      board[m.r][m.c] = forColor;
+      const val = alphaBeta(board, depth, -1e12, 1e12, forColor !== WHITE);
+      board[m.r][m.c] = EMPTY;
+      if ((forColor === WHITE && val > bestVal) || (forColor === BLACK && val < bestVal)) {
+        bestVal = val;
+        bestMove = m;
+      }
+    }
+    return bestMove;
+  }
+
+  /* ==================== 4. 成就总线 + 状态管理 ==================== */
+  function unlockAch(id, title) {
+    try {
+      const KEY = 'hsx_arcade_ach_v1';
+      const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+      if (data[id]) return;
+      data[id] = { at: Date.now(), title };
+      localStorage.setItem(KEY, JSON.stringify(data));
+      const el = document.getElementById('achToast');
+      el.textContent = `🏆 成就解锁 · ${title}`;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2600);
+    } catch (_) {}
+  }
+
+  const stats = (() => {
+    try { return Object.assign({ wins: 0, losses: 0 }, JSON.parse(localStorage.getItem(STAT_KEY) || '{}')); }
+    catch (_) { return { wins: 0, losses: 0 }; }
+  })();
+  function saveStats() {
+    try { localStorage.setItem(STAT_KEY, JSON.stringify(stats)); } catch (_) {}
+    document.getElementById('statWins').textContent = stats.wins;
+    document.getElementById('statLosses').textContent = stats.losses;
+  }
+
+  let mode = 'mid'; // easy | mid | hard | pvp
+  let theme = 'wood'; // wood | obsidian
+  let board = [];
+  let history = [];
+  let turn = BLACK;
+  let over = false;
+  let winLine = null;
+  let hintCell = null;
+  let aiThinking = false;
+  let undoCount = 0;
+
+  let cssSize = 480;
+  let pad = 22;
+  let cell = 30;
+
+  function resizeBoard() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    cssSize = Math.max(240, Math.floor(Math.min(rect.width, rect.height) - 12));
+    const dpr = Math.min(window.devicePixelRatio || 1, IS_ANDROID ? 1.5 : 2);
+    canvas.width = Math.floor(cssSize * dpr);
+    canvas.height = Math.floor(cssSize * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pad = Math.round(cssSize * 0.055);
+    cell = (cssSize - pad * 2) / (N - 1);
+    drawBoard();
+  }
+
+  function drawBoard() {
+    if (!board || board.length !== N) return;
+    const isObs = theme === 'obsidian';
+    // 1. 棋盘底板
+    const bg = ctx.createLinearGradient(0, 0, cssSize, cssSize);
+    if (isObs) { bg.addColorStop(0, '#181c2b'); bg.addColorStop(1, '#0e111b'); }
+    else { bg.addColorStop(0, '#d8b06c'); bg.addColorStop(0.5, '#c89b54'); bg.addColorStop(1, '#b5843d'); }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, cssSize, cssSize);
+
+    // 2. 15x15 棋线
+    ctx.strokeStyle = isObs ? 'rgba(148, 163, 184, 0.34)' : 'rgba(56, 34, 12, 0.65)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const p = Math.round(pad + i * cell) + 0.5;
+      ctx.moveTo(pad, p); ctx.lineTo(cssSize - pad, p);
+      ctx.moveTo(p, pad); ctx.lineTo(p, cssSize - pad);
+    }
+    ctx.stroke();
+
+    // 3. 星位天元点
+    ctx.fillStyle = isObs ? 'rgba(232, 199, 123, 0.7)' : 'rgba(48, 28, 10, 0.8)';
+    for (const [r, c] of [[3, 3], [3, 11], [7, 7], [11, 3], [11, 11]]) {
+      ctx.beginPath();
+      ctx.arc(pad + c * cell, pad + r * cell, Math.max(2.6, cell * 0.11), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. 支招蓝圈
+    if (hintCell && !over) {
+      const hx = pad + hintCell.c * cell, hy = pad + hintCell.r * cell;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(hx, hy, cell * 0.38, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 5. 立体玉石棋子（零 shadowBlur，安卓 60fps 极速渲染）
+    const rad = cell * 0.43;
+    const last = history.length ? history[history.length - 1] : null;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = board[r][c];
+        if (v === EMPTY) continue;
+        const x = pad + c * cell, y = pad + r * cell;
+        // 轻落影
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+        ctx.beginPath(); ctx.arc(x + 1.5, y + 2, rad, 0, Math.PI * 2); ctx.fill();
+
+        const g = ctx.createRadialGradient(x - rad * 0.32, y - rad * 0.32, rad * 0.1, x, y, rad);
+        if (v === BLACK) {
+          g.addColorStop(0, '#5a606e'); g.addColorStop(0.35, '#1d2028'); g.addColorStop(1, '#07080b');
+        } else {
+          g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#ede7da'); g.addColorStop(1, '#b8b0a0');
+        }
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+
+        if (last && last.r === r && last.c === c) {
+          ctx.fillStyle = '#e11d48';
+          ctx.beginPath(); ctx.arc(x, y, Math.max(2.8, rad * 0.22), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
+    // 6. 五连胜光轨
+    if (winLine && winLine.length >= 5) {
+      const a = winLine[0], b = winLine[winLine.length - 1];
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+      ctx.lineWidth = Math.max(4, cell * 0.18);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pad + a[1] * cell, pad + a[0] * cell);
+      ctx.lineTo(pad + b[1] * cell, pad + b[0] * cell);
+      ctx.stroke();
+    }
+  }
+
+  function resetGame() {
+    board = Array.from({ length: N }, () => new Array(N).fill(EMPTY));
+    history = [];
+    turn = BLACK;
+    over = false;
+    winLine = null;
+    hintCell = null;
+    aiThinking = false;
+    undoCount = 0;
+    winBanner.classList.remove('show');
+    document.getElementById('statMoves').textContent = '0';
+    const names = { easy: '毒舌棋圣 · 入门', mid: '毒舌棋圣 · 宗师', hard: '毒舌棋圣 · 棋圣', pvp: '双人同屏对弈' };
+    masterTitle.textContent = names[mode];
+    turnLabel.textContent = mode === 'pvp' ? '黑棋先手' : '轮到你落子（执黑）';
+    say(mode === 'pvp' ? '双人同屏模式已开，手机放桌上各凭本事，落子无悔！' : '坐稳了，别第一手就往边角瞎糊，天元附近才是体面人的地方。');
+    drawBoard();
+  }
+
+  function placeStone(r, c, color) {
+    board[r][c] = color;
+    history.push({ r, c, color });
+    hintCell = null;
+    sfx.stone(color === BLACK);
+    document.getElementById('statMoves').textContent = String(history.length);
+
+    const wl = findWinLine(board, r, c, color);
+    if (wl) {
+      over = true;
+      winLine = wl;
+      drawBoard();
+      const playerWon = (mode !== 'pvp' && color === BLACK);
+      sfx.fanfare(mode === 'pvp' || playerWon);
+      if (mode === 'pvp') {
+        unlockAch('gomoku_3wins', '棋逢对手');
+        document.getElementById('winTitle').textContent = color === BLACK ? '黑棋五连胜！' : '白棋五连胜！';
+        document.getElementById('winSub').textContent = `共鏖战 ${history.length} 手，酣畅淋漓！`;
+        say(color === BLACK ? '黑棋拿下！白棋赶紧复盘找借口吧。' : '白棋翻盘胜！黑棋这把没守住啊。', 'smug');
+      } else if (playerWon) {
+        stats.wins++; saveStats();
+        if (mode === 'mid' || mode === 'hard') unlockAch('gomoku_master', '打服棋圣');
+        if (stats.wins >= 3) unlockAch('gomoku_3wins', '棋逢对手');
+        const line = pick(LINES.playerWin);
+        document.getElementById('winTitle').textContent = '你战胜了棋圣！';
+        document.getElementById('winSub').textContent = line;
+        say(line, 'panic');
+      } else {
+        stats.losses++; saveStats();
+        const line = pick(LINES.aiWin);
+        document.getElementById('winTitle').textContent = '棋圣五连收官！';
+        document.getElementById('winSub').textContent = line;
+        say(line, 'smug');
+      }
+      winBanner.classList.add('show');
+      return true;
+    }
+
+    turn = color === BLACK ? WHITE : BLACK;
+    turnLabel.textContent = mode === 'pvp'
+      ? (turn === BLACK ? '轮到黑棋落子' : '轮到白棋落子')
+      : (turn === BLACK ? '轮到你落子（执黑）' : '棋圣思考中...');
+    drawBoard();
+    return false;
+  }
+
+  function handleBoardClick(e) {
+    if (over || aiThinking) return;
+    if (mode !== 'pvp' && turn !== BLACK) return;
+    sfx.ensure();
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const c = Math.round((x - pad) / cell);
+    const r = Math.round((y - pad) / cell);
+    if (!inBounds(r, c) || board[r][c] !== EMPTY) return;
+
+    // 落子前评估玩家这手是否漏防或走出强威胁
+    const playerAtk = evalPoint(board, r, c, BLACK);
+    const prevAiBest = mode !== 'pvp' ? getCandidates(board, 1)[0] : null;
+    const missedWinBlock = prevAiBest && prevAiBest.atk >= 1_000_000 && !(prevAiBest.r === r && prevAiBest.c === c);
+
+    if (placeStone(r, c, turn)) return;
+
+    if (mode === 'pvp') return;
+
+    aiThinking = true;
+    setTimeout(() => {
+      if (over) { aiThinking = false; return; }
+      const move = computeBestMove(board, WHITE, mode);
+      const aiAtk = evalPoint(board, move.r, move.c, WHITE);
+      const won = placeStone(move.r, move.c, WHITE);
+      aiThinking = false;
+      if (won) return;
+
+      // 毒舌实时吐槽
+      if (missedWinBlock) say(pick(LINES.blunder), 'smug');
+      else if (history.length <= 2) {
+        const edge = r <= 2 || r >= 12 || c <= 2 || c >= 12;
+        say(pick(edge ? LINES.openEdge : LINES.openGood), edge ? 'smug' : 'normal');
+      } else if (aiAtk >= 16_000) say(pick(LINES.aiAttack4), 'smug');
+      else if (playerAtk >= 14_000) say(pick(LINES.playerThreat), 'panic');
+      else if (aiAtk >= 12_000) say(pick(LINES.aiAttack3), 'smug');
+      else say(pick(LINES.normal), 'normal');
+    }, 240);
+  }
+
+  canvas.addEventListener('click', handleBoardClick);
+
+  document.getElementById('btnUndo').addEventListener('click', () => {
+    if (aiThinking || !history.length) return;
+    over = false; winLine = null; winBanner.classList.remove('show');
+    const popCnt = (mode !== 'pvp' && turn === BLACK && history.length >= 2) ? 2 : 1;
+    for (let i = 0; i < popCnt; i++) {
+      const m = history.pop();
+      if (m) board[m.r][m.c] = EMPTY;
+    }
+    turn = history.length % 2 === 0 ? BLACK : WHITE;
+    undoCount++;
+    document.getElementById('statMoves').textContent = String(history.length);
+    turnLabel.textContent = mode === 'pvp' ? (turn === BLACK ? '轮到黑棋' : '轮到白棋') : '轮到你落子（执黑）';
+    say(pick(LINES.undo), 'smug');
+    drawBoard();
+  });
+
+  document.getElementById('btnHint').addEventListener('click', () => {
+    if (over || aiThinking) return;
+    hintCell = computeBestMove(board, turn, 'mid');
+    say(pick(LINES.hint), 'normal');
+    drawBoard();
+  });
+
+  document.getElementById('btnReset').addEventListener('click', resetGame);
+  document.getElementById('btnPlayAgain').addEventListener('click', resetGame);
+  document.getElementById('btnHideWin').addEventListener('click', () => winBanner.classList.remove('show'));
+  document.getElementById('btnSound').addEventListener('click', (e) => {
+    sfx.enabled = !sfx.enabled;
+    e.currentTarget.classList.toggle('active', sfx.enabled);
+    e.currentTarget.textContent = sfx.enabled ? '音效' : '静音';
+  });
+
+  document.querySelectorAll('[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      mode = btn.dataset.mode;
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      resetGame();
+    });
+  });
+
+  document.querySelectorAll('[data-theme]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      theme = btn.dataset.theme;
+      boardFrame.classList.toggle('obsidian', theme === 'obsidian');
+      document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === theme));
+      drawBoard();
+    });
+  });
+
+  window.addEventListener('resize', resizeBoard);
+  window.__GOMOKU_ENGINE__ = { evalPoint, computeBestMove, findWinLine };
+  saveStats();
+  resetGame();
+  resizeBoard();
+})();
+</script>
+</body>
+</html>

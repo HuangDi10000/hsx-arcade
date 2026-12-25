@@ -349,6 +349,70 @@
     }
     .game-card.playable:hover .mj-tile-preview { transform: rotate(0deg) scale(1.07); }
 
+    /* 五号机位 · 毒舌五子棋 */
+    .cover-gomoku {
+      background:
+        radial-gradient(circle at 28% 24%, rgba(216, 176, 108, 0.36), transparent 56%),
+        radial-gradient(circle at 80% 80%, rgba(225, 29, 72, 0.32), transparent 56%),
+        #120e09;
+    }
+    .gomoku-preview { width: 92px; height: 70px; transition: transform 0.28s ease; }
+    .game-card.playable:hover .gomoku-preview { transform: scale(1.07) rotate(-2deg); }
+
+    /* 六号机位 · 霓虹割草 */
+    .cover-survivor {
+      background:
+        radial-gradient(circle at 25% 24%, rgba(56, 189, 248, 0.38), transparent 55%),
+        radial-gradient(circle at 78% 78%, rgba(244, 63, 94, 0.42), transparent 55%),
+        #070a18;
+    }
+    .surv-preview { width: 98px; height: 72px; transition: transform 0.28s ease; }
+    .game-card.playable:hover .surv-preview { transform: scale(1.08) rotate(3deg); }
+
+    /* 成就勋章墙 & 战绩名片样式 */
+    .btn-gold {
+      border-color: rgba(251, 191, 36, 0.58);
+      background: linear-gradient(135deg, rgba(217, 154, 38, 0.25), rgba(140, 88, 16, 0.34));
+      color: #fef08a;
+    }
+    .ach-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; margin-bottom: 18px; border-radius: 14px;
+      background: rgba(18, 20, 36, 0.86); border: 1px solid rgba(251, 191, 36, 0.3);
+      flex-wrap: wrap;
+    }
+    .ach-strip-l { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ach-pill {
+      padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+      background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+    .ach-progress-track { width: 120px; height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+    .ach-progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #fbbf24, #f59e0b, #ec4899); transition: width 0.3s ease; }
+    .modal-card.ach-modal-card { max-width: 680px; max-height: 88dvh; overflow-y: auto; }
+    .ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 9px; margin: 12px 0; }
+    .ach-item {
+      padding: 10px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; align-items: flex-start; gap: 9px; opacity: 0.56;
+    }
+    .ach-item.unlocked {
+      opacity: 1;
+      background: linear-gradient(145deg, rgba(251, 191, 36, 0.14), rgba(168, 85, 247, 0.1));
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+    .ach-ico { font-size: 20px; line-height: 1.1; flex-shrink: 0; }
+    .ach-name { font-size: 12.5px; font-weight: 800; color: #fff; }
+    .ach-item.unlocked .ach-name { color: #fef08a; }
+    .ach-cond { font-size: 11px; color: var(--text-sub); margin-top: 2px; line-height: 1.35; }
+    .card-preview-box {
+      margin-top: 10px; padding: 10px; border-radius: 12px;
+      background: rgba(0, 0, 0, 0.36); border: 1px solid rgba(251, 191, 36, 0.35);
+      text-align: center; display: none;
+    }
+    .card-preview-box.show { display: block; }
+    .card-preview-box img { max-width: 100%; border-radius: 10px; display: block; margin: 0 auto 8px; }
+
     .badge {
       position: absolute;
       top: 12px;
@@ -684,6 +748,7 @@
         </div>
       </div>
       <div class="top-actions">
+        <button class="btn btn-gold" id="achTopBtn" type="button">🏆 勋章 0/12</button>
         <button class="btn" id="themeBtn" type="button">主题：紫夜星云</button>
         <button class="btn" id="wpBtn" type="button">壁纸</button>
       </div>
@@ -694,9 +759,21 @@
       <div class="hall-header">
         <div>
           <h1>游戏大厅</h1>
-          <p>点开就能玩，后续新玩具会一格一格往里添。</p>
+          <p>六大机位全员点亮 · 安卓 60 帧优先 · 跨游戏战绩勋章联动。</p>
         </div>
       </div>
+
+      <section class="ach-strip">
+        <div class="ach-strip-l">
+          <span class="ach-pill" id="achStripBadge">🏆 成就勋章 0 / 12</span>
+          <div class="ach-progress-track"><div class="ach-progress-fill" id="achProgressFill"></div></div>
+          <span style="font-size:12px;color:var(--text-sub);" id="achStripHint">解锁跨游戏金色勋章，生成你的专属战绩名片</span>
+        </div>
+        <div style="display:flex;gap:7px;">
+          <button class="btn btn-gold" id="openAchBtn" type="button">勋章墙</button>
+          <button class="btn btn-primary" id="quickCardBtn" type="button">生成战绩名片</button>
+        </div>
+      </section>
 
       <section class="game-grid">
         <article class="game-card playable" id="card2048">
@@ -788,37 +865,71 @@
 
         <a class="game-card playable" id="cardMahjong" href="./mahjong.html">
           <div class="card-cover cover-mahjong">
-            <span class="badge badge-live">新上线</span>
+            <span class="badge badge-live">联机可玩</span>
             <div class="mj-tile-preview">中</div>
           </div>
           <div class="card-body">
             <div>
               <div class="card-title">红中麻将 · 翠玉雀局</div>
-              <div class="card-desc">112张4红中癞子、只碰不吃、听牌提示与抓4马奖码，安卓60帧零毛玻璃+一键横屏。</div>
+              <div class="card-desc">112张4红中癞子、好友4人联机开房、听牌提示与抓4马奖码，安卓60帧+一键横屏。</div>
             </div>
             <div class="card-footer">
-              <span class="card-score">四号机位 · 60帧优先</span>
+              <span class="card-score">四号机位 · 联机/单机</span>
               <span class="play-tag">上桌摸牌 →</span>
             </div>
           </div>
         </a>
 
-        <article class="game-card locked">
-          <div class="card-cover cover-soon">
-            <span class="badge badge-soon">筹备中</span>
-            <span>◎</span>
+        <a class="game-card playable" id="cardGomoku" href="./gomoku.html">
+          <div class="card-cover cover-gomoku">
+            <span class="badge badge-live">新上线</span>
+            <svg class="gomoku-preview" viewBox="0 0 96 72" fill="none">
+              <rect x="6" y="6" width="84" height="60" rx="8" fill="#c89b54" fill-opacity="0.22" stroke="#e8c77b" stroke-opacity="0.45"/>
+              <path d="M22 14V58M40 14V58M58 14V58M76 14V58M14 22H82M14 36H82M14 50H82" stroke="#e8c77b" stroke-opacity="0.35"/>
+              <circle cx="40" cy="36" r="8.5" fill="#181b22" stroke="#64748b"/>
+              <circle cx="58" cy="36" r="8.5" fill="#f5f0e4" stroke="#cbbba0"/>
+              <circle cx="58" cy="22" r="8.5" fill="#181b22" stroke="#64748b"/>
+              <circle cx="40" cy="50" r="8.5" fill="#f5f0e4" stroke="#cbbba0"/>
+              <circle cx="40" cy="36" r="2.3" fill="#e11d48"/>
+            </svg>
           </div>
           <div class="card-body">
             <div>
-              <div class="card-title">五子棋 · 重制版</div>
-              <div class="card-desc">纯前端秒回 AI 对弈，暗黑棋盘颜值翻新。</div>
+              <div class="card-title">毒舌五子棋 · 棋圣对弈</div>
+              <div class="card-desc">真·Alpha-Beta 强棋力 AI + 实时毒舌骚话气泡，支持三档棋力与双人同屏面对面。</div>
             </div>
             <div class="card-footer">
-              <span>五号机位预定</span>
-              <span>敬请期待</span>
+              <span class="card-score">胜场 <strong id="hallBestGomoku">0</strong></span>
+              <span class="play-tag">挑战棋圣 →</span>
             </div>
           </div>
-        </article>
+        </a>
+
+        <a class="game-card playable" id="cardSurvivor" href="./survivor.html">
+          <div class="card-cover cover-survivor">
+            <span class="badge badge-live">新上线</span>
+            <svg class="surv-preview" viewBox="0 0 100 72" fill="none">
+              <circle cx="50" cy="36" r="23" stroke="#a855f7" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <circle cx="50" cy="36" r="10" fill="#38bdf8"/>
+              <circle cx="50" cy="36" r="4.5" fill="#ffffff"/>
+              <circle cx="73" cy="36" r="4.5" fill="#e9d5ff"/>
+              <circle cx="27" cy="36" r="4.5" fill="#e9d5ff"/>
+              <circle cx="20" cy="18" r="5.5" fill="#f43f5e"/>
+              <circle cx="82" cy="54" r="5.5" fill="#fb923c"/>
+              <path d="M58 29L78 16" stroke="#fde047" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">霓虹割草 · 60s 弹幕肉鸽</div>
+              <div class="card-desc">单手拖动走位自动锁敌，升级三选一叠分裂光刃/环绕星盾/雷链，安卓60帧解压神器。</div>
+            </div>
+            <div class="card-footer">
+              <span class="card-score">最高分 <strong id="hallBestSurvivor">0</strong></span>
+              <span class="play-tag">空降战场 →</span>
+            </div>
+          </div>
+        </a>
       </section>
     </main>
 
@@ -875,6 +986,29 @@
         方向键 / WASD / 滑动棋盘操作 · Z 键撤销 · 大数字压角落更容易合出 2048
       </div>
     </section>
+  </div>
+
+  <!-- 跨游戏成就勋章墙 & 战绩名片弹窗 -->
+  <div class="modal-backdrop view-hidden" id="achModal">
+    <div class="modal-card ach-modal-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <div class="modal-title" style="margin:0;color:#fef08a;">🏆 HSX ARCADE · 成就勋章墙</div>
+        <button class="btn" id="achCloseBtn" type="button" style="padding:4px 10px;">关闭</button>
+      </div>
+      <div class="modal-desc" id="achModalSub" style="margin-bottom:8px;">跨全站六大机位自动记录，解锁金色勋章并生成专属战绩名片。</div>
+      <div class="ach-grid" id="achGrid"></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+        <input class="modal-input" id="cardNickInput" maxlength="14" placeholder="名片署名（默认：HSX 玩家）" style="flex:1;margin:0;min-width:150px;" />
+        <button class="btn btn-primary" id="genCardBtn" type="button">生成高清战绩名片</button>
+      </div>
+      <div class="card-preview-box" id="cardPreviewBox">
+        <img id="cardPreviewImg" alt="HSX ARCADE 战绩名片" />
+        <div style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;">
+          <a class="btn btn-gold" id="downloadCardLink" download="HSX-ARCADE-战绩名片.png" style="text-decoration:none;">下载名片 PNG</a>
+          <span style="font-size:11px;color:var(--text-sub);">手机可直接长按上方图片保存发微信群</span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- 壁纸设置弹窗 -->
@@ -1514,6 +1648,14 @@
       hallBest2048.textContent = best;
       const hallBestSnake = $('hallBestSnake');
       if (hallBestSnake) hallBestSnake.textContent = Number(localStorage.getItem('hsx_snake_best_v1') || 0) || 0;
+      const hallBestGomoku = $('hallBestGomoku');
+      if (hallBestGomoku) {
+        try { hallBestGomoku.textContent = JSON.parse(localStorage.getItem('hsx_gomoku_stats_v1') || '{}').wins || 0; }
+        catch (_) { hallBestGomoku.textContent = 0; }
+      }
+      const hallBestSurvivor = $('hallBestSurvivor');
+      if (hallBestSurvivor) hallBestSurvivor.textContent = Number(localStorage.getItem('hsx_survivor_best_v1') || 0) || 0;
+      refreshAchievementsUI();
     }
 
     function syncRoute() {
@@ -1634,6 +1776,162 @@
     window.addEventListener('resize', () => {
       if (gameActive) layoutAllTiles();
     });
+
+    // =====================
+    // 跨游戏成就勋章墙 & 高清战绩名片生成器
+    // =====================
+    const ACH_KEY = 'hsx_arcade_ach_v1';
+    const ACH_LIST = [
+      { id: 'g2048_500',     game: '2048',     ico: '💠', name: '初试锋芒', cond: '2048 最高分突破 500' },
+      { id: 'g2048_2048',    game: '2048',     ico: '👑', name: '霓虹登顶', cond: '2048 合成 2048 或破 2000 分' },
+      { id: 'ng_win',        game: '广西真龙', ico: '🐉', name: '真龙出世', cond: '在广西真龙赢得 1 局' },
+      { id: 'ng_1v3',        game: '广西真龙', ico: '🔥', name: '双龙翻盘', cond: '广西真龙 1v3 双龙大胜 (+9)' },
+      { id: 'snake_200',     game: '贪吃蛇',   ico: '⚡', name: '光速狂飙', cond: '光轨贪吃蛇最高分破 200' },
+      { id: 'snake_x5',      game: '贪吃蛇',   ico: '🌟', name: '五连光轨', cond: '贪吃蛇达成 x5 满连击' },
+      { id: 'mj_win',        game: '红中麻将', ico: '🀄', name: '开胡大吉', cond: '红中麻将成功胡牌 1 次' },
+      { id: 'mj_ma3',        game: '红中麻将', ico: '🐴', name: '满马财神', cond: '红中单局中 3 马以上或四红中天胡' },
+      { id: 'gomoku_master', game: '五子棋',   ico: '⚫', name: '打服棋圣', cond: '战胜宗师或棋圣级毒舌 AI' },
+      { id: 'gomoku_3wins',  game: '五子棋',   ico: '⚔️', name: '棋逢对手', cond: '双人同屏对弈或累计胜 AI 3 局' },
+      { id: 'surv_60kills',  game: '霓虹割草', ico: '💥', name: '弹幕清道夫', cond: '霓虹割草单局击杀 60 敌机' },
+      { id: 'surv_clear',    game: '霓虹割草', ico: '🛡️', name: '生存大师', cond: '霓虹割草 60 秒突围通关' }
+    ];
+
+    function loadAchMap() {
+      let data = {};
+      try { data = JSON.parse(localStorage.getItem(ACH_KEY) || '{}') || {}; } catch (_) {}
+      const b2048 = Number(localStorage.getItem(STORAGE_BEST) || 0) || 0;
+      const bSnake = Number(localStorage.getItem('hsx_snake_best_v1') || 0) || 0;
+      let gWins = 0;
+      try { gWins = JSON.parse(localStorage.getItem('hsx_gomoku_stats_v1') || '{}').wins || 0; } catch (_) {}
+      let dirty = false;
+      const ensure = (id, title) => { if (!data[id]) { data[id] = { at: Date.now(), title }; dirty = true; } };
+      if (b2048 >= 500) ensure('g2048_500', '初试锋芒');
+      if (b2048 >= 2000) ensure('g2048_2048', '霓虹登顶');
+      if (bSnake >= 200) ensure('snake_200', '光速狂飙');
+      if (gWins >= 3) ensure('gomoku_3wins', '棋逢对手');
+      if (dirty) { try { localStorage.setItem(ACH_KEY, JSON.stringify(data)); } catch (_) {} }
+      return data;
+    }
+
+    function refreshAchievementsUI() {
+      const map = loadAchMap();
+      const count = ACH_LIST.filter(a => !!map[a.id]).length;
+      const total = ACH_LIST.length;
+      const pct = Math.round((count / total) * 100);
+      const topBtn = $('achTopBtn');
+      if (topBtn) topBtn.textContent = `🏆 勋章 ${count}/${total}`;
+      const stripBadge = $('achStripBadge');
+      if (stripBadge) stripBadge.textContent = `🏆 成就勋章 ${count} / ${total}`;
+      const fill = $('achProgressFill');
+      if (fill) fill.style.width = `${pct}%`;
+      const sub = $('achModalSub');
+      if (sub) sub.textContent = `当前已解锁 ${count} / ${total} 枚跨游戏金色勋章（完成度 ${pct}%）。`;
+
+      const grid = $('achGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      ACH_LIST.forEach(a => {
+        const unlocked = !!map[a.id];
+        const div = document.createElement('div');
+        div.className = 'ach-item' + (unlocked ? ' unlocked' : '');
+        div.innerHTML = `<div class="ach-ico">${a.ico}</div><div><div class="ach-name">${a.name} <span style="font-size:10px;opacity:0.75;">[${a.game}]</span></div><div class="ach-cond">${a.cond}</div></div>`;
+        grid.appendChild(div);
+      });
+    }
+
+    function generateProfileCard() {
+      const map = loadAchMap();
+      const unlockedList = ACH_LIST.filter(a => !!map[a.id]);
+      const nick = ($('cardNickInput').value || '').trim() || 'HSX 圣上';
+      const b2048 = Number(localStorage.getItem(STORAGE_BEST) || 0) || 0;
+      const bSnake = Number(localStorage.getItem('hsx_snake_best_v1') || 0) || 0;
+      const bSurv = Number(localStorage.getItem('hsx_survivor_best_v1') || 0) || 0;
+      let gWins = 0, mjScore = 0;
+      try { gWins = JSON.parse(localStorage.getItem('hsx_gomoku_stats_v1') || '{}').wins || 0; } catch (_) {}
+      try { mjScore = (JSON.parse(localStorage.getItem('hsx_mahjong_scores_v1') || '[0]')[0]) || 0; } catch (_) {}
+
+      const c = document.createElement('canvas');
+      c.width = 900; c.height = 540;
+      const g = c.getContext('2d');
+
+      const bg = g.createLinearGradient(0, 0, 900, 540);
+      bg.addColorStop(0, '#0c1022'); bg.addColorStop(0.55, '#13162b'); bg.addColorStop(1, '#1a1126');
+      g.fillStyle = bg; g.fillRect(0, 0, 900, 540);
+
+      const g1 = g.createRadialGradient(160, 110, 10, 160, 110, 280);
+      g1.addColorStop(0, 'rgba(56, 189, 248, 0.24)'); g1.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      g.fillStyle = g1; g.fillRect(0, 0, 900, 540);
+      const g2 = g.createRadialGradient(760, 440, 10, 760, 440, 300);
+      g2.addColorStop(0, 'rgba(251, 191, 36, 0.22)'); g2.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      g.fillStyle = g2; g.fillRect(0, 0, 900, 540);
+
+      g.strokeStyle = 'rgba(251, 191, 36, 0.55)'; g.lineWidth = 2.5;
+      g.strokeRect(20, 20, 860, 500);
+
+      g.fillStyle = '#fde68a'; g.font = '900 32px system-ui, "PingFang SC", sans-serif';
+      g.fillText('HSX ARCADE · 玩家战绩名片', 48, 78);
+      g.fillStyle = '#94a3b8'; g.font = '600 18px system-ui, "PingFang SC", sans-serif';
+      g.fillText(`玩家：${nick}    ·    成就勋章：${unlockedList.length} / ${ACH_LIST.length}`, 48, 114);
+
+      const metrics = [
+        ['2048 最高分', String(b2048), '#38bdf8'],
+        ['光轨贪吃蛇', String(bSnake), '#c084fc'],
+        ['霓虹割草', String(bSurv), '#fb7185'],
+        ['红中麻将分', `${mjScore}分`, '#34d399'],
+        ['五子棋胜场', `${gWins}胜`, '#fbbf24']
+      ];
+      metrics.forEach(([k, v, col], idx) => {
+        const x = 48 + idx * 164, y = 148;
+        g.fillStyle = 'rgba(255, 255, 255, 0.06)';
+        g.fillRect(x, y, 152, 92);
+        g.strokeStyle = 'rgba(255, 255, 255, 0.14)'; g.lineWidth = 1;
+        g.strokeRect(x, y, 152, 92);
+        g.fillStyle = '#94a3b8'; g.font = '600 14px system-ui, "PingFang SC", sans-serif';
+        g.fillText(k, x + 14, y + 30);
+        g.fillStyle = col; g.font = '900 28px system-ui, "PingFang SC", sans-serif';
+        g.fillText(v, x + 14, y + 72);
+      });
+
+      g.fillStyle = '#e2e8f0'; g.font = '800 18px system-ui, "PingFang SC", sans-serif';
+      g.fillText('已点亮金色勋章：', 48, 286);
+      if (!unlockedList.length) {
+        g.fillStyle = '#94a3b8'; g.font = '600 16px system-ui, "PingFang SC", sans-serif';
+        g.fillText('尚未点亮勋章 —— 快去六大机位大杀四方吧！', 48, 326);
+      } else {
+        unlockedList.slice(0, 12).forEach((a, i) => {
+          const col = i % 4, row = Math.floor(i / 4);
+          const bx = 48 + col * 204, by = 304 + row * 56;
+          g.fillStyle = 'rgba(251, 191, 36, 0.15)';
+          g.fillRect(bx, by, 192, 44);
+          g.strokeStyle = 'rgba(251, 191, 36, 0.55)'; g.lineWidth = 1.2;
+          g.strokeRect(bx, by, 192, 44);
+          g.fillStyle = '#fef08a'; g.font = '800 16px system-ui, "PingFang SC", sans-serif';
+          g.fillText(`${a.ico} ${a.name}`, bx + 12, by + 28);
+        });
+      }
+
+      g.fillStyle = '#64748b'; g.font = '600 14px system-ui, "PingFang SC", sans-serif';
+      g.fillText(`hsx.loc.cc  ·  生成于 ${new Date().toLocaleDateString('zh-CN')}`, 48, 496);
+
+      const url = c.toDataURL('image/png');
+      $('cardPreviewImg').src = url;
+      $('downloadCardLink').href = url;
+      $('cardPreviewBox').classList.add('show');
+      $('cardPreviewBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    const achModal = $('achModal');
+    function openAchModal(autoGen = false) {
+      refreshAchievementsUI();
+      achModal.classList.remove('view-hidden');
+      if (autoGen) generateProfileCard();
+    }
+    $('achTopBtn').addEventListener('click', () => openAchModal(false));
+    $('openAchBtn').addEventListener('click', () => openAchModal(false));
+    $('quickCardBtn').addEventListener('click', () => openAchModal(true));
+    $('achCloseBtn').addEventListener('click', () => achModal.classList.add('view-hidden'));
+    $('genCardBtn').addEventListener('click', generateProfileCard);
+    achModal.addEventListener('click', (e) => { if (e.target === achModal) achModal.classList.add('view-hidden'); });
 
     // 首次进入按 URL 哈希定位视图
     syncRoute();
