@@ -309,6 +309,46 @@
     }
     .game-card.playable:hover .snake-preview { transform: scale(1.08) rotate(-2deg); }
 
+    /* 四号机位 · 红中麻将（翠玉雀局） */
+    .cover-mahjong {
+      background:
+        radial-gradient(circle at 28% 24%, rgba(27, 138, 99, 0.48), transparent 56%),
+        radial-gradient(circle at 80% 80%, rgba(200, 35, 44, 0.42), transparent 56%),
+        #071812;
+    }
+    .mj-tile-preview {
+      width: 56px;
+      height: 76px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fdfaf2 0%, #efe6d4 100%);
+      border: 1.5px solid #d49b35;
+      box-shadow: 0 5px 0 #1d7a59, 0 10px 22px rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "STKaiti", "KaiTi", "Songti SC", serif;
+      font-size: 40px;
+      font-weight: 900;
+      color: #c8232c;
+      transform: rotate(-5deg);
+      transition: transform 0.28s ease;
+      position: relative;
+    }
+    .mj-tile-preview::after {
+      content: "赖";
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      font-size: 10px;
+      line-height: 1;
+      padding: 2px 3px;
+      border-radius: 4px;
+      background: #c8232c;
+      color: #fff7dc;
+      font-family: sans-serif;
+    }
+    .game-card.playable:hover .mj-tile-preview { transform: rotate(0deg) scale(1.07); }
+
     .badge {
       position: absolute;
       top: 12px;
@@ -746,6 +786,23 @@
           </div>
         </a>
 
+        <a class="game-card playable" id="cardMahjong" href="./mahjong.html">
+          <div class="card-cover cover-mahjong">
+            <span class="badge badge-live">新上线</span>
+            <div class="mj-tile-preview">中</div>
+          </div>
+          <div class="card-body">
+            <div>
+              <div class="card-title">红中麻将 · 翠玉雀局</div>
+              <div class="card-desc">112张4红中癞子、只碰不吃、听牌提示与抓4马奖码，安卓60帧零毛玻璃+一键横屏。</div>
+            </div>
+            <div class="card-footer">
+              <span class="card-score">四号机位 · 60帧优先</span>
+              <span class="play-tag">上桌摸牌 →</span>
+            </div>
+          </div>
+        </a>
+
         <article class="game-card locked">
           <div class="card-cover cover-soon">
             <span class="badge badge-soon">筹备中</span>
@@ -757,7 +814,7 @@
               <div class="card-desc">纯前端秒回 AI 对弈，暗黑棋盘颜值翻新。</div>
             </div>
             <div class="card-footer">
-              <span>四号机位预定</span>
+              <span>五号机位预定</span>
               <span>敬请期待</span>
             </div>
           </div>
