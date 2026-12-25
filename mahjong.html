@@ -294,20 +294,39 @@
   .ol-block { display: flex; flex-direction: column; gap: 9px; }
   .ol-row { display: flex; gap: 8px; align-items: center; }
   .ol-input {
-    flex: 1; height: 36px; padding: 0 11px; border-radius: 9px;
+    width: 100%; height: 36px; padding: 0 11px; border-radius: 9px;
     border: 1px solid var(--gold-line); background: rgba(255, 255, 255, 0.07);
-    color: #fff; font-size: 13px; outline: none;
+    color: #fff; font-size: 13px; outline: none; flex-shrink: 0;
   }
+  .ol-row .ol-input { flex: 1; width: auto; }
   .ol-room-bar {
     display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 10px;
     background: rgba(16, 90, 64, 0.34); border: 1px solid rgba(52, 211, 153, 0.5);
   }
   .ol-room-code { font-size: 22px; font-weight: 900; color: var(--gold-bright); letter-spacing: 3px; }
   .ol-seats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
-  .ol-seat { padding: 8px 10px; border-radius: 9px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); }
+  .ol-seat {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 9px; border-radius: 9px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12);
+  }
   .ol-seat.human { border-color: rgba(52, 211, 153, 0.6); background: rgba(16, 82, 58, 0.32); }
+  .ol-seat-ava { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); flex-shrink: 0; }
   .ol-seat-n { font-size: 12.5px; font-weight: 800; color: #fff; }
   .ol-seat-s { font-size: 10.5px; color: var(--text-sub); }
+  .ava-pick-wrap { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(214, 177, 98, 0.25); }
+  .ava-pick-title { font-size: 11.5px; font-weight: 800; color: var(--gold-bright); }
+  .ava-picker-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .ava-choice {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 6px 4px; border-radius: 10px; cursor: pointer;
+    border: 1.5px solid rgba(214, 177, 98, 0.25); background: rgba(8, 20, 16, 0.72);
+    color: var(--text-sub); font-size: 11px; font-weight: 700; transition: border-color 0.15s, transform 0.12s;
+  }
+  .ava-choice:active { transform: scale(0.95); }
+  .ava-choice img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid transparent; }
+  .ava-choice.active { border-color: #fde68a; background: rgba(180, 124, 34, 0.22); color: var(--gold-bright); }
+  .ava-choice.active img { border-color: #fde68a; box-shadow: 0 0 12px rgba(253, 230, 138, 0.65); }
+  #seat-0 { cursor: pointer; }
   .ol-err { font-size: 11.5px; color: #fda4af; min-height: 16px; }
   .rule-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 12px; line-height: 1.55; color: #e2d9c8; }
   .rule-list strong { color: var(--gold-bright); }
@@ -394,31 +413,31 @@
   <!-- 四方国风角色铭牌与操作悬浮层 -->
   <div class="ui-layer">
     <div class="seat-card seat-2" id="seat-2">
-      <div class="ava-ring"><img class="ava-img" src="./assets/mj-ava-2.webp" alt="雀神"><span class="dealer-seal">庄</span></div>
+      <div class="ava-ring"><img class="ava-img" id="ava-2" src="./assets/mj-ava-2.webp?v=2" alt="素雪"><span class="dealer-seal">庄</span></div>
       <div class="seat-info">
-        <div class="seat-name" id="name-2">对家 · 雀神</div>
+        <div class="seat-name" id="name-2">对家 · 素雪</div>
         <div class="seat-stats"><span id="cnt-2">13张</span><span class="seat-score" id="score-2">0分</span></div>
       </div>
     </div>
 
     <div class="seat-card seat-3" id="seat-3">
-      <div class="ava-ring"><img class="ava-img" src="./assets/mj-ava-3.webp" alt="青龙"><span class="dealer-seal">庄</span></div>
+      <div class="ava-ring"><img class="ava-img" id="ava-3" src="./assets/mj-ava-3.webp?v=2" alt="青鸾"><span class="dealer-seal">庄</span></div>
       <div class="seat-info">
-        <div class="seat-name" id="name-3">上家 · 青龙</div>
+        <div class="seat-name" id="name-3">上家 · 青鸾</div>
         <div class="seat-stats"><span id="cnt-3">13张</span><span class="seat-score" id="score-3">0分</span></div>
       </div>
     </div>
 
     <div class="seat-card seat-1" id="seat-1">
-      <div class="ava-ring"><img class="ava-img" src="./assets/mj-ava-1.webp" alt="朱雀"><span class="dealer-seal">庄</span></div>
+      <div class="ava-ring"><img class="ava-img" id="ava-1" src="./assets/mj-ava-1.webp?v=2" alt="朱雀"><span class="dealer-seal">庄</span></div>
       <div class="seat-info">
         <div class="seat-name" id="name-1">下家 · 朱雀</div>
         <div class="seat-stats"><span id="cnt-1">13张</span><span class="seat-score" id="score-1">0分</span></div>
       </div>
     </div>
 
-    <div class="seat-card seat-0" id="seat-0">
-      <div class="ava-ring"><img class="ava-img" src="./assets/mj-ava-0.webp" alt="圣上"><span class="dealer-seal">庄</span></div>
+    <div class="seat-card seat-0" id="seat-0" title="点击切换我的角色头像">
+      <div class="ava-ring"><img class="ava-img" id="ava-0" src="./assets/mj-ava-0.webp?v=2" alt="凤华"><span class="dealer-seal">庄</span></div>
       <div class="seat-info">
         <div class="seat-name" id="name-0">我 · 圣上</div>
         <div class="seat-stats"><span id="cnt-0">14张</span><span class="seat-score" id="score-0">0分</span></div>
@@ -445,6 +464,15 @@
       <div class="modal-head">
         <span class="modal-title">红中麻将 3D · 好友联机开房</span>
         <button class="close-btn" data-close="onlineModal" type="button">×</button>
+      </div>
+      <div class="ava-pick-wrap" style="margin-bottom:10px;">
+        <div class="ava-pick-title">选择我的角色头像（全桌联机实时同步）</div>
+        <div class="ava-picker-row" id="avaPickerRow">
+          <button class="ava-choice active" type="button" data-ava="0"><img src="./assets/mj-ava-0.webp?v=2" alt="凤华"><span>凤华</span></button>
+          <button class="ava-choice" type="button" data-ava="1"><img src="./assets/mj-ava-1.webp?v=2" alt="朱雀"><span>朱雀</span></button>
+          <button class="ava-choice" type="button" data-ava="2"><img src="./assets/mj-ava-2.webp?v=2" alt="素雪"><span>素雪</span></button>
+          <button class="ava-choice" type="button" data-ava="3"><img src="./assets/mj-ava-3.webp?v=2" alt="青鸾"><span>青鸾</span></button>
+        </div>
       </div>
       <div id="olEntryView" class="ol-block">
         <div style="font-size:12px;color:var(--text-sub);">甩链接给微信好友即可 1~4 人 3D 同桌开黑，空位由向听智能 AI 自动补位。</div>
@@ -540,12 +568,40 @@ import {
 
 /* ==================== 1. 常量与 2D Atlas 牌面缩略工厂 ==================== */
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const AVA_LABELS = ['凤华', '朱雀', '素雪', '青鸾'];
+const avatarUrl = (id) => `./assets/mj-ava-${((Number(id) || 0) % 4 + 4) % 4}.webp?v=2`;
+const STORAGE_AVATAR = 'hsx_mj_avatar_v1';
+let myAvatar = 0;
+try {
+  const sv = Number(localStorage.getItem(STORAGE_AVATAR));
+  if (Number.isInteger(sv) && sv >= 0 && sv <= 3) myAvatar = sv;
+} catch (_) {}
+
 const PLAYERS = [
   { name: '我 · 圣上', short: '我' },
   { name: '下家 · 朱雀', short: '朱雀' },
-  { name: '对家 · 雀神', short: '雀神' },
-  { name: '上家 · 青龙', short: '青龙' }
+  { name: '对家 · 素雪', short: '素雪' },
+  { name: '上家 · 青鸾', short: '青鸾' }
 ];
+
+function applySinglePlayerAvatars() {
+  const order = [myAvatar, ...[0, 1, 2, 3].filter(x => x !== myAvatar)];
+  const roleNames = ['我 · 圣上', `下家 · ${AVA_LABELS[order[1]]}`, `对家 · ${AVA_LABELS[order[2]]}`, `上家 · ${AVA_LABELS[order[3]]}`];
+  for (let i = 0; i < 4; i++) {
+    const img = document.getElementById(`ava-${i}`);
+    if (img) img.src = avatarUrl(order[i]);
+    const nm = document.getElementById(`name-${i}`);
+    if (nm) nm.textContent = roleNames[i];
+    PLAYERS[i].name = roleNames[i];
+    PLAYERS[i].short = i === 0 ? '我' : AVA_LABELS[order[i]];
+  }
+}
+
+function syncAvatarPickerUI() {
+  document.querySelectorAll('#avaPickerRow .ava-choice').forEach(btn => {
+    btn.classList.toggle('active', Number(btn.dataset.ava) === myAvatar);
+  });
+}
 
 function createAtlasTileEl(code, sizeCls = 'sm', isBack = false) {
   const el = document.createElement('span');
@@ -2250,7 +2306,8 @@ function updateOnlineUI() {
     const div = document.createElement('div');
     div.className = `ol-seat${s.kind === 'human' ? ' human' : ''}`;
     const tags = []; if (s.idx === net.hostSeat) tags.push('房主'); if (s.idx === net.mySeat) tags.push('我');
-    div.innerHTML = `<div class="ol-seat-n">${s.name}${tags.length ? ' · ' + tags.join('/') : ''}</div><div class="ol-seat-s">${s.kind === 'human' ? (s.connected ? '在线真人' : '断线暂离') : 'AI 补位'} · ${s.score}分</div>`;
+    const avaId = typeof s.avatar === 'number' ? s.avatar : s.idx;
+    div.innerHTML = `<img class="ol-seat-ava" src="${avatarUrl(avaId)}" alt=""><div><div class="ol-seat-n">${s.name}${tags.length ? ' · ' + tags.join('/') : ''}</div><div class="ol-seat-s">${s.kind === 'human' ? (s.connected ? '在线真人' : '断线暂离') : 'AI 补位'} · ${s.score}分</div></div>`;
     grid.appendChild(div);
   });
   const dpBtn = document.getElementById('btnOlToggleDp');
@@ -2266,6 +2323,10 @@ function applyOnlineMjState(msg) {
   net.seatsMeta.forEach(s => {
     const loc = absToLocal(s.idx);
     const el = document.getElementById(`name-${loc}`); if (el) el.textContent = s.name;
+    const avaImg = document.getElementById(`ava-${loc}`);
+    const avaId = typeof s.avatar === 'number' ? s.avatar : s.idx;
+    if (avaImg) avaImg.src = avatarUrl(avaId);
+    if (s.idx === net.mySeat) { myAvatar = avaId; syncAvatarPickerUI(); }
     PLAYERS[loc].name = s.name; PLAYERS[loc].short = s.idx === net.mySeat ? '我' : s.name.slice(0, 4);
     st.scores[loc] = s.score;
   });
@@ -2368,7 +2429,7 @@ function connectMjRoom(roomId) {
   if (cleanId.length < 4) { document.getElementById('olErr').textContent = '请输入 4 位有效房号'; return; }
   document.getElementById('olErr').textContent = ''; document.getElementById('olRoomErr').textContent = '';
   const nick = document.getElementById('olNickInput').value.trim();
-  const wsUrl = `${MJ_API_ORIGIN.replace(/^http/i, 'ws')}/ws/mj?room=${encodeURIComponent(cleanId)}&token=${encodeURIComponent(net.token)}&name=${encodeURIComponent(nick)}`;
+  const wsUrl = `${MJ_API_ORIGIN.replace(/^http/i, 'ws')}/ws/mj?room=${encodeURIComponent(cleanId)}&token=${encodeURIComponent(net.token)}&name=${encodeURIComponent(nick)}&avatar=${myAvatar}`;
   if (net.ws) { net.manualClose = true; try { net.ws.close(); } catch (_) {} }
   net.manualClose = false; net.active = true; net.roomId = cleanId; net.lastSettledRound = -1;
   clearTimers(); updateOnlineUI(); document.getElementById('olConnState').textContent = '连接中...';
@@ -2402,8 +2463,7 @@ function leaveOnlineMj(notifyServer = true) {
   if (notifyServer) wsSend({ type: 'leave_room' });
   if (net.ws) { try { net.ws.close(); } catch (_) {} net.ws = null; }
   net.active = false; net.roomId = '';
-  const defs = [['我 · 圣上', '我'], ['下家 · 朱雀', '朱雀'], ['对家 · 雀神', '雀神'], ['上家 · 青龙', '青龙']];
-  defs.forEach(([n, s], i) => { PLAYERS[i].name = n; PLAYERS[i].short = s; const el = document.getElementById(`name-${i}`); if (el) el.textContent = n; });
+  applySinglePlayerAvatars();
   const nb = document.getElementById('btnNextRound'); nb.textContent = '再来一局'; nb.disabled = false;
   updateOnlineUI(); closeModal('onlineModal'); startRound(true);
 }
@@ -2411,6 +2471,25 @@ function leaveOnlineMj(notifyServer = true) {
 /* ==================== 8. 弹窗与按钮绑定 ==================== */
 function openModal(id) { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function selectMyAvatar(id) {
+  myAvatar = ((Number(id) || 0) % 4 + 4) % 4;
+  try { localStorage.setItem(STORAGE_AVATAR, String(myAvatar)); } catch (_) {}
+  syncAvatarPickerUI();
+  if (net.active) {
+    wsSend({ type: 'set_avatar', avatar: myAvatar });
+  } else {
+    applySinglePlayerAvatars();
+  }
+  showMinorToast(`已切换角色头像：${AVA_LABELS[myAvatar]}`, 1200);
+}
+document.querySelectorAll('#avaPickerRow .ava-choice').forEach(btn => {
+  btn.addEventListener('click', () => selectMyAvatar(Number(btn.dataset.ava)));
+});
+document.getElementById('seat-0').addEventListener('click', () => {
+  if (net.active) { updateOnlineUI(); openModal('onlineModal'); }
+  else selectMyAvatar((myAvatar + 1) % 4);
+});
 
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
 document.getElementById('btnOnline').addEventListener('click', () => { updateOnlineUI(); openModal('onlineModal'); });
@@ -2522,6 +2601,8 @@ window.__MJ_ENGINE__ = {
   })
 };
 
+applySinglePlayerAvatars();
+syncAvatarPickerUI();
 syncViewport();
 startRound(true);
 const initRoom = new URLSearchParams(location.search).get('room');
