@@ -748,7 +748,7 @@
         </div>
       </div>
       <div class="top-actions">
-        <button class="btn btn-gold" id="achTopBtn" type="button">🏆 勋章 0/12</button>
+        <button class="btn btn-gold" id="achTopBtn" type="button">🏆 勋章 0/8</button>
         <button class="btn" id="themeBtn" type="button">主题：紫夜星云</button>
         <button class="btn" id="wpBtn" type="button">壁纸</button>
       </div>
@@ -759,15 +759,15 @@
       <div class="hall-header">
         <div>
           <h1>游戏大厅</h1>
-          <p>六大机位全员点亮 · 安卓 60 帧优先 · 跨游戏战绩勋章联动。</p>
+          <p>宁缺毋滥 · 只摆精品 · 安卓 60 帧优先。</p>
         </div>
       </div>
 
       <section class="ach-strip">
         <div class="ach-strip-l">
-          <span class="ach-pill" id="achStripBadge">🏆 成就勋章 0 / 12</span>
+          <span class="ach-pill" id="achStripBadge">🏆 成就勋章 0 / 8</span>
           <div class="ach-progress-track"><div class="ach-progress-fill" id="achProgressFill"></div></div>
-          <span style="font-size:12px;color:var(--text-sub);" id="achStripHint">解锁跨游戏金色勋章，生成你的专属战绩名片</span>
+          <span style="font-size:12px;color:var(--text-sub);" id="achStripHint">跨游戏金色勋章，一键生成专属战绩名片</span>
         </div>
         <div style="display:flex;gap:7px;">
           <button class="btn btn-gold" id="openAchBtn" type="button">勋章墙</button>
@@ -832,101 +832,19 @@
           </div>
         </a>
 
-        <a class="game-card playable" id="cardSnake" href="./snake.html">
-          <div class="card-cover cover-snake">
-            <span class="badge badge-live">新上线</span>
-            <svg class="snake-preview" viewBox="0 0 120 76" fill="none">
-              <defs>
-                <linearGradient id="snakeGrad" x1="12" y1="58" x2="96" y2="18" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#a855f7"/>
-                  <stop offset="52%" stop-color="#38bdf8"/>
-                  <stop offset="100%" stop-color="#e0f2fe"/>
-                </linearGradient>
-              </defs>
-              <path d="M14 58 H44 Q54 58 54 48 V34 Q54 24 64 24 H88" stroke="url(#snakeGrad)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
-              <circle cx="92" cy="24" r="7.5" fill="#e0f2fe"/>
-              <circle cx="94" cy="21.5" r="1.6" fill="#070a16"/>
-              <circle cx="94" cy="26.5" r="1.6" fill="#070a16"/>
-              <circle cx="107" cy="48" r="5.5" fill="#fbbf24"/>
-              <circle cx="107" cy="48" r="9" stroke="#fde68a" stroke-width="1.4" stroke-opacity="0.65"/>
-            </svg>
-          </div>
-          <div class="card-body">
-            <div>
-              <div class="card-title">光轨贪吃蛇 · 霓虹冲刺</div>
-              <div class="card-desc">60fps 流光拖尾、氮气加速、连击倍率、超新星金核与相位护盾，三模式四皮肤。</div>
-            </div>
-            <div class="card-footer">
-              <span class="card-score">最高分 <strong id="hallBestSnake">0</strong></span>
-              <span class="play-tag">启动光轨 →</span>
-            </div>
-          </div>
-        </a>
-
         <a class="game-card playable" id="cardMahjong" href="./mahjong.html">
           <div class="card-cover cover-mahjong">
-            <span class="badge badge-live">联机可玩</span>
+            <span class="badge badge-live">重铸 · 联机</span>
             <div class="mj-tile-preview">中</div>
           </div>
           <div class="card-body">
             <div>
               <div class="card-title">红中麻将 · 翠玉雀局</div>
-              <div class="card-desc">112张4红中癞子、好友4人联机开房、听牌提示与抓4马奖码，安卓60帧+一键横屏。</div>
+              <div class="card-desc">沉香红木翡翠绒面桌、定制国风立绘、立体玉背牌墙、逐张抓4马与好友4人联机开房。</div>
             </div>
             <div class="card-footer">
-              <span class="card-score">四号机位 · 联机/单机</span>
+              <span class="card-score">三号机位 · 联机/单机</span>
               <span class="play-tag">上桌摸牌 →</span>
-            </div>
-          </div>
-        </a>
-
-        <a class="game-card playable" id="cardGomoku" href="./gomoku.html">
-          <div class="card-cover cover-gomoku">
-            <span class="badge badge-live">新上线</span>
-            <svg class="gomoku-preview" viewBox="0 0 96 72" fill="none">
-              <rect x="6" y="6" width="84" height="60" rx="8" fill="#c89b54" fill-opacity="0.22" stroke="#e8c77b" stroke-opacity="0.45"/>
-              <path d="M22 14V58M40 14V58M58 14V58M76 14V58M14 22H82M14 36H82M14 50H82" stroke="#e8c77b" stroke-opacity="0.35"/>
-              <circle cx="40" cy="36" r="8.5" fill="#181b22" stroke="#64748b"/>
-              <circle cx="58" cy="36" r="8.5" fill="#f5f0e4" stroke="#cbbba0"/>
-              <circle cx="58" cy="22" r="8.5" fill="#181b22" stroke="#64748b"/>
-              <circle cx="40" cy="50" r="8.5" fill="#f5f0e4" stroke="#cbbba0"/>
-              <circle cx="40" cy="36" r="2.3" fill="#e11d48"/>
-            </svg>
-          </div>
-          <div class="card-body">
-            <div>
-              <div class="card-title">毒舌五子棋 · 棋圣对弈</div>
-              <div class="card-desc">真·Alpha-Beta 强棋力 AI + 实时毒舌骚话气泡，支持三档棋力与双人同屏面对面。</div>
-            </div>
-            <div class="card-footer">
-              <span class="card-score">胜场 <strong id="hallBestGomoku">0</strong></span>
-              <span class="play-tag">挑战棋圣 →</span>
-            </div>
-          </div>
-        </a>
-
-        <a class="game-card playable" id="cardSurvivor" href="./survivor.html">
-          <div class="card-cover cover-survivor">
-            <span class="badge badge-live">新上线</span>
-            <svg class="surv-preview" viewBox="0 0 100 72" fill="none">
-              <circle cx="50" cy="36" r="23" stroke="#a855f7" stroke-opacity="0.55" stroke-width="1.6" stroke-dasharray="5 4"/>
-              <circle cx="50" cy="36" r="10" fill="#38bdf8"/>
-              <circle cx="50" cy="36" r="4.5" fill="#ffffff"/>
-              <circle cx="73" cy="36" r="4.5" fill="#e9d5ff"/>
-              <circle cx="27" cy="36" r="4.5" fill="#e9d5ff"/>
-              <circle cx="20" cy="18" r="5.5" fill="#f43f5e"/>
-              <circle cx="82" cy="54" r="5.5" fill="#fb923c"/>
-              <path d="M58 29L78 16" stroke="#fde047" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <div class="card-body">
-            <div>
-              <div class="card-title">霓虹割草 · 60s 弹幕肉鸽</div>
-              <div class="card-desc">单手拖动走位自动锁敌，升级三选一叠分裂光刃/环绕星盾/雷链，安卓60帧解压神器。</div>
-            </div>
-            <div class="card-footer">
-              <span class="card-score">最高分 <strong id="hallBestSurvivor">0</strong></span>
-              <span class="play-tag">空降战场 →</span>
             </div>
           </div>
         </a>
@@ -1782,33 +1700,26 @@
     // =====================
     const ACH_KEY = 'hsx_arcade_ach_v1';
     const ACH_LIST = [
-      { id: 'g2048_500',     game: '2048',     ico: '💠', name: '初试锋芒', cond: '2048 最高分突破 500' },
-      { id: 'g2048_2048',    game: '2048',     ico: '👑', name: '霓虹登顶', cond: '2048 合成 2048 或破 2000 分' },
-      { id: 'ng_win',        game: '广西真龙', ico: '🐉', name: '真龙出世', cond: '在广西真龙赢得 1 局' },
-      { id: 'ng_1v3',        game: '广西真龙', ico: '🔥', name: '双龙翻盘', cond: '广西真龙 1v3 双龙大胜 (+9)' },
-      { id: 'snake_200',     game: '贪吃蛇',   ico: '⚡', name: '光速狂飙', cond: '光轨贪吃蛇最高分破 200' },
-      { id: 'snake_x5',      game: '贪吃蛇',   ico: '🌟', name: '五连光轨', cond: '贪吃蛇达成 x5 满连击' },
-      { id: 'mj_win',        game: '红中麻将', ico: '🀄', name: '开胡大吉', cond: '红中麻将成功胡牌 1 次' },
-      { id: 'mj_ma3',        game: '红中麻将', ico: '🐴', name: '满马财神', cond: '红中单局中 3 马以上或四红中天胡' },
-      { id: 'gomoku_master', game: '五子棋',   ico: '⚫', name: '打服棋圣', cond: '战胜宗师或棋圣级毒舌 AI' },
-      { id: 'gomoku_3wins',  game: '五子棋',   ico: '⚔️', name: '棋逢对手', cond: '双人同屏对弈或累计胜 AI 3 局' },
-      { id: 'surv_60kills',  game: '霓虹割草', ico: '💥', name: '弹幕清道夫', cond: '霓虹割草单局击杀 60 敌机' },
-      { id: 'surv_clear',    game: '霓虹割草', ico: '🛡️', name: '生存大师', cond: '霓虹割草 60 秒突围通关' }
+      { id: 'g2048_500',  game: '2048',     ico: '💠', name: '初试锋芒', cond: '2048 最高分突破 500' },
+      { id: 'g2048_2048', game: '2048',     ico: '👑', name: '霓虹登顶', cond: '2048 合成 2048 或破 2000 分' },
+      { id: 'ng_win',     game: '广西真龙', ico: '🐉', name: '真龙出世', cond: '在广西真龙赢得 1 局' },
+      { id: 'ng_1v3',     game: '广西真龙', ico: '🔥', name: '双龙翻盘', cond: '广西真龙 1v3 双龙大胜 (+9)' },
+      { id: 'mj_win',     game: '红中麻将', ico: '🀄', name: '开胡大吉', cond: '红中麻将成功胡牌 1 次' },
+      { id: 'mj_ma3',     game: '红中麻将', ico: '🐴', name: '满马财神', cond: '红中单局中 3 马以上或四红中天胡' },
+      { id: 'g2048_1000', game: '2048',     ico: '✨', name: '千分破阵', cond: '2048 最高分突破 1000' },
+      { id: 'hall_all',   game: '大厅全勤', ico: '🏆', name: '牌桌圣手', cond: '同时解锁真龙与红中胡牌勋章' }
     ];
 
     function loadAchMap() {
       let data = {};
       try { data = JSON.parse(localStorage.getItem(ACH_KEY) || '{}') || {}; } catch (_) {}
       const b2048 = Number(localStorage.getItem(STORAGE_BEST) || 0) || 0;
-      const bSnake = Number(localStorage.getItem('hsx_snake_best_v1') || 0) || 0;
-      let gWins = 0;
-      try { gWins = JSON.parse(localStorage.getItem('hsx_gomoku_stats_v1') || '{}').wins || 0; } catch (_) {}
       let dirty = false;
       const ensure = (id, title) => { if (!data[id]) { data[id] = { at: Date.now(), title }; dirty = true; } };
       if (b2048 >= 500) ensure('g2048_500', '初试锋芒');
+      if (b2048 >= 1000) ensure('g2048_1000', '千分破阵');
       if (b2048 >= 2000) ensure('g2048_2048', '霓虹登顶');
-      if (bSnake >= 200) ensure('snake_200', '光速狂飙');
-      if (gWins >= 3) ensure('gomoku_3wins', '棋逢对手');
+      if (data.ng_win && data.mj_win) ensure('hall_all', '牌桌圣手');
       if (dirty) { try { localStorage.setItem(ACH_KEY, JSON.stringify(data)); } catch (_) {} }
       return data;
     }
@@ -1875,21 +1786,20 @@
 
       const metrics = [
         ['2048 最高分', String(b2048), '#38bdf8'],
-        ['光轨贪吃蛇', String(bSnake), '#c084fc'],
-        ['霓虹割草', String(bSurv), '#fb7185'],
         ['红中麻将分', `${mjScore}分`, '#34d399'],
-        ['五子棋胜场', `${gWins}胜`, '#fbbf24']
+        ['已亮勋章', `${unlockedList.length}/${ACH_LIST.length}`, '#fbbf24'],
+        ['完成度', `${Math.round((unlockedList.length / ACH_LIST.length) * 100)}%`, '#c084fc']
       ];
       metrics.forEach(([k, v, col], idx) => {
-        const x = 48 + idx * 164, y = 148;
+        const x = 48 + idx * 204, y = 148;
         g.fillStyle = 'rgba(255, 255, 255, 0.06)';
-        g.fillRect(x, y, 152, 92);
+        g.fillRect(x, y, 190, 92);
         g.strokeStyle = 'rgba(255, 255, 255, 0.14)'; g.lineWidth = 1;
-        g.strokeRect(x, y, 152, 92);
+        g.strokeRect(x, y, 190, 92);
         g.fillStyle = '#94a3b8'; g.font = '600 14px system-ui, "PingFang SC", sans-serif';
-        g.fillText(k, x + 14, y + 30);
-        g.fillStyle = col; g.font = '900 28px system-ui, "PingFang SC", sans-serif';
-        g.fillText(v, x + 14, y + 72);
+        g.fillText(k, x + 16, y + 30);
+        g.fillStyle = col; g.font = '900 30px system-ui, "PingFang SC", sans-serif';
+        g.fillText(v, x + 16, y + 73);
       });
 
       g.fillStyle = '#e2e8f0'; g.font = '800 18px system-ui, "PingFang SC", sans-serif';
