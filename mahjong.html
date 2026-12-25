@@ -124,6 +124,56 @@
   .seat-1 { right: 14px; top: 41%; }
   .seat-0 { left: 14px; bottom: 138px; }
 
+  /* ================= 3.5 悬浮实时记牌器（无 backdrop-filter，边开边打不遮手牌） ================= */
+  .tracker-panel {
+    position: absolute; top: calc(var(--hud-h) + 8px); right: 14px; z-index: 36;
+    pointer-events: auto; display: none; flex-direction: column; gap: 5px;
+    width: 318px; padding: 8px 10px; border-radius: 12px;
+    background: linear-gradient(155deg, rgba(13, 25, 20, 0.94), rgba(8, 16, 13, 0.92));
+    border: 1.5px solid var(--gold-line);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62);
+  }
+  .tracker-panel.open { display: flex; }
+  .tr-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .tr-title { font-size: 11.5px; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.3px; }
+  .tr-head-r { display: flex; align-items: center; gap: 6px; }
+  .tr-laizi {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+    background: rgba(185, 28, 34, 0.34); border: 1px solid rgba(253, 230, 138, 0.6);
+    color: #fff3c4; font-size: 10.5px; font-weight: 900; cursor: pointer;
+  }
+  .tr-laizi.empty { opacity: 0.4; border-color: rgba(255,255,255,0.2); }
+  .tr-close {
+    width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--gold-line);
+    background: rgba(255,255,255,0.06); color: #ddd; font-size: 13px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .tr-rows { display: flex; flex-direction: column; gap: 4px; }
+  .tr-row { display: grid; grid-template-columns: 20px repeat(9, 1fr); gap: 3px; align-items: center; }
+  .tr-suit {
+    font-size: 11px; font-weight: 900; text-align: center; border-radius: 4px; padding: 3px 0;
+  }
+  .tr-suit.s0 { color: #fca5a5; background: rgba(185, 28, 34, 0.22); }
+  .tr-suit.s1 { color: #93c5fd; background: rgba(37, 99, 235, 0.22); }
+  .tr-suit.s2 { color: #6ee7b7; background: rgba(16, 185, 129, 0.22); }
+  .tr-cell {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2px 0; border-radius: 5px; cursor: pointer;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.11);
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  }
+  .tr-cell:hover, .tr-cell.hl { border-color: #fde68a; background: rgba(214, 177, 98, 0.24); transform: translateY(-1px); }
+  .tr-n { font-size: 10.5px; font-weight: 800; color: #f5efe0; line-height: 1.1; }
+  .tr-c { font-size: 10px; font-weight: 900; color: #a7f3d0; line-height: 1.15; }
+  .tr-cell.full .tr-c { color: #6ee7b7; }
+  .tr-cell.mid .tr-c { color: #e2e8f0; }
+  .tr-cell.last-one { border-color: rgba(251, 191, 36, 0.65); background: rgba(245, 158, 11, 0.16); }
+  .tr-cell.last-one .tr-c { color: #fde047; }
+  .tr-cell.empty { opacity: 0.30; background: rgba(0, 0, 0, 0.22); border-color: transparent; }
+  .tr-cell.empty .tr-n { text-decoration: line-through; }
+  .tr-cell.empty .tr-c { color: #94a3b8; }
+  .tr-foot { font-size: 9.5px; color: var(--text-sub); display: flex; justify-content: space-between; padding-top: 1px; }
+
   /* ================= 4. 底部操作浮条、听牌浮栏与状态条 ================= */
   .bottom-hud {
     position: absolute; left: 0; right: 0; bottom: 136px; z-index: 32;
@@ -355,9 +405,16 @@
   body.landscape-mode .seat-stats { font-size: 9px; gap: 5px; }
 
   body.landscape-mode .seat-2 { top: 36px; left: 10px; transform: none; }
-  body.landscape-mode .seat-3 { left: 10px; top: 38%; }
-  body.landscape-mode .seat-1 { right: 10px; top: 38%; }
+  body.landscape-mode .seat-3 { left: 10px; top: 43%; }
+  body.landscape-mode .seat-1 { right: 10px; top: 43%; }
   body.landscape-mode .seat-0 { left: 10px; bottom: 96px; }
+
+  body.landscape-mode .tracker-panel { top: 35px; right: 8px; width: 274px; padding: 5px 7px; gap: 3px; }
+  body.landscape-mode .tr-title { font-size: 10px; }
+  body.landscape-mode .tr-laizi { font-size: 9.5px; padding: 1px 6px; }
+  body.landscape-mode .tr-n { font-size: 9.5px; }
+  body.landscape-mode .tr-c { font-size: 9px; }
+  body.landscape-mode .tr-foot { display: none; }
 
   body.landscape-mode .bottom-hud { bottom: 94px; gap: 4px; }
   body.landscape-mode .status-line { font-size: 10px; padding: 2px 10px; }
@@ -403,6 +460,7 @@
       <button class="hud-btn active" id="btnVoice" type="button">语音</button>
       <button class="hud-btn active" id="btnSound" type="button">音效</button>
       <button class="hud-btn active" id="btnBgm" type="button">配乐</button>
+      <button class="hud-btn" id="btnTracker" type="button">记牌器</button>
       <button class="hud-btn" id="btnRules" type="button">规则</button>
       <button class="hud-btn" id="btnOnline" type="button"><span id="onlineBtnText">联机</span></button>
       <button class="hud-btn" id="btnRotate" type="button"><span id="rotateText">竖屏</span></button>
@@ -449,6 +507,22 @@
       <div class="action-bar" id="actionBar"></div>
       <div class="status-line" id="statusLine">单击立牌看听牌，再点或上滑甩出</div>
     </div>
+
+    <!-- 实时悬浮记牌器（点击格子或选牌自动高亮 3D 牌河同牌） -->
+    <aside class="tracker-panel" id="trackerPanel" aria-label="麻将记牌器">
+      <div class="tr-head">
+        <span class="tr-title">记牌器 · 未现余张</span>
+        <div class="tr-head-r">
+          <span class="tr-laizi" id="trLaizi" data-code="27">红中 剩 4</span>
+          <button class="tr-close" id="btnTrClose" type="button">×</button>
+        </div>
+      </div>
+      <div class="tr-rows" id="trRows"></div>
+      <div class="tr-foot">
+        <span>含手牌与桌面明牌扣减（不偷看暗牌）</span>
+        <span>点牌标亮桌面同牌</span>
+      </div>
+    </aside>
   </div>
 
   <!-- 书法呼牌演出 & 轻提示 -->
@@ -811,6 +885,8 @@ class Mahjong3DScene {
     this.fxGroup = new THREE.Group();
     this.handTileMeshes = [];   // 当前玩家 3D 手牌列表
     this.handPickTargets = [];  // Raycaster 射线拾取目标
+    this.tableFaceTiles = [];   // 桌面所有明牌（牌河 + 明副露），供同牌高亮联动
+    this.highlightCode = -1;
     this.flyingAnims = [];      // 3D 抛物线飞行动画队列
     this.ripples = [];          // 落桌金波纹队列
     this.shakeTime = 0;
@@ -958,6 +1034,9 @@ class Mahjong3DScene {
     this.shared.ivorySelectedMat = new THREE.MeshStandardMaterial({
       color: 0xfff6dc, roughness: 0.20, metalness: 0.12, emissive: 0x6b470c, emissiveIntensity: 0.45
     });
+    this.shared.ivoryMatchMat = new THREE.MeshStandardMaterial({
+      color: 0xfff4c2, roughness: 0.18, metalness: 0.18, emissive: 0xd98a12, emissiveIntensity: 0.65
+    });
     this.shared.ivoryLaiziMat = new THREE.MeshStandardMaterial({
       color: 0xfff3d4, roughness: 0.22, metalness: 0.10, emissive: 0x3b1a04, emissiveIntensity: 0.24
     });
@@ -969,6 +1048,9 @@ class Mahjong3DScene {
     });
     this.shared.faceSelectedMat = new THREE.MeshStandardMaterial({
       map: atlasTex, color: 0xfffdf2, roughness: 0.58, metalness: 0.0, emissive: 0x1e1404, emissiveIntensity: 0.14
+    });
+    this.shared.faceMatchMat = new THREE.MeshStandardMaterial({
+      map: atlasTex, color: 0xfff2b2, roughness: 0.46, metalness: 0.0, emissive: 0x5c3904, emissiveIntensity: 0.34
     });
 
     // 预生成 28 种牌面 UV 平面（躺平朝 +Y，字顶朝 -Z，与手牌直立旋转完好对齐）
@@ -1375,6 +1457,7 @@ class Mahjong3DScene {
   // 同步四家牌河、副露、对手立牌墙
   syncTableState(state) {
     this.updateCentralHub(state.wall.length, state.round, state.turn, state.dealer);
+    this.tableFaceTiles = [];
 
     let beaconPos = null;
     for (let p = 0; p < 4; p++) {
@@ -1386,6 +1469,7 @@ class Mahjong3DScene {
         const mesh = this.createTileMesh(river[i], { faceUp: true, castShadow: true });
         mesh.position.copy(this.getRiverSlotLocal(i));
         rg.add(mesh);
+        this.tableFaceTiles.push(mesh);
         if (state.lastDiscard && state.lastDiscard.player === p && i === river.length - 1) {
           beaconPos = this.getRiverSlotWorld(p, i);
         }
@@ -1399,10 +1483,11 @@ class Mahjong3DScene {
       for (const m of state.melds[p]) {
         const cnt = m.type === 'peng' ? 3 : 4;
         for (let k = 0; k < cnt; k++) {
-          const hide = (m.type === 'angang' && p !== 0 && k < 3) || (m.type === 'angang' && p === 0 && k === 0);
+          const hide = (m.tile < 0) || (m.type === 'angang' && p !== 0 && k < 3) || (m.type === 'angang' && p === 0 && k === 0);
           const mesh = this.createTileMesh(m.tile, { faceUp: !hide, castShadow: true });
           mesh.position.set(cursorX, TD / 2, meldZ);
           if (hide) mesh.rotation.x = Math.PI;
+          else this.tableFaceTiles.push(mesh);
           mg.add(mesh);
           cursorX -= (TW + 0.03);
         }
@@ -1434,6 +1519,24 @@ class Mahjong3DScene {
     } else {
       this.beaconTarget = null;
       this.beaconGroup.visible = false;
+    }
+    this.highlightTableCode(this.highlightCode);
+  }
+
+  // 高亮 3D 牌河与明副露里所有与 code 相同的牌（雀魂同款查河联动）
+  highlightTableCode(code = -1) {
+    this.highlightCode = code;
+    for (let i = 0; i < this.tableFaceTiles.length; i++) {
+      const m = this.tableFaceTiles[i];
+      const match = code >= 0 && m.userData.code === code;
+      if (m.userData.faceMesh) {
+        m.userData.faceMesh.material = match ? this.shared.faceMatchMat : this.shared.faceMat;
+      }
+      if (m.userData.ivoryMesh) {
+        m.userData.ivoryMesh.material = match
+          ? this.shared.ivoryMatchMat
+          : (m.userData.isLaizi ? this.shared.ivoryLaiziMat : this.shared.ivoryMat);
+      }
     }
   }
 
@@ -1675,12 +1778,115 @@ function buildWall() {
 
 function buildSeenCountsFor(p) {
   const seen = new Int8Array(28);
-  for (const c of st.hands[p]) seen[c]++;
+  for (const c of st.hands[p]) if (c >= 0 && c < 28) seen[c]++;
   for (let i = 0; i < 4; i++) {
-    for (const c of st.rivers[i]) seen[c]++;
-    for (const m of st.melds[i]) seen[m.tile] += (m.type === 'peng' ? 3 : 4);
+    for (const c of st.rivers[i]) if (c >= 0 && c < 28) seen[c]++;
+    for (const m of st.melds[i]) {
+      // 对手暗杠属于未公开信息（联机时为 -1），绝不偷看或误扣一万
+      if (m.tile < 0 || (m.type === 'angang' && i !== p)) continue;
+      seen[m.tile] += (m.type === 'peng' ? 3 : 4);
+    }
   }
   return seen;
+}
+
+/* ==================== 4.5 实时悬浮记牌器引擎（28 门余张 + 3D 桌牌联动） ==================== */
+const STORAGE_TRACKER = 'hsx_mj_tracker_v1';
+let trackerOpen = false;
+let trackerPinCode = -1;
+const trackerCells = new Array(28);
+try {
+  trackerOpen = localStorage.getItem(STORAGE_TRACKER) === '1';
+} catch (_) {}
+
+function initTrackerGrid() {
+  const container = document.getElementById('trRows');
+  container.innerHTML = '';
+  const suitNames = ['万', '筒', '条'];
+  for (let s = 0; s < 3; s++) {
+    const row = document.createElement('div');
+    row.className = 'tr-row';
+    const lbl = document.createElement('span');
+    lbl.className = `tr-suit s${s}`;
+    lbl.textContent = suitNames[s];
+    row.appendChild(lbl);
+    for (let n = 1; n <= 9; n++) {
+      const code = s * 9 + (n - 1);
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'tr-cell full';
+      cell.dataset.code = String(code);
+      cell.title = `${tileName(code)}（点击或悬停高亮桌面同牌）`;
+      cell.innerHTML = `<span class="tr-n">${n}</span><span class="tr-c">4</span>`;
+      cell.addEventListener('mouseenter', () => { if (trackerPinCode < 0) scene3d.highlightTableCode(code); });
+      cell.addEventListener('mouseleave', () => {
+        if (trackerPinCode < 0) {
+          const selCode = (st.selectedIdx >= 0 && st.selectedIdx < st.hands[0].length) ? st.hands[0][st.selectedIdx] : -1;
+          scene3d.highlightTableCode(selCode);
+        }
+      });
+      cell.addEventListener('click', () => {
+        trackerPinCode = (trackerPinCode === code) ? -1 : code;
+        syncTrackerHighlight();
+        scene3d.highlightTableCode(trackerPinCode);
+      });
+      row.appendChild(cell);
+      trackerCells[code] = cell;
+    }
+    container.appendChild(row);
+  }
+  const lz = document.getElementById('trLaizi');
+  trackerCells[RED_DRAGON] = lz;
+  lz.addEventListener('click', () => {
+    trackerPinCode = (trackerPinCode === RED_DRAGON) ? -1 : RED_DRAGON;
+    syncTrackerHighlight();
+    scene3d.highlightTableCode(trackerPinCode);
+  });
+}
+
+function syncTrackerHighlight() {
+  const activeCode = trackerPinCode >= 0 ? trackerPinCode
+    : ((st.selectedIdx >= 0 && st.selectedIdx < st.hands[0].length) ? st.hands[0][st.selectedIdx] : -1);
+  for (let c = 0; c < 27; c++) {
+    if (trackerCells[c]) trackerCells[c].classList.toggle('hl', c === activeCode);
+  }
+}
+
+function updateTrackerPanel() {
+  if (!trackerCells[0]) initTrackerGrid();
+  const seen = buildSeenCountsFor(0);
+  for (let c = 0; c < 27; c++) {
+    const rem = Math.max(0, 4 - seen[c]);
+    const cell = trackerCells[c];
+    if (!cell) continue;
+    cell.classList.remove('full', 'mid', 'last-one', 'empty');
+    if (rem === 0) cell.classList.add('empty');
+    else if (rem === 1) cell.classList.add('last-one');
+    else if (rem === 4) cell.classList.add('full');
+    else cell.classList.add('mid');
+    const cEl = cell.querySelector('.tr-c');
+    if (cEl && cEl.textContent !== String(rem)) cEl.textContent = String(rem);
+  }
+  const remRed = Math.max(0, 4 - seen[RED_DRAGON]);
+  const lz = trackerCells[RED_DRAGON];
+  if (lz) {
+    lz.textContent = `红中 剩 ${remRed}`;
+    lz.classList.toggle('empty', remRed === 0);
+  }
+  syncTrackerHighlight();
+}
+
+function setTrackerOpen(open, persist = true) {
+  trackerOpen = !!open;
+  document.getElementById('trackerPanel').classList.toggle('open', trackerOpen);
+  document.getElementById('btnTracker').classList.toggle('active', trackerOpen);
+  if (trackerOpen) updateTrackerPanel();
+  else {
+    trackerPinCode = -1;
+    const selCode = (st.selectedIdx >= 0 && st.selectedIdx < st.hands[0].length) ? st.hands[0][st.selectedIdx] : -1;
+    scene3d.highlightTableCode(selCode);
+  }
+  if (persist) { try { localStorage.setItem(STORAGE_TRACKER, trackerOpen ? '1' : '0'); } catch (_) {} }
 }
 
 function remainingVisibleCount(code) {
@@ -1751,6 +1957,7 @@ function syncHudAnd3D(animateNewDraw = false) {
   }
   scene3d.syncTableState(st);
   scene3d.syncPlayerHand(st.hands[0], st.selectedIdx, st.drawnTileIdx, animateNewDraw);
+  updateTrackerPanel();
 }
 
 function updateTingPreviewForPlayer() {
@@ -2278,6 +2485,11 @@ webglCanvas.addEventListener('pointermove', (e) => {
     if (hover !== scene3d.hoverIdx) {
       scene3d.updateSelectionVisual(st.selectedIdx, hover);
       webglCanvas.style.cursor = hover >= 0 ? 'pointer' : 'default';
+      if (trackerPinCode < 0) {
+        const hlIdx = hover >= 0 ? hover : st.selectedIdx;
+        const hlCode = (hlIdx >= 0 && hlIdx < st.hands[0].length) ? st.hands[0][hlIdx] : -1;
+        scene3d.highlightTableCode(hlCode);
+      }
     }
   }
 });
@@ -2295,6 +2507,8 @@ webglCanvas.addEventListener('pointerup', (e) => {
     if (st.selectedIdx >= 0) {
       st.selectedIdx = -1;
       scene3d.updateSelectionVisual(-1);
+      if (trackerPinCode < 0) scene3d.highlightTableCode(-1);
+      syncTrackerHighlight();
       updateTingPreviewForPlayer();
     }
     return;
@@ -2304,8 +2518,11 @@ webglCanvas.addEventListener('pointerup', (e) => {
     attemptPlayerDiscard(idx);
   } else {
     st.selectedIdx = idx;
+    trackerPinCode = -1;
     sfx.select();
     scene3d.updateSelectionVisual(idx);
+    scene3d.highlightTableCode(st.hands[0][idx]);
+    syncTrackerHighlight();
     updateTingPreviewForPlayer();
   }
 });
@@ -2377,7 +2594,7 @@ function applyOnlineMjState(msg) {
   for (let abs = 0; abs < 4; abs++) {
     const loc = absToLocal(abs);
     st.hands[loc] = abs === net.mySeat ? g.myHand.slice() : new Array(g.handCounts[abs]).fill(0);
-    st.melds[loc] = (g.melds[abs] || []).map(m => ({ type: m.type, tile: m.tile < 0 ? 0 : m.tile }));
+    st.melds[loc] = (g.melds[abs] || []).map(m => ({ type: m.type, tile: m.tile < 0 ? -1 : m.tile }));
     st.rivers[loc] = (g.rivers[abs] || []).slice();
   }
   st.turn = absToLocal(g.turn); st.phase = msg.phase === 'playing' ? g.subPhase : 'over';
@@ -2570,6 +2787,8 @@ document.getElementById('btnOlToggleDp').addEventListener('click', () => wsSend(
 document.getElementById('btnOlStart').addEventListener('click', () => wsSend({ type: 'start_game' }));
 document.getElementById('btnOlLeave').addEventListener('click', () => leaveOnlineMj(true));
 
+document.getElementById('btnTracker').addEventListener('click', () => setTrackerOpen(!trackerOpen));
+document.getElementById('btnTrClose').addEventListener('click', () => setTrackerOpen(false));
 document.getElementById('btnRules').addEventListener('click', () => openModal('rulesModal'));
 document.getElementById('btnNew').addEventListener('click', () => { if (net.active) openModal('onlineModal'); else startRound(false); });
 document.getElementById('btnNextRound').addEventListener('click', () => { if (net.active) wsSend({ type: 'next_round' }); else startRound(false); });
@@ -2661,6 +2880,8 @@ window.__MJ_ENGINE__ = {
 
 applySinglePlayerAvatars();
 syncAvatarPickerUI(true);
+initTrackerGrid();
+setTrackerOpen(trackerOpen, false);
 syncViewport();
 startRound(true);
 const initRoom = new URLSearchParams(location.search).get('room');
