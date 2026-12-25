@@ -111,6 +111,12 @@
 
   /* 桌面大屏默认隐藏横屏切换按钮，仅移动端显示 */
   #btnRotate { display: none; }
+  #btnRotate.active {
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+    background: linear-gradient(180deg, rgba(160, 120, 48, 0.42), rgba(74, 52, 20, 0.72));
+    box-shadow: 0 0 10px rgba(243, 217, 153, 0.25);
+  }
 
   /* 顶部玄金 HUD */
   .top-hud {
@@ -1225,8 +1231,10 @@
     }
     .hud-left { flex: 1 1 auto; gap: 6px; }
     .hud-pill { padding: 2px 7px; font-size: 10.5px; }
-    .hud-actions { flex: 1 1 100%; overflow-x: auto; justify-content: flex-start; gap: 4px; scrollbar-width: none; }
+    .hud-actions { flex: 1 1 100%; overflow-x: auto; justify-content: space-between; gap: 3px; scrollbar-width: none; }
     .hud-actions::-webkit-scrollbar { display: none; }
+    .hud-btn { height: 24px; padding: 0 5px; font-size: 10px; gap: 2.5px; flex-shrink: 0; }
+    .hud-btn .ui-ico { width: 10.5px; height: 10.5px; }
 
     /* 记牌器条：收起时单行无裁切，展开时两排网格悬浮展开 */
     .tracker-dock {
@@ -1382,7 +1390,7 @@
     /* 玩家1 铭牌与出牌区错位，紧贴操作坞上方零重叠 */
     .seat-col-bottom {
       left: 6px;
-      bottom: calc(168px + env(safe-area-inset-bottom));
+      bottom: calc(182px + env(safe-area-inset-bottom));
       width: 100px;
       gap: 3px;
     }
@@ -1445,7 +1453,7 @@
     flex-shrink: 0;
   }
   body.landscape-mode .hud-btn .ui-ico { width: 11px; height: 11px; }
-  body.narrow-landscape .brand-title { max-width: 78px; }
+  body.narrow-landscape .brand-prefix { display: none; }
   body.narrow-landscape .hud-btn { padding: 0 5px; font-size: 9.5px; gap: 2px; }
 
   /* 2. 记牌器撤出纵向流：左上角悬浮紧凑胶囊，点开改居中浮层 */
@@ -1473,7 +1481,7 @@
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
   }
-  body.landscape-mode #btnToggleHistory { pointer-events: auto; }
+  body.landscape-mode #btnToggleHistory, body.landscape-mode #btnRotate { pointer-events: auto; }
   body.landscape-mode .tracker-toggle-btn { height: 21px; padding: 0 6px; font-size: 10px; gap: 3px; }
   body.landscape-mode .tracker-toggle-btn .ui-ico { width: 11px; height: 11px; }
   body.landscape-mode .dragon-seals { padding-right: 0; border-right: none; gap: 3px; }
@@ -1904,7 +1912,7 @@
   <!-- 顶部玄金 HUD（全套暗金细线 SVG，零系统 Emoji） -->
   <header class="top-hud">
     <div class="hud-left">
-      <span class="brand-title">HSX ARCADE · 广西真龙</span>
+      <span class="brand-title"><span class="brand-prefix">HSX ARCADE · </span>广西真龙</span>
       <span class="hud-pill" id="roundPill">第 1 局</span>
       <span class="hud-pill status-hidden" id="publicStatusPill">暗打潜伏中</span>
     </div>
@@ -1933,10 +1941,6 @@
         <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
         <span id="onlineBtnText">联机</span>
       </button>
-      <button class="hud-btn" id="btnRotate" title="一键切换横屏 / 竖屏">
-        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M19 4a4 4 0 0 1 2 3.5V9M21 9l-2-1.5M21 9l1.5-2"/></svg>
-        <span id="rotateText">横屏</span>
-      </button>
       <button class="hud-btn" id="btnNewGame" title="重新开局">
         <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         <span>新局</span>
@@ -1960,6 +1964,10 @@
     <button class="tracker-toggle-btn" id="btnToggleHistory" title="查看本局出牌流水">
       <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
       <span>流水</span>
+    </button>
+    <button class="tracker-toggle-btn" id="btnRotate" title="一键切换横屏 / 竖屏">
+      <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M19 4a4 4 0 0 1 2 3.5V9M21 9l-2-1.5M21 9l1.5-2"/></svg>
+      <span id="rotateText">横屏</span>
     </button>
   </div>
 

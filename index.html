@@ -294,6 +294,21 @@
       text-shadow: 0 0 22px rgba(56, 189, 248, 0.5), 0 4px 10px rgba(0, 0, 0, 0.6);
     }
 
+    /* 三号机位 · 光轨贪吃蛇（霓虹流光） */
+    .cover-snake {
+      background:
+        radial-gradient(circle at 26% 26%, rgba(56, 189, 248, 0.36), transparent 56%),
+        radial-gradient(circle at 78% 76%, rgba(168, 85, 247, 0.44), transparent 56%),
+        #070a16;
+    }
+    .snake-preview {
+      width: 112px;
+      height: 72px;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.55));
+      transition: transform 0.3s ease;
+    }
+    .game-card.playable:hover .snake-preview { transform: scale(1.08) rotate(-2deg); }
+
     .badge {
       position: absolute;
       top: 12px;
@@ -654,10 +669,10 @@
           <div class="card-body">
             <div>
               <div class="card-title">广西真龙 · 玄金夜宴</div>
-              <div class="card-desc">河池牛鬼换玄金国风皮，四人一桌、黑桃 2/3 暗杠，古筝配乐，单机对 AI。</div>
+              <div class="card-desc">河池牛鬼换玄金国风皮，四人一桌、黑桃 2/3 暗杠，支持好友联机开房与一键横屏。</div>
             </div>
             <div class="card-footer">
-              <span class="card-score">二号机位 · 单机</span>
+              <span class="card-score">二号机位 · 联机/单机</span>
               <span class="play-tag">上桌开打 →</span>
             </div>
           </div>
@@ -680,22 +695,36 @@
           </div>
         </a>
 
-        <article class="game-card locked">
-          <div class="card-cover cover-soon">
-            <span class="badge badge-soon">筹备中</span>
-            <span>◈</span>
+        <a class="game-card playable" id="cardSnake" href="./snake.html">
+          <div class="card-cover cover-snake">
+            <span class="badge badge-live">新上线</span>
+            <svg class="snake-preview" viewBox="0 0 120 76" fill="none">
+              <defs>
+                <linearGradient id="snakeGrad" x1="12" y1="58" x2="96" y2="18" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#a855f7"/>
+                  <stop offset="52%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#e0f2fe"/>
+                </linearGradient>
+              </defs>
+              <path d="M14 58 H44 Q54 58 54 48 V34 Q54 24 64 24 H88" stroke="url(#snakeGrad)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="92" cy="24" r="7.5" fill="#e0f2fe"/>
+              <circle cx="94" cy="21.5" r="1.6" fill="#070a16"/>
+              <circle cx="94" cy="26.5" r="1.6" fill="#070a16"/>
+              <circle cx="107" cy="48" r="5.5" fill="#fbbf24"/>
+              <circle cx="107" cy="48" r="9" stroke="#fde68a" stroke-width="1.4" stroke-opacity="0.65"/>
+            </svg>
           </div>
           <div class="card-body">
             <div>
-              <div class="card-title">光轨贪吃蛇</div>
-              <div class="card-desc">流光拖尾与加速连击，几十秒一局的摸鱼神器。</div>
+              <div class="card-title">光轨贪吃蛇 · 霓虹冲刺</div>
+              <div class="card-desc">60fps 流光拖尾、氮气加速、连击倍率、超新星金核与相位护盾，三模式四皮肤。</div>
             </div>
             <div class="card-footer">
-              <span>三号机位预定</span>
-              <span>敬请期待</span>
+              <span class="card-score">最高分 <strong id="hallBestSnake">0</strong></span>
+              <span class="play-tag">启动光轨 →</span>
             </div>
           </div>
-        </article>
+        </a>
 
         <article class="game-card locked">
           <div class="card-cover cover-soon">
@@ -1396,6 +1425,8 @@
       hallView.classList.remove('view-hidden');
       document.title = 'HSX ARCADE · 小游戏大厅';
       hallBest2048.textContent = best;
+      const hallBestSnake = $('hallBestSnake');
+      if (hallBestSnake) hallBestSnake.textContent = Number(localStorage.getItem('hsx_snake_best_v1') || 0) || 0;
     }
 
     function syncRoute() {

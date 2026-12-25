@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>光轨贪吃蛇 · HSX ARCADE</title>
+<style>
+  :root {
+    --bg: #070812;
+    --glass: rgba(16, 19, 34, 0.78);
+    --glass-strong: rgba(11, 13, 25, 0.92);
+    --border: rgba(255, 255, 255, 0.11);
+    --text: #f3f6ff;
+    --sub: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #a855f7;
+    --gold: #fbbf24;
+    --danger: #f43f5e;
+    --ok: #34d399;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    touch-action: none;
+  }
+
+  /* 深空极光背景 */
+  .bg-aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 68% 55% at 18% 12%, rgba(56, 189, 248, 0.15), transparent 62%),
+      radial-gradient(ellipse 60% 52% at 84% 84%, rgba(168, 85, 247, 0.18), transparent 60%),
+      radial-gradient(ellipse 46% 36% at 50% 48%, rgba(15, 23, 42, 0.9), #06070f 100%);
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  /* 顶栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+  }
+  .back-btn:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(56, 189, 248, 0.45); }
+
+  .title-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .title-main {
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #e0f2fe, #c084fc, #38bdf8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
+  }
+  .title-sub {
+    font-size: 10px;
+    color: var(--sub);
+    letter-spacing: 0.8px;
+    white-space: nowrap;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .pill-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.24); }
+  .pill-btn.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(168, 85, 247, 0.28));
+    border-color: rgba(56, 189, 248, 0.65);
+    color: #e0f2fe;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+  }
+  .ui-ico { width: 14px; height: 14px; flex-shrink: 0; }
+
+  /* 仪表盘条 */
+  .hud-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .stat-card {
+    position: relative;
+    padding: 7px 10px;
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    overflow: hidden;
+  }
+
+  .stat-label {
+    font-size: 10.5px;
+    color: var(--sub);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .stat-val {
+    font-size: 19px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.4px;
+    line-height: 1.15;
+  }
+  .stat-val.gold { color: var(--gold); text-shadow: 0 0 14px rgba(251, 191, 36, 0.35); }
+  .stat-val.cyan { color: #7dd3fc; text-shadow: 0 0 14px rgba(56, 189, 248, 0.35); }
+  .stat-val.pink { color: #f472b6; text-shadow: 0 0 14px rgba(244, 114, 182, 0.4); }
+
+  .bar-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    overflow: hidden;
+    margin-top: 3px;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #38bdf8, #a855f7, #f472b6);
+    transition: width 0.08s linear;
+  }
+  .bar-fill.combo {
+    background: linear-gradient(90deg, #fbbf24, #f97316, #f43f5e);
+  }
+
+  /* 主体区域 */
+  .main-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board-shell {
+    position: relative;
+    height: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 18px;
+    padding: 4px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.42), rgba(168, 85, 247, 0.36), rgba(244, 114, 182, 0.34));
+    box-shadow: 0 16px 46px rgba(0, 0, 0, 0.62), 0 0 30px rgba(56, 189, 248, 0.14);
+    transition: box-shadow 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .board-shell.hot-combo {
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.68), 0 0 42px rgba(251, 191, 36, 0.42);
+  }
+  .board-shell.boosting {
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.68), 0 0 44px rgba(56, 189, 248, 0.55);
+  }
+
+  .board-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #080b16;
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 棋盘内状态徽章（护盾 / 倒计时） */
+  .canvas-badges {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .hud-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: rgba(8, 11, 22, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .hud-badge.show { opacity: 1; transform: translateY(0); }
+  .hud-badge.shield { border-color: rgba(52, 211, 153, 0.65); color: #6ee7b7; box-shadow: 0 0 14px rgba(52, 211, 153, 0.26); }
+  .hud-badge.timer { border-color: rgba(251, 191, 36, 0.65); color: #fde68a; }
+  .hud-badge.timer.urgent { border-color: rgba(244, 63, 94, 0.85); color: #fda4af; animation: pulseUrgent 0.6s infinite alternate; }
+  @keyframes pulseUrgent { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+  /* 覆盖层（开始 / 暂停 / 结算） */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    text-align: center;
+    background: rgba(7, 9, 19, 0.76);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: opacity 0.22s ease;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+
+  .ov-badge {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    margin-bottom: 8px;
+  }
+  .ov-title {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, #ffffff 10%, #7dd3fc 52%, #c084fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .ov-desc {
+    font-size: 12.5px;
+    color: #cbd5e1;
+    line-height: 1.55;
+    max-width: 340px;
+    margin-bottom: 14px;
+  }
+
+  .mode-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .mode-chip {
+    padding: 6px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--sub);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .mode-chip.active {
+    color: #fff;
+    border-color: rgba(56, 189, 248, 0.78);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.3), rgba(168, 85, 247, 0.34));
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+  }
+
+  .ov-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(76px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+    width: 100%;
+    max-width: 310px;
+  }
+  .ov-stat {
+    padding: 8px 6px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .ov-stat-k { font-size: 10.5px; color: var(--sub); }
+  .ov-stat-v { font-size: 18px; font-weight: 800; color: #fff; margin-top: 2px; }
+
+  .primary-btn {
+    padding: 11px 28px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #38bdf8, #8b5cf6, #ec4899);
+    color: #fff;
+    font-size: 14.5px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    box-shadow: 0 8px 26px rgba(139, 92, 246, 0.44);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .primary-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 30px rgba(56, 189, 248, 0.52); }
+  .primary-btn:active { transform: scale(0.97); }
+
+  /* 桌面右侧信息面板 */
+  .side-panel {
+    width: 228px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .panel-card {
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+  }
+  .panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+    letter-spacing: 0.4px;
+  }
+
+  .skin-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .skin-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .skin-btn.active {
+    border-color: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+  .skin-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .legend-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 11.5px;
+    color: #cbd5e1;
+    line-height: 1.4;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .orb-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+
+  .key-hints {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--sub);
+  }
+  .kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #e2e8f0;
+    font-size: 10.5px;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  /* 移动端底部操控坞（桌面隐藏） */
+  .mobile-controls {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 4px 2px;
+  }
+
+  .dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 46px);
+    grid-template-rows: repeat(2, 42px);
+    gap: 6px;
+  }
+  .dpad-btn {
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    font-size: 17px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .dpad-btn:active {
+    background: rgba(56, 189, 248, 0.36);
+    border-color: #38bdf8;
+    transform: scale(0.94);
+  }
+  .dpad-up { grid-column: 2; grid-row: 1; }
+  .dpad-left { grid-column: 1; grid-row: 2; }
+  .dpad-down { grid-column: 2; grid-row: 2; }
+  .dpad-right { grid-column: 3; grid-row: 2; }
+
+  .mobile-right-pad {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .boost-btn {
+    width: 116px;
+    height: 62px;
+    border-radius: 16px;
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(168, 85, 247, 0.34));
+    color: #e0f2fe;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.22);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .boost-btn small { font-size: 10px; font-weight: 600; color: #bae6fd; }
+  .boost-btn.pressed {
+    background: linear-gradient(135deg, #38bdf8, #a855f7);
+    color: #fff;
+    transform: scale(0.95);
+    box-shadow: 0 0 28px rgba(56, 189, 248, 0.65);
+  }
+
+  .mobile-skin-bar {
+    display: flex;
+    gap: 6px;
+  }
+  .mini-skin {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .mini-skin.active { border-color: #fff; transform: scale(1.16); box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+
+  /* 响应式：手机与窄屏 */
+  @media (max-width: 780px) {
+    .app { padding: max(6px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)); gap: 6px; }
+    .topbar { padding: 6px 8px; border-radius: 12px; }
+    .title-sub, .title-en { display: none; }
+    .title-main { font-size: 14px; }
+    .back-btn, .pill-btn { height: 28px; padding: 0 8px; font-size: 11.5px; }
+    .hud-strip { gap: 5px; }
+    .stat-card { padding: 6px 7px; border-radius: 10px; }
+    .stat-label { font-size: 9.5px; white-space: nowrap; }
+    .stat-label span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-val { font-size: 15.5px; }
+    .side-panel { display: none; }
+    .main-stage { flex: 1 1 auto; width: 100%; }
+    .board-shell {
+      width: min(100%, calc(100dvh - 252px));
+      height: auto;
+      max-height: 100%;
+    }
+    .mobile-controls { display: flex; }
+  }
+
+  @media (max-height: 680px) and (max-width: 780px) {
+    .dpad { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(2, 36px); gap: 5px; }
+    .boost-btn { width: 104px; height: 52px; font-size: 13px; }
+    .board-shell { width: min(100%, calc(100dvh - 222px)); }
+  }
+</style>
+</head>
+<body>
+<div class="bg-aurora"></div>
+
+<div class="app">
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-btn" href="./index.html" title="返回 HSX ARCADE 大厅">← 大厅</a>
+      <div class="title-wrap">
+        <div class="title-main">光轨贪吃蛇<span class="title-en"> · NEON SERPENT</span></div>
+        <div class="title-sub">HSX ARCADE · 三号机位</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="pill-btn active" id="btnSound" type="button" title="开关合成音效">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+        <span id="soundLabel">音效</span>
+      </button>
+      <button class="pill-btn" id="btnPause" type="button" title="暂停 / 继续 (P)">暂停</button>
+      <button class="pill-btn" id="btnRestart" type="button" title="重新开局 (R)">重开</button>
+    </div>
+  </header>
+
+  <!-- 顶部四格仪表盘 -->
+  <section class="hud-strip">
+    <div class="stat-card">
+      <div class="stat-label"><span>得分</span><span id="modeTag">经典</span></div>
+      <div class="stat-val cyan" id="scoreVal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><span>最高</span><span id="lenTag">长4</span></div>
+      <div class="stat-val gold" id="bestVal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><span>连击</span><span id="comboSub">待触发</span></div>
+      <div class="stat-val pink" id="comboVal">x1</div>
+      <div class="bar-track"><div class="bar-fill combo" id="comboBar" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label"><span>氮气</span><span id="boostPct">100%</span></div>
+      <div class="stat-val" id="boostState" style="font-size:13px;color:#bae6fd;">就绪</div>
+      <div class="bar-track"><div class="bar-fill" id="boostBar" style="width:100%"></div></div>
+    </div>
+  </section>
+
+  <!-- 主舞台 -->
+  <main class="main-stage">
+    <div class="board-shell" id="boardShell">
+      <div class="board-inner">
+        <canvas id="gameCanvas"></canvas>
+
+        <div class="canvas-badges">
+          <div class="hud-badge shield" id="shieldBadge">🛡 相位护盾 ×1</div>
+          <div class="hud-badge timer" id="timerBadge">⏱ 60.0s</div>
+        </div>
+
+        <!-- 开始 / 暂停 / 结算浮层 -->
+        <div class="overlay" id="overlay">
+          <div class="ov-badge" id="ovBadge">HSX ARCADE · 三号机位</div>
+          <div class="ov-title" id="ovTitle">光轨贪吃蛇</div>
+          <div class="ov-desc" id="ovDesc">丝滑流光拖尾 + 氮气冲刺加分 + 连击倍率。<br>棋盘任意滑动或方向键操控，吃金核爆高分！</div>
+
+          <div class="ov-stats" id="ovStats" style="display:none;">
+            <div class="ov-stat"><div class="ov-stat-k">本局得分</div><div class="ov-stat-v" id="endScore">0</div></div>
+            <div class="ov-stat"><div class="ov-stat-k">最高连击</div><div class="ov-stat-v" id="endCombo">x1</div></div>
+            <div class="ov-stat"><div class="ov-stat-k">最终长度</div><div class="ov-stat-v" id="endLen">4</div></div>
+          </div>
+
+          <div class="mode-row" id="modeRow">
+            <button class="mode-chip active" data-mode="classic" type="button">经典光轨</button>
+            <button class="mode-chip" data-mode="wrap" type="button">穿壁星环</button>
+            <button class="mode-chip" data-mode="blitz" type="button">极速 60s</button>
+          </div>
+
+          <button class="primary-btn" id="btnStart" type="button">启动光轨</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 桌面侧边栏 -->
+    <aside class="side-panel">
+      <div class="panel-card">
+        <div class="panel-title">光轨皮肤</div>
+        <div class="skin-grid" id="desktopSkinGrid">
+          <button class="skin-btn active" data-skin="cyber" type="button"><span class="skin-dot" style="background:linear-gradient(135deg,#38bdf8,#a855f7);"></span>电光青紫</button>
+          <button class="skin-btn" data-skin="solar" type="button"><span class="skin-dot" style="background:linear-gradient(135deg,#fbbf24,#f43f5e);"></span>熔岩炽金</button>
+          <button class="skin-btn" data-skin="sakura" type="button"><span class="skin-dot" style="background:linear-gradient(135deg,#f472b6,#e879f9);"></span>樱落霓虹</button>
+          <button class="skin-btn" data-skin="dragon" type="button"><span class="skin-dot" style="background:linear-gradient(135deg,#f3d999,#10b981);"></span>玄金真龙</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">能量核图鉴</div>
+        <div class="legend-list">
+          <div class="legend-item"><span class="orb-dot" style="background:#38bdf8;box-shadow:0 0 8px #38bdf8;"></span><span><strong>脉冲核</strong>：+10×倍率，回氮气</span></div>
+          <div class="legend-item"><span class="orb-dot" style="background:#fbbf24;box-shadow:0 0 8px #fbbf24;"></span><span><strong>超新星金核</strong>：限时 +40×倍率，瞬满氮气</span></div>
+          <div class="legend-item"><span class="orb-dot" style="background:#34d399;box-shadow:0 0 8px #34d399;"></span><span><strong>相位护盾</strong>：撞墙/自撞免死 1 次</span></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-title">操作说明</div>
+        <div class="key-hints">
+          <div><span class="kbd">WASD</span><span class="kbd">↑↓←→</span> 丝滑转向</div>
+          <div><span class="kbd">Space</span><span class="kbd">Shift</span> 按住氮气冲刺 (+50%分)</div>
+          <div><span class="kbd">P</span> 暂停　<span class="kbd">R</span> 速开新局</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 移动端操控坞 -->
+  <section class="mobile-controls">
+    <div class="dpad">
+      <button class="dpad-btn dpad-up" data-dir="0,-1" type="button" aria-label="上">▲</button>
+      <button class="dpad-btn dpad-left" data-dir="-1,0" type="button" aria-label="左">◀</button>
+      <button class="dpad-btn dpad-down" data-dir="0,1" type="button" aria-label="下">▼</button>
+      <button class="dpad-btn dpad-right" data-dir="1,0" type="button" aria-label="右">▶</button>
+    </div>
+
+    <div class="mobile-right-pad">
+      <div class="mobile-skin-bar" id="mobileSkinBar">
+        <button class="mini-skin active" data-skin="cyber" type="button" title="电光青紫" style="background:linear-gradient(135deg,#38bdf8,#a855f7);"></button>
+        <button class="mini-skin" data-skin="solar" type="button" title="熔岩炽金" style="background:linear-gradient(135deg,#fbbf24,#f43f5e);"></button>
+        <button class="mini-skin" data-skin="sakura" type="button" title="樱落霓虹" style="background:linear-gradient(135deg,#f472b6,#e879f9);"></button>
+        <button class="mini-skin" data-skin="dragon" type="button" title="玄金真龙" style="background:linear-gradient(135deg,#f3d999,#10b981);"></button>
+      </div>
+      <button class="boost-btn" id="btnMobileBoost" type="button">
+        <span>⚡ 氮气冲刺</span>
+        <small>按住加速 +50%分</small>
+      </button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const GRID = 22;
+  const BEST_KEY = 'hsx_snake_best_v1';
+  const SKIN_KEY = 'hsx_snake_skin_v1';
+  const COMBO_WINDOW = 4.6; // 秒
+  const BLITZ_TIME = 60.0;
+
+  const MODE_LABELS = {
+    classic: '经典',
+    wrap: '穿壁',
+    blitz: '极速60s'
+  };
+
+  const SKINS = {
+    cyber:  { head: '#e0f2fe', start: '#38bdf8', mid: '#818cf8', end: '#a855f7', glow: '#38bdf8', orb: '#38bdf8' },
+    solar:  { head: '#fef3c7', start: '#fbbf24', mid: '#f97316', end: '#f43f5e', glow: '#f97316', orb: '#fb7185' },
+    sakura: { head: '#fdf2f8', start: '#f472b6', mid: '#e879f9', end: '#8b5cf6', glow: '#f472b6', orb: '#38bdf8' },
+    dragon: { head: '#fef9c3', start: '#f3d999', mid: '#d9b36c', end: '#10b981', glow: '#f3d999', orb: '#f3d999' }
+  };
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const boardShell = document.getElementById('boardShell');
+  const overlay = document.getElementById('overlay');
+
+  const scoreVal = document.getElementById('scoreVal');
+  const bestVal = document.getElementById('bestVal');
+  const lenTag = document.getElementById('lenTag');
+  const modeTag = document.getElementById('modeTag');
+  const comboVal = document.getElementById('comboVal');
+  const comboSub = document.getElementById('comboSub');
+  const comboBar = document.getElementById('comboBar');
+  const boostBar = document.getElementById('boostBar');
+  const boostPct = document.getElementById('boostPct');
+  const boostState = document.getElementById('boostState');
+  const shieldBadge = document.getElementById('shieldBadge');
+  const timerBadge = document.getElementById('timerBadge');
+
+  const ovBadge = document.getElementById('ovBadge');
+  const ovTitle = document.getElementById('ovTitle');
+  const ovDesc = document.getElementById('ovDesc');
+  const ovStats = document.getElementById('ovStats');
+  const endScore = document.getElementById('endScore');
+  const endCombo = document.getElementById('endCombo');
+  const endLen = document.getElementById('endLen');
+  const btnStart = document.getElementById('btnStart');
+  const btnPause = document.getElementById('btnPause');
+  const btnRestart = document.getElementById('btnRestart');
+  const btnSound = document.getElementById('btnSound');
+  const btnMobileBoost = document.getElementById('btnMobileBoost');
+
+  /* ==================== Web Audio 合成音效 ==================== */
+  class SynthAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+    }
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return this.ctx;
+    }
+    tone(freq, dur, type = 'sine', vol = 0.09, slideTo = null) {
+      const ac = this.ensure();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+    eat(combo) {
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      const f = scale[Math.min(scale.length - 1, Math.max(0, combo - 1))];
+      this.tone(f, 0.13, 'triangle', 0.11, f * 1.18);
+    }
+    gold() {
+      this.tone(659.25, 0.12, 'triangle', 0.11);
+      setTimeout(() => this.tone(880, 0.14, 'triangle', 0.11), 65);
+      setTimeout(() => this.tone(1318.5, 0.22, 'sine', 0.12), 130);
+    }
+    shieldGain() {
+      this.tone(440, 0.18, 'sine', 0.1, 880);
+    }
+    shieldSave() {
+      this.tone(720, 0.22, 'sawtooth', 0.08, 260);
+      setTimeout(() => this.tone(540, 0.18, 'triangle', 0.09, 810), 70);
+    }
+    crash() {
+      this.tone(220, 0.28, 'sawtooth', 0.1, 68);
+      setTimeout(() => this.tone(150, 0.34, 'triangle', 0.09, 52), 80);
+    }
+    record() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => this.tone(f, 0.2, 'triangle', 0.1), i * 80);
+      });
+    }
+  }
+  const sfx = new SynthAudio();
+
+  /* ==================== 游戏状态 ==================== */
+  let bestScore = Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+  let currentSkin = localStorage.getItem(SKIN_KEY) || 'cyber';
+  if (!SKINS[currentSkin]) currentSkin = 'cyber';
+  let mode = 'classic'; // classic | wrap | blitz
+
+  const st = {
+    status: 'idle', // idle | running | paused | over
+    snake: [],
+    prevSnake: [],
+    dir: { x: 1, y: 0 },
+    dirQueue: [],
+    growPending: 0,
+    food: null,
+    goldOrb: null,
+    shieldOrb: null,
+    eatenNormal: 0,
+    score: 0,
+    combo: 1,
+    maxCombo: 1,
+    comboTimer: 0,
+    boostEnergy: 100,
+    boostWant: false,
+    boosting: false,
+    shield: 0,
+    invulnTimer: 0,
+    blitzLeft: BLITZ_TIME,
+    moveAccum: 0,
+    shakeTime: 0,
+    shakeMag: 0,
+    particles: [],
+    rings: [],
+    floats: [],
+    stars: [],
+    time: 0,
+    newRecordHit: false
+  };
+
+  // 背景微星点
+  for (let i = 0; i < 36; i++) {
+    st.stars.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.6 + Math.random() * 1.4,
+      p: Math.random() * Math.PI * 2,
+      s: 0.7 + Math.random() * 1.6
+    });
+  }
+
+  let canvasSize = 500;
+  let cellPx = canvasSize / GRID;
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const cssSize = Math.max(220, Math.floor(Math.min(rect.width, rect.height)));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(cssSize * dpr);
+    canvas.height = Math.floor(cssSize * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvasSize = cssSize;
+    cellPx = canvasSize / GRID;
+  }
+
+  function applySkin(skinKey) {
+    if (!SKINS[skinKey]) return;
+    currentSkin = skinKey;
+    localStorage.setItem(SKIN_KEY, skinKey);
+    document.querySelectorAll('[data-skin]').forEach(el => {
+      el.classList.toggle('active', el.dataset.skin === skinKey);
+    });
+  }
+
+  function setMode(m) {
+    if (!MODE_LABELS[m]) return;
+    mode = m;
+    modeTag.textContent = MODE_LABELS[m];
+    document.querySelectorAll('.mode-chip').forEach(el => {
+      el.classList.toggle('active', el.dataset.mode === m);
+    });
+  }
+
+  function occupiedSet(extraIgnore = null) {
+    const set = new Set();
+    for (const seg of st.snake) set.add(`${seg.x},${seg.y}`);
+    if (st.food && st.food !== extraIgnore) set.add(`${st.food.x},${st.food.y}`);
+    if (st.goldOrb && st.goldOrb !== extraIgnore) set.add(`${st.goldOrb.x},${st.goldOrb.y}`);
+    if (st.shieldOrb && st.shieldOrb !== extraIgnore) set.add(`${st.shieldOrb.x},${st.shieldOrb.y}`);
+    return set;
+  }
+
+  function spawnEmptyCell() {
+    const occ = occupiedSet();
+    const free = [];
+    for (let y = 0; y < GRID; y++) {
+      for (let x = 0; x < GRID; x++) {
+        if (!occ.has(`${x},${y}`)) free.push({ x, y });
+      }
+    }
+    if (!free.length) return null;
+    return free[Math.floor(Math.random() * free.length)];
+  }
+
+  function resetGame(autoRun = true) {
+    const cx = Math.floor(GRID / 2);
+    const cy = Math.floor(GRID / 2);
+    st.snake = [
+      { x: cx, y: cy },
+      { x: cx - 1, y: cy },
+      { x: cx - 2, y: cy },
+      { x: cx - 3, y: cy }
+    ];
+    st.prevSnake = st.snake.map(s => ({ ...s }));
+    st.dir = { x: 1, y: 0 };
+    st.dirQueue = [];
+    st.growPending = 0;
+    st.food = null;
+    st.goldOrb = null;
+    st.shieldOrb = null;
+    st.eatenNormal = 0;
+    st.score = 0;
+    st.combo = 1;
+    st.maxCombo = 1;
+    st.comboTimer = 0;
+    st.boostEnergy = 100;
+    st.boostWant = false;
+    st.boosting = false;
+    st.shield = 0;
+    st.invulnTimer = 0;
+    st.blitzLeft = BLITZ_TIME;
+    st.moveAccum = 0;
+    st.shakeTime = 0;
+    st.particles = [];
+    st.rings = [];
+    st.floats = [];
+    st.newRecordHit = false;
+    st.food = spawnEmptyCell();
+
+    st.status = autoRun ? 'running' : 'idle';
+    overlay.classList.toggle('hidden', autoRun);
+    btnPause.textContent = '暂停';
+    syncHud();
+  }
+
+  function syncHud() {
+    scoreVal.textContent = st.score;
+    bestVal.textContent = bestScore;
+    lenTag.textContent = `长 ${st.snake.length}`;
+    comboVal.textContent = `x${st.combo}`;
+    comboSub.textContent = st.combo > 1 ? `${st.comboTimer.toFixed(1)}s` : '待触发';
+    comboBar.style.width = `${Math.max(0, Math.min(100, (st.comboTimer / COMBO_WINDOW) * 100))}%`;
+
+    const bp = Math.round(st.boostEnergy);
+    boostPct.textContent = `${bp}%`;
+    boostBar.style.width = `${bp}%`;
+    boostState.textContent = st.boosting ? '过载加速!' : (bp >= 18 ? '就绪' : '充能中');
+    boostState.style.color = st.boosting ? '#fbbf24' : (bp >= 18 ? '#bae6fd' : '#94a3b8');
+
+    boardShell.classList.toggle('hot-combo', st.combo >= 3 && st.status === 'running');
+    boardShell.classList.toggle('boosting', st.boosting && st.status === 'running');
+
+    shieldBadge.classList.toggle('show', st.shield > 0);
+    shieldBadge.textContent = `🛡 相位护盾 ×${st.shield}`;
+
+    const showTimer = mode === 'blitz' && st.status !== 'idle';
+    timerBadge.classList.toggle('show', showTimer);
+    if (showTimer) {
+      timerBadge.textContent = `⏱ ${Math.max(0, st.blitzLeft).toFixed(1)}s`;
+      timerBadge.classList.toggle('urgent', st.blitzLeft <= 10);
+    }
+  }
+
+  function emitParticles(gx, gy, color, count = 20, speedScale = 1) {
+    const px = (gx + 0.5) * cellPx;
+    const py = (gy + 0.5) * cellPx;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const spd = (45 + Math.random() * 145) * speedScale;
+      st.particles.push({
+        x: px,
+        y: py,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 0.35 + Math.random() * 0.38,
+        maxLife: 0.72,
+        r: 1.8 + Math.random() * 2.8,
+        color
+      });
+    }
+    st.rings.push({ x: px, y: py, r: cellPx * 0.25, maxR: cellPx * (1.8 + speedScale * 0.8), color, life: 0.42, maxLife: 0.42 });
+  }
+
+  function emitFloat(gx, gy, text, color) {
+    st.floats.push({
+      x: (gx + 0.5) * cellPx,
+      y: (gy + 0.3) * cellPx,
+      text,
+      color,
+      life: 0.95,
+      maxLife: 0.95
+    });
+  }
+
+  function triggerShake(mag = 4, dur = 0.18) {
+    st.shakeMag = Math.max(st.shakeMag, mag);
+    st.shakeTime = Math.max(st.shakeTime, dur);
+  }
+
+  function addScore(base, gx, gy, tag = '') {
+    const boostMult = st.boosting ? 1.5 : 1;
+    const pts = Math.round(base * st.combo * boostMult);
+    st.score += pts;
+    if (st.score > bestScore) {
+      bestScore = st.score;
+      localStorage.setItem(BEST_KEY, String(bestScore));
+      if (!st.newRecordHit && st.score >= 50) {
+        st.newRecordHit = true;
+        sfx.record();
+        emitFloat(gx, Math.max(1, gy - 1), '★ 新纪录!', '#fbbf24');
+      }
+    }
+    const label = `+${pts}${st.combo > 1 ? ` x${st.combo}` : ''}${tag ? ` ${tag}` : ''}`;
+    emitFloat(gx, gy, label, st.boosting ? '#fde68a' : '#e0f2fe');
+  }
+
+  function queueDir(dx, dy) {
+    if (st.status === 'idle') {
+      resetGame(true);
+    }
+    if (st.status !== 'running') return;
+    const ref = st.dirQueue.length ? st.dirQueue[st.dirQueue.length - 1] : st.dir;
+    if ((ref.x === dx && ref.y === dy) || (ref.x === -dx && ref.y === -dy)) return;
+    if (st.dirQueue.length < 2) {
+      st.dirQueue.push({ x: dx, y: dy });
+    } else {
+      st.dirQueue[1] = { x: dx, y: dy };
+    }
+  }
+
+  function getStepInterval() {
+    // 随长度微提速，手感脆而不失控
+    const lenFactor = Math.min(0.052, (st.snake.length - 4) * 0.0016);
+    const modeBase = mode === 'blitz' ? 0.125 : 0.142;
+    const base = Math.max(0.078, modeBase - lenFactor);
+    return st.boosting ? base * 0.54 : base;
+  }
+
+  function gameOver(reasonText) {
+    st.status = 'over';
+    st.boosting = false;
+    btnMobileBoost.classList.remove('pressed');
+    sfx.crash();
+    triggerShake(9, 0.32);
+    const head = st.snake[0];
+    if (head) emitParticles(head.x, head.y, '#f43f5e', 34, 1.35);
+
+    ovBadge.textContent = mode === 'blitz' && st.blitzLeft <= 0 ? 'TIME UP · 极速结算' : 'SIGNAL LOST · 轨迹中断';
+    ovTitle.textContent = st.newRecordHit ? '刷新最高纪录！' : '本局结束';
+    ovDesc.textContent = reasonText;
+    ovStats.style.display = 'grid';
+    endScore.textContent = st.score;
+    endCombo.textContent = `x${st.maxCombo}`;
+    endLen.textContent = st.snake.length;
+    btnStart.textContent = '再来一局';
+    overlay.classList.remove('hidden');
+    syncHud();
+  }
+
+  function stepLogic() {
+    st.prevSnake = st.snake.map(s => ({ ...s }));
+    if (st.dirQueue.length) st.dir = st.dirQueue.shift();
+
+    const head = st.snake[0];
+    let nx = head.x + st.dir.x;
+    let ny = head.y + st.dir.y;
+
+    const hitWall = nx < 0 || nx >= GRID || ny < 0 || ny >= GRID;
+    if (hitWall) {
+      if (mode === 'wrap' || st.invulnTimer > 0) {
+        nx = (nx + GRID) % GRID;
+        ny = (ny + GRID) % GRID;
+      } else if (st.shield > 0) {
+        st.shield--;
+        st.invulnTimer = 1.6;
+        nx = (nx + GRID) % GRID;
+        ny = (ny + GRID) % GRID;
+        sfx.shieldSave();
+        triggerShake(6, 0.24);
+        emitParticles(head.x, head.y, '#34d399', 26, 1.2);
+        emitFloat(head.x, head.y, '护盾穿壁!', '#6ee7b7');
+      } else {
+        gameOver('撞击能量边界！试试「穿壁星环」或捡绿色相位护盾。');
+        return;
+      }
+    }
+
+    // 自撞检测（尾巴若即将移走则不算）
+    const checkLen = st.growPending > 0 ? st.snake.length : st.snake.length - 1;
+    let selfHit = false;
+    for (let i = 0; i < checkLen; i++) {
+      if (st.snake[i].x === nx && st.snake[i].y === ny) {
+        selfHit = true;
+        break;
+      }
+    }
+    if (selfHit && st.invulnTimer <= 0) {
+      if (st.shield > 0) {
+        st.shield--;
+        st.invulnTimer = 1.6;
+        sfx.shieldSave();
+        triggerShake(6, 0.24);
+        emitParticles(nx, ny, '#34d399', 26, 1.2);
+        emitFloat(nx, ny, '相位免死!', '#6ee7b7');
+      } else {
+        gameOver('光轨首尾相撞！用短按微调或提前留出转弯通道。');
+        return;
+      }
+    }
+
+    st.snake.unshift({ x: nx, y: ny });
+    if (st.growPending > 0) {
+      st.growPending--;
+    } else {
+      st.snake.pop();
+    }
+
+    // 吃普通脉冲核
+    if (st.food && nx === st.food.x && ny === st.food.y) {
+      st.eatenNormal++;
+      st.growPending += 1;
+      st.combo = st.comboTimer > 0 ? Math.min(5, st.combo + 1) : 1;
+      st.maxCombo = Math.max(st.maxCombo, st.combo);
+      st.comboTimer = COMBO_WINDOW;
+      st.boostEnergy = Math.min(100, st.boostEnergy + 22);
+      sfx.eat(st.combo);
+      const skin = SKINS[currentSkin];
+      emitParticles(nx, ny, skin.orb, 18 + st.combo * 3, 1.0);
+      addScore(10, nx, ny);
+      st.food = spawnEmptyCell();
+
+      // 每吃 4 颗刷一颗限时超新星金核
+      if (st.eatenNormal % 4 === 0 && !st.goldOrb) {
+        const gp = spawnEmptyCell();
+        if (gp) st.goldOrb = { x: gp.x, y: gp.y, ttl: 6.5, maxTtl: 6.5 };
+      }
+      // 护盾核低概率刷出
+      if (st.shield < 2 && !st.shieldOrb && (st.eatenNormal % 7 === 0 || (st.combo >= 4 && Math.random() < 0.25))) {
+        const sp = spawnEmptyCell();
+        if (sp) st.shieldOrb = { x: sp.x, y: sp.y, ttl: 7.5, maxTtl: 7.5 };
+      }
+    }
+
+    // 吃超新星金核
+    if (st.goldOrb && nx === st.goldOrb.x && ny === st.goldOrb.y) {
+      st.growPending += 2;
+      st.combo = Math.min(5, st.combo + 1);
+      st.maxCombo = Math.max(st.maxCombo, st.combo);
+      st.comboTimer = COMBO_WINDOW;
+      st.boostEnergy = 100;
+      sfx.gold();
+      triggerShake(5, 0.2);
+      emitParticles(nx, ny, '#fbbf24', 34, 1.35);
+      addScore(40, nx, ny, '★金核');
+      st.goldOrb = null;
+    }
+
+    // 吃相位护盾核
+    if (st.shieldOrb && nx === st.shieldOrb.x && ny === st.shieldOrb.y) {
+      st.shield = Math.min(2, st.shield + 1);
+      sfx.shieldGain();
+      emitParticles(nx, ny, '#34d399', 26, 1.15);
+      emitFloat(nx, ny, '🛡 获得护盾!', '#6ee7b7');
+      st.shieldOrb = null;
+    }
+
+    // 冲刺尾巴火花
+    if (st.boosting && st.snake.length > 2) {
+      const tail = st.snake[st.snake.length - 1];
+      st.particles.push({
+        x: (tail.x + 0.5) * cellPx,
+        y: (tail.y + 0.5) * cellPx,
+        vx: (Math.random() - 0.5) * 40,
+        vy: (Math.random() - 0.5) * 40,
+        life: 0.26,
+        maxLife: 0.26,
+        r: 2.1,
+        color: '#fde68a'
+      });
+    }
+  }
+
+  /* ==================== 渲染管线（60fps 平滑光轨） ==================== */
+  function lerpSegment(prev, curr, t) {
+    // 穿壁时不做跨屏拉线
+    if (Math.abs(curr.x - prev.x) > 1 || Math.abs(curr.y - prev.y) > 1) {
+      return { x: curr.x, y: curr.y };
+    }
+    return {
+      x: prev.x + (curr.x - prev.x) * t,
+      y: prev.y + (curr.y - prev.y) * t
+    };
+  }
+
+  function drawBoard(alpha) {
+    const skin = SKINS[currentSkin];
+    ctx.save();
+
+    // 震屏偏移
+    if (st.shakeTime > 0) {
+      const k = st.shakeTime * 3.5;
+      const sx = (Math.random() - 0.5) * st.shakeMag * Math.min(1, k);
+      const sy = (Math.random() - 0.5) * st.shakeMag * Math.min(1, k);
+      ctx.translate(sx, sy);
+    }
+
+    // 1. 深空棋盘底色
+    const bgGrad = ctx.createRadialGradient(
+      canvasSize * 0.5, canvasSize * 0.45, cellPx * 1.5,
+      canvasSize * 0.5, canvasSize * 0.5, canvasSize * 0.78
+    );
+    bgGrad.addColorStop(0, '#0f162c');
+    bgGrad.addColorStop(1, '#060812');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, canvasSize, canvasSize);
+
+    // 2. 微星尘
+    for (const s of st.stars) {
+      const a = 0.16 + 0.24 * Math.sin(st.time * s.s + s.p);
+      ctx.fillStyle = `rgba(186, 230, 253, ${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * canvasSize, s.y * canvasSize, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 3. 暗黑霓虹细网格
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.075)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 1; i < GRID; i++) {
+      const p = Math.round(i * cellPx) + 0.5;
+      ctx.moveTo(p, 0); ctx.lineTo(p, canvasSize);
+      ctx.moveTo(0, p); ctx.lineTo(canvasSize, p);
+    }
+    ctx.stroke();
+
+    // 4. 扩散光环
+    for (const r of st.rings) {
+      const k = 1 - r.life / r.maxLife;
+      const rad = r.r + (r.maxR - r.r) * k;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, (1 - k) * 0.75);
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = 2.5 * (1 - k) + 0.6;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5. 能量核（脉冲 / 金核 / 护盾）
+    if (st.food) {
+      const fx = (st.food.x + 0.5) * cellPx;
+      const fy = (st.food.y + 0.5) * cellPx;
+      const pulse = 1 + 0.16 * Math.sin(st.time * 6.5);
+      ctx.save();
+      ctx.shadowColor = skin.orb;
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = skin.orb;
+      ctx.beginPath();
+      ctx.arc(fx, fy, cellPx * 0.34 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(fx, fy, cellPx * 0.14 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (st.goldOrb) {
+      const gx = (st.goldOrb.x + 0.5) * cellPx;
+      const gy = (st.goldOrb.y + 0.5) * cellPx;
+      const pulse = 1 + 0.18 * Math.sin(st.time * 9);
+      const ratio = Math.max(0, st.goldOrb.ttl / st.goldOrb.maxTtl);
+      ctx.save();
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(gx, gy, cellPx * 0.38 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef9c3';
+      ctx.beginPath();
+      ctx.arc(gx, gy, cellPx * 0.17, 0, Math.PI * 2);
+      ctx.fill();
+      // 倒计时光环
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(gx, gy, cellPx * 0.52, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (st.shieldOrb) {
+      const sx = (st.shieldOrb.x + 0.5) * cellPx;
+      const sy = (st.shieldOrb.y + 0.5) * cellPx;
+      const ratio = Math.max(0, st.shieldOrb.ttl / st.shieldOrb.maxTtl);
+      ctx.save();
+      ctx.shadowColor = '#34d399';
+      ctx.shadowBlur = 20;
+      ctx.strokeStyle = '#6ee7b7';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(sx, sy, cellPx * 0.36, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.45)';
+      ctx.fill();
+      ctx.strokeStyle = '#a7f3d0';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(sx, sy, cellPx * 0.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. 丝滑插值流光蛇身
+    if (st.snake.length) {
+      const pts = st.snake.map((seg, i) => {
+        const prev = st.prevSnake[Math.min(i, st.prevSnake.length - 1)] || seg;
+        const p = lerpSegment(prev, seg, alpha);
+        return { x: (p.x + 0.5) * cellPx, y: (p.y + 0.5) * cellPx };
+      });
+
+      const n = pts.length;
+      const flashAlpha = st.invulnTimer > 0 && Math.floor(st.time * 16) % 2 === 0 ? 0.5 : 1;
+      ctx.save();
+      ctx.globalAlpha = flashAlpha;
+
+      // 从尾到头绘制流光节点与平滑连段（跳屏穿壁段不连线）
+      for (let i = n - 1; i >= 0; i--) {
+        const t = i / Math.max(1, n - 1); // 0=头, 1=尾
+        const rad = cellPx * (0.44 - t * 0.2);
+        const col = st.boosting
+          ? (i % 2 === 0 ? '#fde68a' : skin.start)
+          : (t < 0.45 ? skin.start : (t < 0.8 ? skin.mid : skin.end));
+
+        if (i < n - 1) {
+          const pA = pts[i];
+          const pB = pts[i + 1];
+          const dist = Math.hypot(pA.x - pB.x, pA.y - pB.y);
+          if (dist < cellPx * 2.2) {
+            ctx.strokeStyle = col;
+            ctx.lineWidth = rad * 1.92;
+            ctx.lineCap = 'round';
+            ctx.shadowColor = st.boosting ? '#fbbf24' : skin.glow;
+            ctx.shadowBlur = i < 4 ? 16 : 8;
+            ctx.beginPath();
+            ctx.moveTo(pA.x, pA.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.stroke();
+          }
+        }
+
+        ctx.fillStyle = i === 0 ? skin.head : col;
+        ctx.shadowColor = st.boosting ? '#fbbf24' : skin.glow;
+        ctx.shadowBlur = i === 0 ? 22 : 10;
+        ctx.beginPath();
+        ctx.arc(pts[i].x, pts[i].y, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 蛇身中心高光芯线
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+      ctx.lineWidth = Math.max(1.5, cellPx * 0.12);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < n - 1; i++) {
+        const pA = pts[i];
+        const pB = pts[i + 1];
+        if (Math.hypot(pA.x - pB.x, pA.y - pB.y) < cellPx * 2.2) {
+          ctx.beginPath();
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
+          ctx.stroke();
+        }
+      }
+
+      // 蛇头护盾外环 + 灵动双眸
+      const hp = pts[0];
+      if (st.shield > 0) {
+        ctx.strokeStyle = 'rgba(110, 231, 183, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = '#34d399';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(hp.x, hp.y, cellPx * 0.58 + Math.sin(st.time * 7) * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      ctx.shadowBlur = 0;
+      const ex = st.dir.x * cellPx * 0.16;
+      const ey = st.dir.y * cellPx * 0.16;
+      const pxOff = -st.dir.y * cellPx * 0.17;
+      const pyOff = st.dir.x * cellPx * 0.17;
+      ctx.fillStyle = '#070914';
+      ctx.beginPath();
+      ctx.arc(hp.x + ex + pxOff, hp.y + ey + pyOff, Math.max(2, cellPx * 0.095), 0, Math.PI * 2);
+      ctx.arc(hp.x + ex - pxOff, hp.y + ey - pyOff, Math.max(2, cellPx * 0.095), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // 7. 粒子火花
+    for (const p of st.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 8. 漂浮加分字
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.font = `800 ${Math.max(12, Math.round(cellPx * 0.56))}px system-ui, "PingFang SC", sans-serif`;
+    for (const f of st.floats) {
+      const a = Math.max(0, f.life / f.maxLife);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = '#060812';
+      ctx.fillText(f.text, f.x + 1, f.y + 1);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  /* ==================== 主循环 ==================== */
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    st.time += dt;
+
+    if (st.shakeTime > 0) st.shakeTime = Math.max(0, st.shakeTime - dt);
+
+    // 粒子与光环无论暂停与否均可衰减完成
+    for (let i = st.particles.length - 1; i >= 0; i--) {
+      const p = st.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= Math.pow(0.08, dt);
+      p.vy *= Math.pow(0.08, dt);
+      p.life -= dt;
+      if (p.life <= 0) st.particles.splice(i, 1);
+    }
+    for (let i = st.rings.length - 1; i >= 0; i--) {
+      st.rings[i].life -= dt;
+      if (st.rings[i].life <= 0) st.rings.splice(i, 1);
+    }
+    for (let i = st.floats.length - 1; i >= 0; i--) {
+      st.floats[i].y -= 34 * dt;
+      st.floats[i].life -= dt;
+      if (st.floats[i].life <= 0) st.floats.splice(i, 1);
+    }
+
+    if (st.status === 'running') {
+      if (st.invulnTimer > 0) st.invulnTimer = Math.max(0, st.invulnTimer - dt);
+
+      // 连击衰减
+      if (st.comboTimer > 0) {
+        st.comboTimer = Math.max(0, st.comboTimer - dt);
+        if (st.comboTimer === 0) st.combo = 1;
+      }
+
+      // 限时道具衰减
+      if (st.goldOrb) {
+        st.goldOrb.ttl -= dt;
+        if (st.goldOrb.ttl <= 0) st.goldOrb = null;
+      }
+      if (st.shieldOrb) {
+        st.shieldOrb.ttl -= dt;
+        if (st.shieldOrb.ttl <= 0) st.shieldOrb = null;
+      }
+
+      // 氮气能量消耗/回充
+      if (st.boostWant && st.boostEnergy > (st.boosting ? 2 : 14)) {
+        st.boosting = true;
+        st.boostEnergy = Math.max(0, st.boostEnergy - 44 * dt);
+        if (st.boostEnergy <= 1) st.boosting = false;
+      } else {
+        st.boosting = false;
+        st.boostEnergy = Math.min(100, st.boostEnergy + 14 * dt);
+      }
+
+      // 极速 60s 倒计时
+      if (mode === 'blitz') {
+        st.blitzLeft -= dt;
+        if (st.blitzLeft <= 0) {
+          st.blitzLeft = 0;
+          gameOver('60 秒极速挑战结束！再来一把刷新手速纪录。');
+        }
+      }
+
+      // 固定步进 + 插值
+      const stepDur = getStepInterval();
+      st.moveAccum += dt;
+      let guard = 0;
+      while (st.moveAccum >= stepDur && st.status === 'running' && guard < 3) {
+        st.moveAccum -= stepDur;
+        stepLogic();
+        guard++;
+      }
+      syncHud();
+    }
+
+    const alpha = st.status === 'running' ? Math.min(1, st.moveAccum / getStepInterval()) : 1;
+    drawBoard(alpha);
+    requestAnimationFrame(loop);
+  }
+
+  /* ==================== 输入与交互绑定 ==================== */
+  function togglePause() {
+    if (st.status === 'running') {
+      st.status = 'paused';
+      st.boosting = false;
+      btnPause.textContent = '继续';
+      ovBadge.textContent = 'PAUSED';
+      ovTitle.textContent = '游戏已暂停';
+      ovDesc.textContent = '按 P 或点击下方按钮随时回到战局。';
+      ovStats.style.display = 'none';
+      btnStart.textContent = '继续光轨';
+      overlay.classList.remove('hidden');
+    } else if (st.status === 'paused') {
+      st.status = 'running';
+      btnPause.textContent = '暂停';
+      overlay.classList.add('hidden');
+    }
+  }
+
+  btnStart.addEventListener('click', () => {
+    sfx.ensure();
+    if (st.status === 'paused') {
+      togglePause();
+    } else {
+      resetGame(true);
+    }
+  });
+  btnPause.addEventListener('click', togglePause);
+  btnRestart.addEventListener('click', () => { sfx.ensure(); resetGame(true); });
+
+  btnSound.addEventListener('click', () => {
+    sfx.enabled = !sfx.enabled;
+    btnSound.classList.toggle('active', sfx.enabled);
+    document.getElementById('soundLabel').textContent = sfx.enabled ? '音效' : '静音';
+    if (sfx.enabled) sfx.eat(2);
+  });
+
+  document.querySelectorAll('.mode-chip').forEach(btn => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  });
+  document.querySelectorAll('[data-skin]').forEach(btn => {
+    btn.addEventListener('click', () => applySkin(btn.dataset.skin));
+  });
+
+  // 键盘操作
+  window.addEventListener('keydown', (e) => {
+    const k = e.key.toLowerCase();
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    if (k === 'arrowup' || k === 'w') queueDir(0, -1);
+    else if (k === 'arrowdown' || k === 's') queueDir(0, 1);
+    else if (k === 'arrowleft' || k === 'a') queueDir(-1, 0);
+    else if (k === 'arrowright' || k === 'd') queueDir(1, 0);
+    else if (k === ' ' || k === 'shift') st.boostWant = true;
+    else if (k === 'p') togglePause();
+    else if (k === 'r') resetGame(true);
+    else if (k === 'enter' && (st.status === 'idle' || st.status === 'over')) resetGame(true);
+  });
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === ' ' || k === 'shift') st.boostWant = false;
+  });
+
+  // 棋盘任意滑动手势（不用抬手，划出 18px 立刻转向）
+  let touchStart = null;
+  canvas.addEventListener('touchstart', (e) => {
+    if (!e.touches.length) return;
+    sfx.ensure();
+    const t = e.touches[0];
+    touchStart = { x: t.clientX, y: t.clientY };
+  }, { passive: true });
+
+  canvas.addEventListener('touchmove', (e) => {
+    if (!touchStart || !e.touches.length) return;
+    const t = e.touches[0];
+    const dx = t.clientX - touchStart.x;
+    const dy = t.clientY - touchStart.y;
+    if (Math.hypot(dx, dy) >= 18) {
+      if (Math.abs(dx) > Math.abs(dy)) queueDir(dx > 0 ? 1 : -1, 0);
+      else queueDir(0, dy > 0 ? 1 : -1);
+      touchStart = { x: t.clientX, y: t.clientY };
+    }
+  }, { passive: true });
+  canvas.addEventListener('touchend', () => { touchStart = null; }, { passive: true });
+
+  // 移动端方向键
+  document.querySelectorAll('.dpad-btn').forEach(btn => {
+    const fire = (e) => {
+      e.preventDefault();
+      sfx.ensure();
+      const [dx, dy] = btn.dataset.dir.split(',').map(Number);
+      queueDir(dx, dy);
+    };
+    btn.addEventListener('touchstart', fire, { passive: false });
+    btn.addEventListener('mousedown', fire);
+  });
+
+  // 移动端氮气冲刺键
+  const boostOn = (e) => { e.preventDefault(); sfx.ensure(); st.boostWant = true; btnMobileBoost.classList.add('pressed'); };
+  const boostOff = () => { st.boostWant = false; btnMobileBoost.classList.remove('pressed'); };
+  btnMobileBoost.addEventListener('touchstart', boostOn, { passive: false });
+  btnMobileBoost.addEventListener('touchend', boostOff);
+  btnMobileBoost.addEventListener('touchcancel', boostOff);
+  btnMobileBoost.addEventListener('mousedown', boostOn);
+  window.addEventListener('mouseup', boostOff);
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // 初始化
+  applySkin(currentSkin);
+  setMode('classic');
+  resizeCanvas();
+  resetGame(false);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
