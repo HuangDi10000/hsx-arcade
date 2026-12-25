@@ -636,9 +636,10 @@
     opacity: 0;
     transition: opacity 0.25s ease;
     animation: haloSpin 2.6s linear infinite;
+    animation-play-state: paused;
     z-index: 0;
   }
-  .seat-card.is-turn .turn-halo { opacity: 1; }
+  .seat-card.is-turn .turn-halo { opacity: 1; animation-play-state: running; }
 
   /* 残牌预警朱红脉冲光环 */
   .seat-card.low-cards .avatar-wrap::after {
@@ -1882,6 +1883,50 @@
   body.landscape-mode .ol-seat-tile { padding: 5px 8px; }
   body.landscape-mode .ol-seat-name { font-size: 11.5px; }
   body.landscape-mode .ol-seat-sub { font-size: 9.5px; }
+
+  /* ================= 安卓 / 移动端高帧合成模式（砍掉重毛玻璃与每帧重绘阴影） ================= */
+  body.page-hidden *, body.page-hidden *::before, body.page-hidden *::after {
+    animation-play-state: paused !important;
+  }
+  body.android-lite .banquet-bg::after {
+    mask-image: none;
+    -webkit-mask-image: none;
+    opacity: 0.45;
+  }
+  body.android-lite .top-hud,
+  body.android-lite .history-drawer,
+  body.android-lite .seat-card,
+  body.android-lite .pass-pill,
+  body.android-lite .hint-pill,
+  body.android-lite .btn-dock,
+  body.android-lite .modal-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.android-lite .top-hud { background: rgba(16, 12, 9, 0.97); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); }
+  body.android-lite .seat-card { background: rgba(19, 15, 11, 0.97); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.52); transition: border-color 0.2s ease; }
+  body.android-lite .seat-card.is-turn {
+    animation: none;
+    box-shadow: 0 0 12px rgba(243, 217, 153, 0.48), 0 4px 12px rgba(0, 0, 0, 0.52);
+  }
+  body.android-lite .hint-pill { background: rgba(18, 14, 10, 0.96); }
+  body.android-lite .btn-dock { background: rgba(16, 13, 10, 0.96); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.52); }
+  body.android-lite .history-drawer { background: rgba(14, 11, 8, 0.98); }
+  body.android-lite .modal-backdrop { background: rgba(4, 3, 2, 0.84); }
+  body.android-lite .dragon-chip.hidden-pulse { animation: none; border-color: rgba(243, 217, 153, 0.65); }
+  body.android-lite .compass-outer-spin,
+  body.android-lite .compass-inner-spin { animation-duration: 36s; }
+  body.android-lite .card {
+    box-shadow: -2px 3px 7px rgba(0, 0, 0, 0.45);
+    transition: transform 0.11s cubic-bezier(0.2, 0.85, 0.25, 1);
+    will-change: transform;
+  }
+  body.android-lite .card.selected {
+    box-shadow: -2px 6px 12px rgba(217, 179, 108, 0.45);
+  }
+  body.android-lite .played-row {
+    animation-duration: 0.16s;
+  }
 </style>
 </head>
 <body>
@@ -3573,7 +3618,28 @@
   const myHandEl = document.getElementById('myHand');
   const handContainer = document.getElementById('handContainer');
 
-  function getCardIndexAtPoint(clientX, clientY) {
+  function cacheDragCardBounds() {
+    const cards = myHandEl.querySelectorAll('.card');
+    const rotated = isForceLandscape();
+    drag.cardBounds = [];
+    for (let i = 0; i < cards.length; i++) {
+      const r = cards[i].getBoundingClientRect();
+      drag.cardBounds.push(rotated ? { a: r.top, b: r.bottom } : { a: r.left, b: r.right });
+    }
+  }
+
+  function getCardIndexAtPoint(clientX, clientY, useCache = false) {
+    const rotated = isForceLandscape();
+    if (useCache && drag.cardBounds && drag.cardBounds.length) {
+      const coord = rotated ? clientY : clientX;
+      for (let i = drag.cardBounds.length - 1; i >= 0; i--) {
+        const seg = drag.cardBounds[i];
+        if (coord >= seg.a && coord <= seg.b) return i;
+      }
+      if (coord < drag.cardBounds[0].a) return 0;
+      if (coord > drag.cardBounds[drag.cardBounds.length - 1].b) return drag.cardBounds.length - 1;
+      return -1;
+    }
     const hit = document.elementFromPoint(clientX, clientY);
     if (hit) {
       const cardEl = hit.closest('#myHand .card');
@@ -3581,7 +3647,6 @@
     }
     const cards = myHandEl.querySelectorAll('.card');
     if (cards.length === 0) return -1;
-    const rotated = isForceLandscape();
     for (let i = cards.length - 1; i >= 0; i--) {
       const rect = cards[i].getBoundingClientRect();
       if (rotated) {
@@ -3606,7 +3671,7 @@
     const hand = state.hands[0];
     const lo = Math.min(drag.startIdx, drag.currIdx);
     const hi = Math.max(drag.startIdx, drag.currIdx);
-    const cardEls = myHandEl.querySelectorAll('.card');
+    const cardEls = drag.cardEls || myHandEl.querySelectorAll('.card');
 
     state.selectedIds.clear();
     hand.forEach((c, i) => {
@@ -3623,7 +3688,8 @@
 
   handContainer.addEventListener('pointerdown', (e) => {
     audio.unlockAndStartBgm();
-    const idx = getCardIndexAtPoint(e.clientX, e.clientY);
+    cacheDragCardBounds();
+    const idx = getCardIndexAtPoint(e.clientX, e.clientY, true);
     if (idx < 0 || idx >= state.hands[0].length) return;
     e.preventDefault();
     try { handContainer.setPointerCapture(e.pointerId); } catch (err) {}
@@ -3632,6 +3698,7 @@
     drag.pointerId = e.pointerId;
     drag.startIdx = idx;
     drag.currIdx = idx;
+    drag.cardEls = myHandEl.querySelectorAll('.card');
     drag.preSelected = state.hands[0].map(c => state.selectedIds.has(c.id));
     drag.targetState = !drag.preSelected[idx];
 
@@ -3641,7 +3708,7 @@
 
   handContainer.addEventListener('pointermove', (e) => {
     if (!drag.active || e.pointerId !== drag.pointerId) return;
-    const idx = getCardIndexAtPoint(e.clientX, e.clientY);
+    const idx = getCardIndexAtPoint(e.clientX, e.clientY, true);
     if (idx >= 0 && idx !== drag.currIdx) {
       drag.currIdx = idx;
       audio.dragTick();
@@ -3653,6 +3720,8 @@
     if (!drag.active) return;
     drag.active = false;
     drag.pointerId = null;
+    drag.cardBounds = null;
+    drag.cardEls = null;
     myHandEl.querySelectorAll('.card.drag-sweep').forEach(el => el.classList.remove('drag-sweep'));
     updateActionControlsOnly();
   }
@@ -3807,9 +3876,33 @@
     myHandEl.style.setProperty('--hand-overlap', `${overlap}px`);
   }
 
-  function renderMyHand() {
-    myHandEl.innerHTML = '';
-    state.hands[0].forEach((c, idx) => myHandEl.appendChild(createCardEl(c, false, idx)));
+  let lastHandRenderSig = '';
+  let lastHintRenderSig = '';
+
+  function setHintPillCached(cls, html, isText = false) {
+    const sig = `${cls}|${isText ? 'T' : 'H'}|${html}`;
+    if (sig === lastHintRenderSig) return;
+    lastHintRenderSig = sig;
+    const hintPill = document.getElementById('hintPill');
+    hintPill.className = cls;
+    if (isText) hintPill.textContent = html;
+    else hintPill.innerHTML = html;
+  }
+
+  function renderMyHand(forceRebuild = false) {
+    const hand = state.hands[0];
+    const sig = hand.map(c => c.id).join(',');
+    if (!forceRebuild && sig === lastHandRenderSig && myHandEl.children.length === hand.length) {
+      const cardEls = myHandEl.children;
+      for (let i = 0; i < hand.length; i++) {
+        cardEls[i].classList.toggle('selected', state.selectedIds.has(hand[i].id));
+      }
+      return;
+    }
+    lastHandRenderSig = sig;
+    const frag = document.createDocumentFragment();
+    hand.forEach((c, idx) => frag.appendChild(createCardEl(c, false, idx)));
+    myHandEl.replaceChildren(frag);
     layoutMyHand();
   }
 
@@ -3818,7 +3911,6 @@
     const isMyTurn = !state.gameOver && state.currentPlayer === 0;
     const selectedCards = hand.filter(c => state.selectedIds.has(c.id));
 
-    const hintPill = document.getElementById('hintPill');
     const btnPlay = document.getElementById('btnPlay');
     const btnPass = document.getElementById('btnPass');
     const btnHint = document.getElementById('btnHint');
@@ -3831,10 +3923,10 @@
     const timerHtml = getOnlineTimerTagHtml();
 
     if (!isMyTurn) {
-      hintPill.className = 'hint-pill';
-      hintPill.innerHTML = state.gameOver
+      const html = state.gameOver
         ? (net.active && net.phase === 'lobby' ? `联机房间 ${escText(net.roomId)} · 等待开局` : '本局已结束')
         : `等待 ${playerLabelHtml(state.currentPlayer)} 出牌...${timerHtml}`;
+      setHintPillCached('hint-pill', html, false);
       btnPlay.textContent = '出牌';
       btnPlay.disabled = true;
       return;
@@ -3842,14 +3934,15 @@
 
     const meName = escText(getSeatDisplayName(0));
     if (selectedCards.length === 0) {
-      hintPill.className = 'hint-pill';
+      let html;
       if (state.isFirstTurn) {
-        hintPill.innerHTML = `${meName} 先手：首手必带 ♦4 · 左右滑动选牌${timerHtml}`;
+        html = `${meName} 先手：首手必带 ♦4 · 左右滑动选牌${timerHtml}`;
       } else if (!state.lastPlay) {
-        hintPill.innerHTML = `轮到 ${meName} 自由领出 · 左右滑动选牌${timerHtml}`;
+        html = `轮到 ${meName} 自由领出 · 左右滑动选牌${timerHtml}`;
       } else {
-        hintPill.innerHTML = `需压过 ${playerLabelHtml(state.lastPlay.player)} 的「${escText(state.lastPlay.evalResult.name)}」${timerHtml}`;
+        html = `需压过 ${playerLabelHtml(state.lastPlay.player)} 的「${escText(state.lastPlay.evalResult.name)}」${timerHtml}`;
       }
+      setHintPillCached('hint-pill', html, false);
       btnPlay.textContent = '出牌';
       btnPlay.disabled = true;
       return;
@@ -3857,31 +3950,27 @@
 
     const ev = evaluateHand(selectedCards);
     if (!ev.valid) {
-      hintPill.className = 'hint-pill error';
-      hintPill.textContent = `不可出：${ev.reason}`;
+      setHintPillCached('hint-pill error', `不可出：${ev.reason}`, true);
       btnPlay.textContent = '出牌';
       btnPlay.disabled = true;
       return;
     }
 
     if (state.isFirstTurn && !selectedCards.some(c => c.isD4)) {
-      hintPill.className = 'hint-pill error';
-      hintPill.textContent = '不可出：首手必须包含方块 4 (♦4)';
+      setHintPillCached('hint-pill error', '不可出：首手必须包含方块 4 (♦4)', true);
       btnPlay.textContent = '出牌';
       btnPlay.disabled = true;
       return;
     }
 
     if (state.lastPlay && !canBeat(ev, state.lastPlay.evalResult)) {
-      hintPill.className = 'hint-pill error';
-      hintPill.textContent = `${ev.name} — 无法压过上家牌型`;
+      setHintPillCached('hint-pill error', `${ev.name} — 无法压过上家牌型`, true);
       btnPlay.textContent = '出牌';
       btnPlay.disabled = true;
       return;
     }
 
-    hintPill.className = 'hint-pill';
-    hintPill.innerHTML = `已选合法牌型：${escText(ev.name)}${timerHtml}`;
+    setHintPillCached('hint-pill', `已选合法牌型：${escText(ev.name)}${timerHtml}`, false);
     btnPlay.textContent = `出牌 · ${ev.shortName}`;
     btnPlay.disabled = false;
   }
@@ -3909,10 +3998,11 @@
     const layer = document.getElementById('fxLayer');
     const cx = getLogicalWidth() * 0.5;
     const cy = getLogicalHeight() * 0.38;
-    for (let i = 0; i < 18; i++) {
+    const count = IS_ANDROID_OR_LITE ? 10 : 18;
+    for (let i = 0; i < count; i++) {
       const sp = document.createElement('div');
       sp.className = 'spark';
-      const angle = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.3;
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
       const dist = 55 + Math.random() * 95;
       sp.style.left = `${cx}px`;
       sp.style.top = `${cy}px`;
@@ -4037,6 +4127,16 @@
     syncResponsiveLayout(false);
     showBanner('已切换横屏（再点可还原）', false, 1300);
   }
+
+  // 安卓与低功耗移动端自动启用高帧合成模式；后台切屏自动暂停全部 CSS 动画省电防发热
+  const IS_ANDROID_OR_LITE = /Android/i.test(navigator.userAgent || '') ||
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !/iPhone|iPad|iPod/i.test(navigator.userAgent || ''));
+  if (IS_ANDROID_OR_LITE) {
+    document.body.classList.add('android-lite');
+  }
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('page-hidden', document.hidden);
+  });
 
   function syncResponsiveLayout(forceCollapseSync = false) {
     // 物理横屏时自动关闭强制旋转，避免 180° 倒置
