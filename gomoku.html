@@ -1,0 +1,2303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0a07">
+<title>毒舌五子棋 2.0 · 棋圣对弈 · HSX ARCADE</title>
+<style>
+  :root {
+    --bg: #0c0907;
+    --panel: rgba(23, 18, 13, 0.96);
+    --panel-2: rgba(32, 25, 18, 0.94);
+    --panel-strong: rgba(15, 12, 9, 0.98);
+    --gold: #ecc97b;
+    --gold-bright: #fef08a;
+    --gold-line: rgba(236, 201, 123, 0.32);
+    --text: #f7f1e5;
+    --sub: #aa9b84;
+    --crimson: #e11d48;
+    --emerald: #10b981;
+    --sky: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100dvh; overflow: hidden;
+    background:
+      radial-gradient(ellipse 85% 70% at 50% 35%, #241910 0%, #100c08 62%, #070504 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    touch-action: manipulation;
+  }
+
+  .app {
+    display: flex; flex-direction: column;
+    width: 100%; height: 100dvh; max-width: 1060px; margin: 0 auto;
+    padding: max(6px, env(safe-area-inset-top)) 10px max(7px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+
+  /* 顶栏（全页零毛玻璃，安卓 60fps 优先） */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 10px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--gold-line);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.5);
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .back-btn {
+    display: inline-flex; align-items: center; height: 27px; padding: 0 9px;
+    border-radius: 7px; border: 1px solid var(--gold-line);
+    background: rgba(255, 255, 255, 0.05); color: var(--gold);
+    text-decoration: none; font-size: 11px; font-weight: 800; flex-shrink: 0;
+  }
+  .back-btn:active { transform: scale(0.95); }
+  .title { font-size: 14px; font-weight: 900; color: var(--gold); letter-spacing: 0.4px; white-space: nowrap; }
+  .title-badge {
+    display: inline-block; margin-left: 4px; padding: 1px 5px; border-radius: 4px;
+    background: rgba(225, 29, 72, 0.22); border: 1px solid rgba(244, 63, 94, 0.45);
+    color: #fda4af; font-size: 10px; font-weight: 800; vertical-align: middle;
+  }
+  .top-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; flex-wrap: nowrap; }
+  .btn {
+    height: 27px; padding: 0 9px; border-radius: 7px;
+    border: 1px solid var(--gold-line); background: rgba(40, 31, 22, 0.95);
+    color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .btn:hover { border-color: rgba(236, 201, 123, 0.65); }
+  .btn:active { transform: scale(0.95); }
+  .btn:disabled { opacity: 0.42; pointer-events: none; }
+  .btn.active { border-color: var(--gold); background: rgba(186, 136, 44, 0.34); color: var(--gold-bright); }
+  .btn.online-btn { border-color: rgba(56, 189, 248, 0.55); background: rgba(14, 58, 86, 0.55); color: #bae6fd; }
+  .btn.online-btn.live { border-color: #34d399; background: rgba(16, 102, 70, 0.68); color: #a7f3d0; }
+  .btn.danger { border-color: rgba(244, 63, 94, 0.48); background: rgba(120, 20, 42, 0.45); color: #fecdd3; }
+  .btn.confirm-go {
+    height: 30px; padding: 0 14px; border-color: #fde047;
+    background: linear-gradient(135deg, #d97706, #b91c1c); color: #fffbeb; font-weight: 900;
+  }
+
+  /* 对局状态 / 毒舌棋圣互动栏 */
+  .banter-bar {
+    display: flex; align-items: center; gap: 9px;
+    padding: 6px 11px; border-radius: 12px;
+    background: var(--panel); border: 1px solid rgba(236, 201, 123, 0.4);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0; min-height: 48px;
+  }
+  .master-ava-wrap {
+    position: relative; width: 38px; height: 38px; flex-shrink: 0; cursor: pointer;
+  }
+  .master-ava {
+    width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+    border: 1.8px solid var(--gold); background: linear-gradient(135deg, #3b2a18, #140e08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 900; color: var(--gold); overflow: hidden;
+  }
+  .master-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .master-ava.panic { border-color: #f43f5e; box-shadow: 0 0 10px rgba(244, 63, 94, 0.5); }
+  .master-ava.smug { border-color: #fde047; box-shadow: 0 0 10px rgba(253, 224, 71, 0.42); }
+  .mood-dot {
+    position: absolute; right: -2px; bottom: -2px; width: 16px; height: 16px; border-radius: 50%;
+    background: #1c150e; border: 1px solid var(--gold);
+    display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; color: var(--gold-bright);
+  }
+  .banter-body { flex: 1; min-width: 0; }
+  .banter-meta { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--sub); margin-bottom: 2px; flex-wrap: wrap; }
+  .banter-tag { padding: 0 6px; border-radius: 4px; background: rgba(236, 201, 123, 0.16); color: var(--gold); font-weight: 800; }
+  .banter-tag.live { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+  .turn-pill {
+    display: inline-flex; align-items: center; gap: 4px; font-weight: 800; color: #f5efe4;
+  }
+  .stone-dot {
+    display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+  .stone-dot.b { background: radial-gradient(circle at 35% 35%, #555, #090a0d); }
+  .stone-dot.w { background: radial-gradient(circle at 35% 35%, #fff, #cfc8ba); }
+  .banter-text { font-size: 12.5px; color: #fbf4e4; font-weight: 600; line-height: 1.32; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .score-mini {
+    display: none; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(236, 201, 123, 0.25);
+    font-size: 11px; font-weight: 800; color: var(--gold-bright);
+  }
+  .score-mini.show { display: inline-flex; }
+
+  /* 主舞台 */
+  .main-stage {
+    flex: 1 1 auto; min-height: 0;
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    position: relative;
+  }
+  .board-wrap {
+    position: relative;
+    height: 100%; aspect-ratio: 1 / 1; max-width: 100%; max-height: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .board-frame {
+    position: relative; width: 100%; height: 100%;
+    padding: 7px; border-radius: 16px;
+    background: linear-gradient(145deg, #5c3d1e, #2b1a0c 55%, #1c1006);
+    border: 1.5px solid rgba(236, 201, 123, 0.56);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 232, 179, 0.26);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .board-frame.obsidian {
+    background: linear-gradient(145deg, #23283d, #111524 60%, #090c16);
+    border-color: rgba(148, 163, 184, 0.45);
+  }
+  .board-frame.jade {
+    background: linear-gradient(145deg, #1b4d3e, #0d2b22 60%, #071913);
+    border-color: rgba(110, 231, 183, 0.42);
+  }
+  canvas#boardCanvas { width: 100%; height: 100%; display: block; border-radius: 10px; cursor: pointer; touch-action: none; }
+
+  /* 联机弹幕飘层 */
+  .danmaku-layer {
+    position: absolute; inset: 10px; pointer-events: none; overflow: hidden; z-index: 12; border-radius: 10px;
+  }
+  .danmaku-item {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    padding: 5px 13px; border-radius: 999px;
+    background: rgba(15, 11, 8, 0.92); border: 1.5px solid var(--gold);
+    color: var(--gold-bright); font-size: 12px; font-weight: 800; white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    animation: dmFloat 2.6s ease-out forwards;
+  }
+  @keyframes dmFloat {
+    0% { opacity: 0; transform: translate(-50%, 14px) scale(0.92); }
+    12% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    82% { opacity: 1; transform: translate(-50%, -18px); }
+    100% { opacity: 0; transform: translate(-50%, -32px); }
+  }
+
+  /* 手机端防误触浮动落子确认条 */
+  .confirm-pill {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    display: none; align-items: center; gap: 7px; z-index: 14;
+    padding: 5px 8px 5px 12px; border-radius: 999px;
+    background: rgba(16, 12, 8, 0.95); border: 1.5px solid #fde047;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.78);
+    white-space: nowrap;
+  }
+  .confirm-pill.show { display: flex; }
+  .confirm-pill.at-top { top: 14px; bottom: auto; }
+  .confirm-coord { font-size: 12px; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.5px; }
+
+  /* 复盘控制条（覆盖棋盘底部） */
+  .replay-pill {
+    position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+    display: none; align-items: center; gap: 5px; z-index: 14;
+    padding: 5px 9px; border-radius: 999px;
+    background: rgba(14, 11, 8, 0.96); border: 1.5px solid var(--gold);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.78);
+  }
+  .replay-pill.show { display: flex; }
+  .replay-step { font-size: 11px; font-weight: 800; color: var(--gold-bright); min-width: 54px; text-align: center; }
+
+  /* 胜负浮层 */
+  .win-banner {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    padding: 16px 20px; border-radius: 15px; text-align: center;
+    background: var(--panel-strong); border: 1.5px solid var(--gold);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.86);
+    display: none; flex-direction: column; gap: 9px; min-width: 248px; max-width: 90%; z-index: 16;
+  }
+  .win-banner.show { display: flex; }
+  .win-banner h3 { font-size: 19px; color: var(--gold-bright); letter-spacing: 0.5px; }
+  .win-banner p { font-size: 12.5px; color: #e2d7c3; line-height: 1.48; }
+  .win-actions { display: flex; gap: 7px; justify-content: center; flex-wrap: wrap; margin-top: 2px; }
+  .primary-btn {
+    padding: 8px 18px; border-radius: 999px; border: 1px solid #fde68a;
+    background: linear-gradient(135deg, #c8232c, #881219); color: #fff7dc;
+    font-size: 12.5px; font-weight: 900; cursor: pointer;
+  }
+  .primary-btn:active { transform: scale(0.96); }
+
+  /* 右侧控制栏（桌面） */
+  .side-panel {
+    width: 256px; flex-shrink: 0; height: 100%;
+    display: flex; flex-direction: column; gap: 8px;
+    overflow-y: auto; scrollbar-width: thin;
+  }
+  .card {
+    padding: 10px 11px; border-radius: 13px;
+    background: var(--panel); border: 1px solid var(--gold-line);
+    flex-shrink: 0;
+  }
+  .card-t {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11.5px; font-weight: 800; color: var(--gold); margin-bottom: 7px;
+  }
+  .chip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+  .chip-grid.three { grid-template-columns: repeat(3, 1fr); }
+  .chip {
+    padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04); color: var(--sub);
+    font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center;
+    transition: all 0.15s;
+  }
+  .chip:hover { border-color: rgba(236, 201, 123, 0.42); color: #f5efe4; }
+  .chip.active { border-color: var(--gold); background: rgba(202, 148, 48, 0.28); color: #fff; }
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11.5px; color: #ddd2be; padding: 4px 0;
+  }
+  .score-row { display: flex; justify-content: space-between; font-size: 11.5px; color: #ddd2be; padding: 2.5px 0; }
+  .score-row strong { color: var(--gold); }
+
+  /* 联机对战席位卡 */
+  .ol-duel-box { display: none; flex-direction: column; gap: 7px; }
+  .ol-duel-box.show { display: flex; }
+  .duel-players { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+  .duel-seat {
+    display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 9px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+    min-width: 0;
+  }
+  .duel-seat.active-turn { border-color: #fde047; background: rgba(234, 179, 8, 0.14); }
+  .duel-ava { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--gold); flex-shrink: 0; }
+  .duel-info { min-width: 0; flex: 1; }
+  .duel-name { font-size: 11px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .duel-role { font-size: 10px; color: var(--sub); display: flex; align-items: center; gap: 3px; }
+  .duel-vs { font-size: 12px; font-weight: 900; color: var(--gold-bright); text-align: center; }
+  .taunt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+  .taunt-btn {
+    padding: 5px 6px; border-radius: 7px; border: 1px solid rgba(236, 201, 123, 0.28);
+    background: rgba(255, 255, 255, 0.04); color: #efe5d1; font-size: 10.5px; font-weight: 700;
+    cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .taunt-btn:active { transform: scale(0.95); background: rgba(236, 201, 123, 0.22); }
+
+  /* 移动端底部控制条 */
+  .mobile-bar {
+    display: none; flex-shrink: 0;
+    flex-direction: column; gap: 5px;
+    padding: 6px 8px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--gold-line);
+  }
+  .mob-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: nowrap; overflow-x: auto; }
+  .mob-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+  /* 通用弹窗 */
+  .modal-mask {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(5, 4, 3, 0.82);
+    display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-mask.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 410px; max-height: 90dvh; overflow-y: auto;
+    border-radius: 16px; padding: 16px;
+    background: #17120d; border: 1.5px solid var(--gold-line);
+    box-shadow: 0 20px 54px rgba(0, 0, 0, 0.85);
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .modal-title { font-size: 16px; font-weight: 900; color: var(--gold-bright); }
+  .modal-sub { font-size: 12px; color: var(--sub); line-height: 1.45; }
+  .ol-input {
+    width: 100%; height: 36px; padding: 0 11px; border-radius: 9px;
+    border: 1px solid rgba(236, 201, 123, 0.35); background: rgba(255, 255, 255, 0.06);
+    color: #fff; font-size: 13px; font-weight: 700; outline: none;
+    user-select: text; -webkit-user-select: text;
+  }
+  .ol-input:focus { border-color: var(--gold); }
+  .ol-row { display: flex; gap: 7px; align-items: center; }
+  .ava-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .ava-opt {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px;
+    border-radius: 10px; border: 1.5px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04); color: var(--sub); font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .ava-opt.active { border-color: var(--gold-bright); background: rgba(236, 201, 123, 0.18); color: #fff; }
+  .ava-opt img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
+  .room-code-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 11px;
+    background: rgba(236, 201, 123, 0.1); border: 1px solid rgba(236, 201, 123, 0.4);
+  }
+  .room-code-big { font-size: 24px; font-weight: 900; letter-spacing: 4px; color: var(--gold-bright); font-family: ui-monospace, monospace; }
+  .ol-err { font-size: 11.5px; color: #fda4af; min-height: 16px; }
+  .ol-ok { font-size: 11.5px; color: #6ee7b7; }
+
+  /* 轻提示 / 成就 Toast */
+  .toast {
+    position: fixed; top: 54px; left: 50%; transform: translate(-50%, -12px);
+    padding: 7px 16px; border-radius: 999px;
+    background: rgba(22, 16, 7, 0.96); border: 1.5px solid #fde047; color: #fef08a;
+    font-size: 12px; font-weight: 800; opacity: 0; pointer-events: none; z-index: 95;
+    transition: opacity 0.2s, transform 0.2s; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* 对手悔棋请求条 */
+  .undo-req-bar {
+    position: fixed; left: 50%; top: 56px; transform: translateX(-50%);
+    display: none; align-items: center; gap: 8px; z-index: 92;
+    padding: 7px 12px; border-radius: 12px;
+    background: rgba(22, 16, 10, 0.97); border: 1.5px solid #38bdf8;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.78);
+    font-size: 12px; font-weight: 800; color: #e0f2fe;
+  }
+  .undo-req-bar.show { display: flex; }
+
+  @media (max-width: 820px) {
+    .app { padding: max(5px, env(safe-area-inset-top)) 7px max(6px, env(safe-area-inset-bottom)); gap: 5px; }
+    .side-panel { display: none; }
+    .mobile-bar { display: flex; }
+    .board-wrap { width: min(100%, calc(100dvh - 208px)); height: auto; aspect-ratio: 1 / 1; }
+    .board-frame { padding: 4px; border-radius: 13px; }
+    .topbar { padding: 5px 7px; gap: 4px; }
+    .brand { gap: 5px; }
+    .back-btn { padding: 0 6px; font-size: 10.5px; height: 25px; }
+    .title { font-size: 12.5px; }
+    .title-sub, .title-badge { display: none; }
+    .top-btns { gap: 3px; }
+    .btn { padding: 0 6px; font-size: 10.5px; height: 25px; }
+    .banter-bar { padding: 5px 9px; min-height: 44px; gap: 7px; }
+    .master-ava-wrap, .master-ava { width: 34px; height: 34px; }
+    .banter-text { font-size: 11.5px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <a class="back-btn" href="./index.html">← 大厅</a>
+      <div class="title">毒舌五子棋<span class="title-badge">2.0</span><span class="title-sub"> · 棋圣对弈</span></div>
+    </div>
+    <div class="top-btns">
+      <button class="btn online-btn" id="btnOnline" type="button">⚔ 联机</button>
+      <button class="btn active" id="btnSound" type="button">音效</button>
+      <button class="btn" id="btnUndo" type="button">悔棋</button>
+      <button class="btn" id="btnHint" type="button">支招</button>
+      <button class="btn" id="btnReset" type="button">重开</button>
+    </div>
+  </header>
+
+  <section class="banter-bar">
+    <div class="master-ava-wrap" id="avaClickArea" title="点击设置头像与昵称">
+      <div class="master-ava" id="masterAva">棋</div>
+      <span class="mood-dot" id="moodDot">棋</span>
+    </div>
+    <div class="banter-body">
+      <div class="banter-meta">
+        <span class="banter-tag" id="masterTitle">毒舌棋圣 · 宗师</span>
+        <span class="turn-pill" id="turnLabel"><span class="stone-dot b"></span>黑棋先手（你执黑）</span>
+      </div>
+      <div class="banter-text" id="banterText">坐稳了，2.0 棋圣学会算跳三跳四了，别第一手还往边角躲。</div>
+    </div>
+    <div class="bar-right">
+      <div class="score-mini" id="onlineScoreMini">0 : 0</div>
+      <button class="btn" id="btnTauntMob" type="button" style="display:none;">嘴炮</button>
+    </div>
+  </section>
+
+  <main class="main-stage">
+    <div class="board-wrap">
+      <div class="board-frame" id="boardFrame">
+        <canvas id="boardCanvas"></canvas>
+        <div class="danmaku-layer" id="danmakuLayer"></div>
+
+        <div class="confirm-pill" id="confirmPill">
+          <span class="confirm-coord" id="confirmCoord">H8</span>
+          <button class="btn confirm-go" id="btnConfirmPlace" type="button">确认落子</button>
+          <button class="btn" id="btnCancelPlace" type="button">取消</button>
+        </div>
+
+        <div class="replay-pill" id="replayPill">
+          <button class="btn" id="repFirst" type="button">|&lt;</button>
+          <button class="btn" id="repPrev" type="button">&lt;</button>
+          <span class="replay-step" id="repStep">0/0</span>
+          <button class="btn" id="repNext" type="button">&gt;</button>
+          <button class="btn" id="repLast" type="button">&gt;|</button>
+          <button class="btn danger" id="repExit" type="button">退出复盘</button>
+        </div>
+
+        <div class="win-banner" id="winBanner">
+          <h3 id="winTitle">黑棋五连胜！</h3>
+          <p id="winSub">行啊，这步冲四真把我晃到了。</p>
+          <div class="win-actions">
+            <button class="primary-btn" id="btnPlayAgain" type="button">再来一盘</button>
+            <button class="btn" id="btnStartReplay" type="button" style="height:34px;padding:0 12px;">逐步复盘</button>
+            <button class="btn" id="btnHideWin" type="button" style="height:34px;padding:0 12px;">看棋盘</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side-panel">
+      <!-- 联机状态卡（仅联机时展示） -->
+      <div class="card ol-duel-box" id="olDuelCard">
+        <div class="card-t">
+          <span>联机对弈 · 房 <strong id="sideRoomCode">----</strong></span>
+          <span style="color:#6ee7b7;font-size:10.5px;" id="sideConnState">在线</span>
+        </div>
+        <div class="duel-players">
+          <div class="duel-seat" id="seatBlack">
+            <img class="duel-ava" id="seatBlackAva" src="./assets/mj-ava-0.webp?v=3" alt="">
+            <div class="duel-info">
+              <div class="duel-name" id="seatBlackName">等待黑棋</div>
+              <div class="duel-role"><span class="stone-dot b"></span>黑棋</div>
+            </div>
+          </div>
+          <div class="duel-vs" id="sideDuelScore">0:0</div>
+          <div class="duel-seat" id="seatWhite">
+            <img class="duel-ava" id="seatWhiteAva" src="./assets/mj-ava-2.webp?v=3" alt="">
+            <div class="duel-info">
+              <div class="duel-name" id="seatWhiteName">等待白棋</div>
+              <div class="duel-role"><span class="stone-dot w"></span>白棋</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:5px;">
+          <button class="btn" id="btnCopyRoomSide" type="button" style="flex:1;">复制邀战链</button>
+          <button class="btn danger" id="btnSurrenderSide" type="button">认输</button>
+        </div>
+        <div class="card-t" style="margin:2px 0 3px;">快捷弹幕挑衅</div>
+        <div class="taunt-grid" id="tauntGridSide"></div>
+      </div>
+
+      <div class="card" id="modeCardDesktop">
+        <div class="card-t">对战模式 / AI 棋力</div>
+        <div class="chip-grid" id="modeGridDesktop">
+          <button class="chip" data-mode="easy" type="button">入门陪练</button>
+          <button class="chip active" data-mode="mid" type="button">宗师 AI</button>
+          <button class="chip" data-mode="hard" type="button">棋圣 AI</button>
+          <button class="chip" data-mode="pvp" type="button">双人同屏</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-t">棋盘材质</div>
+        <div class="chip-grid three">
+          <button class="chip active" data-theme="wood" type="button">楠木</button>
+          <button class="chip" data-theme="jade" type="button">翠玉</button>
+          <button class="chip" data-theme="obsidian" type="button">曜石</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-t">手感与规则</div>
+        <div class="toggle-row" id="swapSideRow">
+          <span>我方执子（人机）</span>
+          <button class="btn" id="btnSwapSide" type="button">执黑先手</button>
+        </div>
+        <div class="toggle-row">
+          <span>防误触预选落子</span>
+          <button class="btn" id="btnConfirmMode" type="button">关闭</button>
+        </div>
+        <div class="toggle-row">
+          <span>显示棋子手数</span>
+          <button class="btn" id="btnShowNums" type="button">关闭</button>
+        </div>
+        <div class="toggle-row">
+          <span>黑棋三三/长连禁手</span>
+          <button class="btn" id="btnForbidden" type="button">关闭</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-t">
+          <span>本机战绩</span>
+          <button class="btn" id="btnOpenProfile" type="button" style="height:22px;font-size:10px;padding:0 7px;">换头像</button>
+        </div>
+        <div class="score-row"><span>战胜 AI 局数</span><strong id="statWins">0</strong></div>
+        <div class="score-row"><span>被棋圣暴打</span><strong id="statLosses">0</strong></div>
+        <div class="score-row"><span>联机胜 / 负</span><strong id="statOlRecord">0 / 0</strong></div>
+        <div class="score-row"><span>当前手数</span><strong id="statMoves">0</strong></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 手机端双排精简操作栏 -->
+  <section class="mobile-bar">
+    <div class="mob-row">
+      <div class="mob-group" id="modeGridMobile">
+        <button class="btn" data-mode="easy" type="button">入门</button>
+        <button class="btn active" data-mode="mid" type="button">宗师</button>
+        <button class="btn" data-mode="hard" type="button">棋圣</button>
+        <button class="btn" data-mode="pvp" type="button">双人</button>
+      </div>
+      <div class="mob-group">
+        <button class="btn active" data-theme="wood" type="button">楠木</button>
+        <button class="btn" data-theme="jade" type="button">翠玉</button>
+        <button class="btn" data-theme="obsidian" type="button">曜石</button>
+      </div>
+    </div>
+    <div class="mob-row">
+      <div class="mob-group">
+        <button class="btn active" id="btnConfirmModeMob" type="button">防误触:开</button>
+        <button class="btn" id="btnShowNumsMob" type="button">手数</button>
+        <button class="btn" id="btnSwapSideMob" type="button">执黑</button>
+        <button class="btn" id="btnForbiddenMob" type="button">禁手:关</button>
+      </div>
+      <div class="mob-group">
+        <button class="btn" id="btnReplayMob" type="button">复盘</button>
+        <button class="btn danger" id="btnSurrenderMob" type="button" style="display:none;">认输</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 联机开房 / 加入弹窗 -->
+<div class="modal-mask" id="onlineModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">⚔ 好友联机对战</div>
+      <button class="btn" data-close="onlineModal" type="button">关闭</button>
+    </div>
+
+    <div id="olProfileBox">
+      <div class="modal-sub" style="margin-bottom:6px;">选择头像与昵称（与红中麻将同步，进房后实时显示给对手）</div>
+      <div class="ava-picker" id="olAvaPicker">
+        <button class="ava-opt active" data-ava="0" type="button"><img src="./assets/mj-ava-0.webp?v=3" alt="凤华"><span>凤华</span></button>
+        <button class="ava-opt" data-ava="1" type="button"><img src="./assets/mj-ava-1.webp?v=3" alt="朱雀"><span>朱雀</span></button>
+        <button class="ava-opt" data-ava="2" type="button"><img src="./assets/mj-ava-2.webp?v=3" alt="素雪"><span>素雪</span></button>
+        <button class="ava-opt" data-ava="3" type="button"><img src="./assets/mj-ava-3.webp?v=3" alt="青鸾"><span>青鸾</span></button>
+      </div>
+      <input class="ol-input" id="olNickInput" maxlength="12" placeholder="你的昵称（如：圣上 / 溏鸭）" style="margin-top:8px;">
+    </div>
+
+    <div id="olEntryView" style="display:flex;flex-direction:column;gap:9px;">
+      <button class="primary-btn" id="btnCreateRoom" type="button" style="width:100%;padding:10px;">一键创建对战房（我执黑先手）</button>
+      <div class="ol-row">
+        <input class="ol-input" id="olRoomInput" maxlength="8" placeholder="输入 4 位房号（如 7K4M）" style="text-transform:uppercase;flex:1;">
+        <button class="btn online-btn" id="btnJoinRoom" type="button" style="height:36px;padding:0 16px;">加入房间</button>
+      </div>
+      <div class="modal-sub">手机微信直接点邀战链接即可免输房号秒进；零延迟跨网直连，掉线自动恢复棋局。</div>
+      <div class="ol-err" id="olErr"></div>
+    </div>
+
+    <div id="olRoomView" style="display:none;flex-direction:column;gap:9px;">
+      <div class="room-code-box">
+        <div>
+          <div style="font-size:11px;color:var(--sub);">当前房间号 · <span id="olConnBadge" class="ol-ok">已连接</span></div>
+          <div class="room-code-big" id="olRoomCodeText">----</div>
+        </div>
+        <button class="btn confirm-go" id="btnCopyInvite" type="button">复制邀战链接</button>
+      </div>
+      <div class="modal-sub" id="olPeerHint">等待对手进房… 把链接或房号丢微信群里就行！</div>
+      <div class="ol-row">
+        <button class="btn" id="btnSwapRoomColor" type="button" style="flex:1;height:34px;">互换黑白先手</button>
+        <button class="btn danger" id="btnLeaveRoom" type="button" style="height:34px;padding:0 14px;">退出联机</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 快捷弹幕弹窗（手机端用） -->
+<div class="modal-mask" id="tauntModal">
+  <div class="modal-card" style="max-width:340px;">
+    <div class="modal-head">
+      <div class="modal-title">💬 发送毒舌弹幕</div>
+      <button class="btn" data-close="tauntModal" type="button">关闭</button>
+    </div>
+    <div class="taunt-grid" id="tauntGridMob"></div>
+  </div>
+</div>
+
+<!-- 对手悔棋请求条 -->
+<div class="undo-req-bar" id="undoReqBar">
+  <span id="undoReqText">对手申请悔一手</span>
+  <button class="btn active" id="btnApproveUndo" type="button">批准</button>
+  <button class="btn danger" id="btnRejectUndo" type="button">拒绝</button>
+</div>
+
+<div class="toast" id="toastEl">🏆 成就解锁</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const N = 15;
+  const EMPTY = 0, BLACK = 1, WHITE = 2;
+  const COLS_LABEL = 'ABCDEFGHIJKLMNO';
+  const STAT_KEY = 'hsx_gomoku_stats_v1';
+  const STORAGE_AVATAR = 'hsx_mj_avatar_v1';
+  const STORAGE_NICK = 'hsx_mj_nick_v1';
+  const PREF_KEY = 'hsx_gomoku_pref_v2';
+  const AVA_LABELS = ['凤华', '朱雀', '素雪', '青鸾'];
+  const avatarUrl = (id) => `./assets/mj-ava-${((Number(id) || 0) % 4 + 4) % 4}.webp?v=3`;
+  const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || window.innerWidth <= 820;
+  const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $('boardCanvas');
+  const ctx = canvas.getContext('2d');
+  const boardFrame = $('boardFrame');
+  const masterAva = $('masterAva');
+  const moodDot = $('moodDot');
+  const masterTitle = $('masterTitle');
+  const turnLabel = $('turnLabel');
+  const banterText = $('banterText');
+  const winBanner = $('winBanner');
+
+  /* ==================== 1. 玩家档案 + 毒舌词库 ==================== */
+  let myAvatar = 0;
+  let myNick = '';
+  try {
+    const sv = Number(localStorage.getItem(STORAGE_AVATAR));
+    if (Number.isInteger(sv) && sv >= 0 && sv <= 3) myAvatar = sv;
+    myNick = String(localStorage.getItem(STORAGE_NICK) || '').trim().slice(0, 12);
+  } catch (_) {}
+
+  const myDisplayName = () => myNick || AVA_LABELS[myAvatar];
+
+  const TAUNTS = [
+    '快点落子，别憋大招了！',
+    '这手你认真的吗？',
+    '哈哈，中计了吧！',
+    '差点让你吓出一身汗',
+    '手滑了，求放过一马',
+    '别走，再杀一盘！'
+  ];
+
+  const LINES = {
+    openEdge: [
+      '开局就往棋盘边角躲，你是来下五子棋还是来贴瓷砖的？',
+      '大好河山放着不占，偏偏缩在边线画圈，有个性。',
+      '行，这手放角落我算你战略性让三步。'
+    ],
+    openGood: [
+      '中腹落子，还算懂点棋理，2.0 棋圣可不会手软。',
+      '天元附近摆架势？行，那我就不让着你了。',
+      '有点东西，这开局像练过两天。'
+    ],
+    aiAttack4: [
+      '冲四架脖子上了兄弟，睁大眼睛看清楚再落子！',
+      '这一手下来你只剩一个点能救，赶紧堵，晚了就凉了。',
+      '跳四都摆你脸上了，别告诉我你没看见！'
+    ],
+    aiAttack3: [
+      '偷偷给你埋了个活三，猜猜我下一步要连哪边？',
+      '注意看棋盘啊，再不管这边等会儿可就冲四活三双杀了。',
+      '这叫温水煮青蛙，你慢慢品。'
+    ],
+    playerThreat: [
+      '哟呵，还真给你走出跳三冲四了？行，算我刚才嘴太快。',
+      '等等！你小子偷偷攒了杀招？吓我一跳，先堵为敬！',
+      '不错啊，这步有点东西，逼得我都得开启算杀防守了。'
+    ],
+    blunder: [
+      '？？你刚才真没看见我这儿要连五吗，纯纯送人头啊！',
+      '我都把杀招摆明面上了你还不管，那我就不客气了！',
+      '这步下得我都不好意思赢了，真不堵啊？'
+    ],
+    undo: [
+      '又悔棋？行行行，落子无悔是给别人定的规矩，你说了算。',
+      '时光倒流大法发动！这次看准了再点，手机记得开防误触。',
+      '悔一手我当没看见，连悔两手可就有点耍赖了哈。'
+    ],
+    hint: [
+      '蓝圈标给你了，这步我都喂到嘴边了总不能点歪吧？',
+      '免费支一招棋圣级好手，赢了可别说是我放的水。'
+    ],
+    forbidden: [
+      '黑棋触发禁手（三三 / 四四 / 长连）！换个点落子，或者把右侧「禁手」关掉。'
+    ],
+    aiWin: [
+      '五连收官！2.0 棋圣没吹牛吧？不服点「再来一盘」！',
+      '这波冲四活三连招丝不丝滑？承让承让！',
+      '棋圣的名号可不是白叫的，复盘看看哪步漏防了。'
+    ],
+    playerWin: [
+      '靠，2.0 棋圣真让你下穿了！行，今天算你棋高一筹，下盘必找回场子。',
+      '服了服了，这手绝杀我真没算到，甘拜下风！',
+      '把升级版棋圣打服了可还行，快去大厅亮金色勋章！'
+    ],
+    normal: [
+      '嗯，中规中矩，看看咱俩谁先露出破绽。',
+      '这一手有点保守，不敢跟我对攻吗？',
+      '棋局刚开始热身，跳三跳四好戏还在后头。',
+      '落子挺果断嘛，就是不知道有没有算到后面两步。',
+      '我在等你犯错，你可别给我机会。'
+    ]
+  };
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+  let toastTimer = null;
+  function showToast(msg, ms = 2200) {
+    const el = $('toastEl');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  function spawnDanmaku(text) {
+    const layer = $('danmakuLayer');
+    const d = document.createElement('div');
+    d.className = 'danmaku-item';
+    d.style.top = `${16 + Math.floor(Math.random() * 44)}%`;
+    d.textContent = text;
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 2700);
+  }
+
+  function say(text, mood = 'normal', customAva = null) {
+    banterText.textContent = text;
+    masterAva.className = 'master-ava' + (mood === 'panic' ? ' panic' : (mood === 'smug' ? ' smug' : ''));
+    if (customAva !== null) {
+      masterAva.innerHTML = `<img src="${avatarUrl(customAva)}" alt="">`;
+    } else if (online.active && online.peer) {
+      masterAva.innerHTML = `<img src="${avatarUrl(online.peer.avatar)}" alt="">`;
+    } else {
+      masterAva.innerHTML = `<img src="${avatarUrl(mode === 'hard' ? 1 : (mode === 'mid' ? 2 : 3))}" alt="">`;
+    }
+    moodDot.textContent = mood === 'panic' ? '汗' : (mood === 'smug' ? '笑' : (online.active ? '战' : '棋'));
+  }
+
+  /* ==================== 2. 玉石落子音效 Web Audio ==================== */
+  class StoneAudio {
+    constructor() { this.ctx = null; this.enabled = true; }
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return this.ctx;
+    }
+    stone(isBlack) {
+      const ac = this.ensure(); if (!ac) return;
+      const t = ac.currentTime;
+      // 玉子轻叩楠木双频音色
+      const o1 = ac.createOscillator(), g1 = ac.createGain();
+      o1.type = 'triangle';
+      o1.frequency.setValueAtTime(isBlack ? 290 : 370, t);
+      o1.frequency.exponentialRampToValueAtTime(95, t + 0.055);
+      g1.gain.setValueAtTime(0.18, t); g1.gain.exponentialRampToValueAtTime(0.0001, t + 0.062);
+      o1.connect(g1); g1.connect(ac.destination); o1.start(t); o1.stop(t + 0.068);
+
+      const o2 = ac.createOscillator(), g2 = ac.createGain();
+      o2.type = 'sine';
+      o2.frequency.setValueAtTime(isBlack ? 1180 : 1480, t);
+      o2.frequency.exponentialRampToValueAtTime(520, t + 0.025);
+      g2.gain.setValueAtTime(0.055, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
+      o2.connect(g2); g2.connect(ac.destination); o2.start(t); o2.stop(t + 0.032);
+    }
+    tick() {
+      const ac = this.ensure(); if (!ac) return;
+      const t = ac.currentTime;
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(680, t);
+      g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.028);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.03);
+    }
+    fanfare(win) {
+      const ac = this.ensure(); if (!ac) return;
+      const notes = win ? [523, 659, 784, 1046] : [392, 349, 294];
+      notes.forEach((f, i) => {
+        setTimeout(() => {
+          const t = ac.currentTime;
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+          g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+          o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.25);
+        }, i * 88);
+      });
+    }
+  }
+  const sfx = new StoneAudio();
+
+  /* ==================== 3. 五子棋 2.0 引擎（精准跳型识别 + 禁手 + VCF 算杀 + Alpha-Beta） ==================== */
+  const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  const inBounds = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
+  const oppOf = (color) => (color === BLACK ? WHITE : BLACK);
+
+  function findWinLine(b, r, c, color) {
+    for (const [dr, dc] of DIRS) {
+      const line = [[r, c]];
+      for (let s = 1; s < 6; s++) {
+        const nr = r + dr * s, nc = c + dc * s;
+        if (inBounds(nr, nc) && b[nr][nc] === color) line.push([nr, nc]); else break;
+      }
+      for (let s = 1; s < 6; s++) {
+        const nr = r - dr * s, nc = c - dc * s;
+        if (inBounds(nr, nc) && b[nr][nc] === color) line.unshift([nr, nc]); else break;
+      }
+      if (line.length >= 5) return line;
+    }
+    return null;
+  }
+
+  // 单方向 9 格精确棋型识别：连五 / 长连 / 活四 / 冲四(含跳四) / 活三(含跳活三) / 眠三 / 活二(含跳二)
+  function analyzeDirection(b, r, c, dr, dc, color) {
+    const opp = oppOf(color);
+    // 构造长度 9 的字符串（索引 4 为当前假设落子点 '1'，空为 '0'，阻挡为 '2'）
+    let s = '';
+    for (let k = -4; k <= 4; k++) {
+      if (k === 0) { s += '1'; continue; }
+      const nr = r + dr * k, nc = c + dc * k;
+      if (!inBounds(nr, nc)) s += '2';
+      else if (b[nr][nc] === color) s += '1';
+      else if (b[nr][nc] === opp) s += '2';
+      else s += '0';
+    }
+    // 检查最长连续段
+    let run = 1;
+    for (let k = 3; k >= 0 && s[k] === '1'; k--) run++;
+    for (let k = 5; k <= 8 && s[k] === '1'; k++) run++;
+    if (run >= 6) return { type: 'overline', score: 1_000_000 };
+    if (run === 5) return { type: 'five', score: 1_000_000 };
+
+    // 活四：011110
+    if (s.includes('011110')) return { type: 'open4', score: 140_000 };
+
+    // 冲四（含直冲四 & 跳冲四：01111 / 11110 / 10111 / 11011 / 11101）
+    let fourThreats = 0;
+    for (let i = 0; i <= 4; i++) {
+      const sub = s.slice(i, i + 5);
+      if (sub.includes('2')) continue;
+      let ones = 0;
+      for (let j = 0; j < 5; j++) if (sub[j] === '1') ones++;
+      if (ones === 4) fourThreats++;
+    }
+    if (fourThreats >= 2 && s.includes('011101') === false && s.includes('101110') === false) {
+      // 同线双冲四（如 1011101）其实等同必胜活四
+      if (s.includes('1011101') || s.includes('11011011')) return { type: 'open4', score: 135_000 };
+    }
+    if (fourThreats >= 1) return { type: 'rush4', score: 19_000 };
+
+    // 活三（连活三 001110 / 011100，或跳活三 010110 / 011010）
+    if (s.includes('001110') || s.includes('011100') || s.includes('010110') || s.includes('011010')) {
+      return { type: 'open3', score: 16_500 };
+    }
+
+    // 眠三
+    let sleep3 = false;
+    for (let i = 0; i <= 4; i++) {
+      const sub = s.slice(i, i + 5);
+      if (sub.includes('2')) continue;
+      let ones = 0;
+      for (let j = 0; j < 5; j++) if (sub[j] === '1') ones++;
+      if (ones === 3) { sleep3 = true; break; }
+    }
+    if (sleep3) return { type: 'sleep3', score: 2_100 };
+
+    // 活二（连活二 001100 / 00110 / 01100 及跳活二 01010 / 010010）
+    if (s.includes('00110') || s.includes('01100') || s.includes('01010') || s.includes('010010')) {
+      return { type: 'open2', score: 1_350 };
+    }
+
+    // 眠二
+    for (let i = 0; i <= 4; i++) {
+      const sub = s.slice(i, i + 5);
+      if (sub.includes('2')) continue;
+      let ones = 0;
+      for (let j = 0; j < 5; j++) if (sub[j] === '1') ones++;
+      if (ones === 2) return { type: 'sleep2', score: 240 };
+    }
+
+    return { type: 'none', score: s[3] === '0' && s[5] === '0' ? 45 : 10 };
+  }
+
+  function evalPointDetail(b, r, c, color) {
+    let score = 0;
+    let five = 0, overline = 0, open4 = 0, rush4 = 0, open3 = 0, open2 = 0;
+    for (const [dr, dc] of DIRS) {
+      const res = analyzeDirection(b, r, c, dr, dc, color);
+      score += res.score;
+      if (res.type === 'five') five++;
+      else if (res.type === 'overline') overline++;
+      else if (res.type === 'open4') open4++;
+      else if (res.type === 'rush4') rush4++;
+      else if (res.type === 'open3') open3++;
+      else if (res.type === 'open2') open2++;
+    }
+    if (five > 0) return { score: 1_000_000, five, overline, open4, rush4, open3, open2 };
+    if (overline > 0) return { score: 1_000_000, five, overline, open4, rush4, open3, open2 };
+    if (open4 > 0) score += 40_000;
+    else if (rush4 >= 2) score += 125_000;
+    else if (rush4 >= 1 && open3 >= 1) score += 115_000;
+    else if (open3 >= 2) score += 88_000;
+    else if (open3 >= 1 && open2 >= 1) score += 6_000;
+    else if (open2 >= 2) score += 2_600;
+    // 天元中心倾向
+    score += (7 - Math.max(Math.abs(r - 7), Math.abs(c - 7))) * 8;
+    return { score, five, overline, open4, rush4, open3, open2 };
+  }
+
+  function isBlackForbidden(b, r, c) {
+    const d = evalPointDetail(b, r, c, BLACK);
+    if (d.five > 0) return false; // 精确五连优先胜
+    if (d.overline > 0) return true; // 长连禁手
+    if (d.open4 + d.rush4 >= 2) return true; // 四四禁手
+    if (d.open3 >= 2) return true; // 三三禁手
+    return false;
+  }
+
+  function getCandidates(b, forColor, maxCount = 14) {
+    const opp = oppOf(forColor);
+    const seen = new Uint8Array(N * N);
+    const list = [];
+    let hasStone = false;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        if (b[r][c] === EMPTY) continue;
+        hasStone = true;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (!inBounds(nr, nc) || b[nr][nc] !== EMPTY) continue;
+            const k = nr * N + nc;
+            if (seen[k]) continue;
+            seen[k] = 1;
+            const atkD = evalPointDetail(b, nr, nc, forColor);
+            const defD = evalPointDetail(b, nr, nc, opp);
+            if (useForbidden && forColor === BLACK && isBlackForbidden(b, nr, nc)) continue;
+            const prio = Math.max(atkD.score * 1.06, defD.score) + Math.min(atkD.score, defD.score) * 0.35;
+            list.push({ r: nr, c: nc, prio, atk: atkD.score, def: defD.score, atkD, defD });
+          }
+        }
+      }
+    }
+    if (!hasStone) return [{ r: 7, c: 7, prio: 100, atk: 100, def: 100, atkD: { score: 100 }, defD: { score: 100 } }];
+    list.sort((a, b2) => b2.prio - a.prio);
+    return list.slice(0, maxCount);
+  }
+
+  // 快速 VCF（连续冲四必杀搜索）
+  function findVcfWin(b, attacker, depthLeft, deadline) {
+    if (depthLeft <= 0 || Date.now() > deadline) return null;
+    const defender = oppOf(attacker);
+    const cands = getCandidates(b, attacker, 12);
+    // 先查一步直连五
+    for (const m of cands) {
+      if (m.atk >= 1_000_000) return m;
+    }
+    // 若对手已有一步连五，必须同时连五否则 VCF 中止
+    for (const m of cands) {
+      if (m.def >= 1_000_000) return null;
+    }
+    // 枚举活四 / 冲四点
+    for (const m of cands) {
+      if (!m.atkD || (m.atkD.open4 === 0 && m.atkD.rush4 === 0)) continue;
+      if (m.atkD.open4 > 0) return m; // 活四直接必胜
+      b[m.r][m.c] = attacker;
+      // 找防守方唯一必堵点（使 attacker 连五的点）
+      const defCands = getCandidates(b, defender, 8);
+      const winSpots = defCands.filter(x => x.def >= 1_000_000);
+      let vcfSolved = false;
+      if (winSpots.length >= 2) {
+        vcfSolved = true; // 双冲四直接无解
+      } else if (winSpots.length === 1) {
+        const blk = winSpots[0];
+        if (blk.atk < 1_000_000) { // 若对手顺手反连五则失败
+          b[blk.r][blk.c] = defender;
+          const next = findVcfWin(b, attacker, depthLeft - 1, deadline);
+          b[blk.r][blk.c] = EMPTY;
+          if (next) vcfSolved = true;
+        }
+      }
+      b[m.r][m.c] = EMPTY;
+      if (vcfSolved) return m;
+    }
+    return null;
+  }
+
+  function evalBoardStatic(b, rootColor) {
+    const opp = oppOf(rootColor);
+    let myS = 0, opS = 0;
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const v = b[r][c];
+        if (v === EMPTY) continue;
+        if (v === rootColor) myS += evalPointDetail(b, r, c, rootColor).score;
+        else opS += evalPointDetail(b, r, c, opp).score;
+      }
+    }
+    return myS - opS * 1.08;
+  }
+
+  function alphaBeta(b, depth, alpha, beta, curColor, rootColor, deadline) {
+    if (depth === 0 || Date.now() > deadline) return evalBoardStatic(b, rootColor);
+    const isMax = curColor === rootColor;
+    const cands = getCandidates(b, curColor, depth >= 2 ? 9 : 7);
+    if (!cands.length) return 0;
+
+    if (isMax) {
+      let best = -1e12;
+      for (const m of cands) {
+        if (m.atk >= 1_000_000) return 9_000_000 + depth * 10_000;
+        b[m.r][m.c] = curColor;
+        const val = alphaBeta(b, depth - 1, alpha, beta, oppOf(curColor), rootColor, deadline);
+        b[m.r][m.c] = EMPTY;
+        if (val > best) best = val;
+        if (best > alpha) alpha = best;
+        if (beta <= alpha) break;
+      }
+      return best;
+    } else {
+      let best = 1e12;
+      for (const m of cands) {
+        if (m.atk >= 1_000_000) return -9_000_000 - depth * 10_000;
+        b[m.r][m.c] = curColor;
+        const val = alphaBeta(b, depth - 1, alpha, beta, oppOf(curColor), rootColor, deadline);
+        b[m.r][m.c] = EMPTY;
+        if (val < best) best = val;
+        if (best < beta) beta = best;
+        if (beta <= alpha) break;
+      }
+      return best;
+    }
+  }
+
+  function computeBestMove(b, forColor, diff) {
+    const cands = getCandidates(b, forColor, diff === 'hard' ? 14 : 10);
+    if (!cands.length) return { r: 7, c: 7, atk: 0, def: 0 };
+
+    // 1. 必胜直连五
+    for (const m of cands) if (m.atk >= 1_000_000) return m;
+    // 2. 必防对手直连五
+    for (const m of cands) if (m.def >= 1_000_000) return m;
+
+    // 3. 入门陪练：在候选前 4 温和随机
+    if (diff === 'easy') {
+      const pool = cands.slice(0, Math.min(4, cands.length));
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    // 4. 己方活四 / 冲四活三双杀直接出击
+    if (cands[0].atk >= 115_000) return cands[0];
+
+    // 5. 棋圣档启动 VCF 连续冲四算杀
+    const deadline = Date.now() + (diff === 'hard' ? 520 : 220);
+    if (diff === 'hard') {
+      const vcf = findVcfWin(b, forColor, 6, Date.now() + 180);
+      if (vcf) return vcf;
+    }
+
+    // 6. 对手有活四/双杀必堵
+    const urgentDef = cands.find(m => m.def >= 115_000);
+    if (urgentDef && cands[0].atk < 115_000) return urgentDef;
+
+    // 7. Alpha-Beta 搜索（宗师 depth=2 视野，棋圣 depth=3 视野带时间截止）
+    const depth = diff === 'hard' ? 2 : 1;
+    let bestMove = cands[0];
+    let bestVal = -1e12;
+    const limit = diff === 'hard' ? 10 : 8;
+    for (const m of cands.slice(0, limit)) {
+      b[m.r][m.c] = forColor;
+      const val = alphaBeta(b, depth, -1e12, 1e12, oppOf(forColor), forColor, deadline);
+      b[m.r][m.c] = EMPTY;
+      if (val > bestVal) { bestVal = val; bestMove = m; }
+      if (Date.now() > deadline) break;
+    }
+    return bestMove;
+  }
+
+  /* ==================== 4. 成就总线 + 战绩与偏好持久化 ==================== */
+  function unlockAch(id, title) {
+    try {
+      const KEY = 'hsx_arcade_ach_v1';
+      const data = JSON.parse(localStorage.getItem(KEY) || '{}');
+      if (data[id]) return;
+      data[id] = { at: Date.now(), title };
+      localStorage.setItem(KEY, JSON.stringify(data));
+      showToast(`🏆 成就解锁 · ${title}`, 2600);
+    } catch (_) {}
+  }
+
+  const stats = (() => {
+    try {
+      return Object.assign({ wins: 0, losses: 0, olWins: 0, olLosses: 0 }, JSON.parse(localStorage.getItem(STAT_KEY) || '{}'));
+    } catch (_) { return { wins: 0, losses: 0, olWins: 0, olLosses: 0 }; }
+  })();
+  function saveStats() {
+    try { localStorage.setItem(STAT_KEY, JSON.stringify(stats)); } catch (_) {}
+    $('statWins').textContent = stats.wins;
+    $('statLosses').textContent = stats.losses;
+    $('statOlRecord').textContent = `${stats.olWins} / ${stats.olLosses}`;
+  }
+
+  const prefs = (() => {
+    try {
+      return Object.assign({ theme: 'wood', confirmMode: IS_MOBILE, showNums: false, forbidden: false }, JSON.parse(localStorage.getItem(PREF_KEY) || '{}'));
+    } catch (_) { return { theme: 'wood', confirmMode: IS_MOBILE, showNums: false, forbidden: false }; }
+  })();
+  function savePrefs() {
+    try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (_) {}
+  }
+
+  /* ==================== 5. 零后端原生 MQTT-over-WSS 联机引擎 ==================== */
+  const MQTT_BROKERS = {
+    E: 'wss://broker.emqx.io:8084/mqtt'
+  };
+
+  class MiniMqtt {
+    constructor(url, clientId, onMsg, onState) {
+      this.url = url; this.clientId = clientId;
+      this.onMsg = onMsg; this.onState = onState;
+      this.ws = null; this.connected = false; this.closed = false;
+      this.pid = 1; this.buf = new Uint8Array(0);
+      this.pingTimer = null; this.reconnTimer = null; this.subs = new Set();
+    }
+    _encLen(len) {
+      const b = [];
+      do { let d = len % 128; len = Math.floor(len / 128); if (len > 0) d |= 0x80; b.push(d); } while (len > 0);
+      return b;
+    }
+    _encStr(s) { const u = new TextEncoder().encode(s); return [u.length >> 8, u.length & 0xff, ...u]; }
+    connect() {
+      if (this.closed) return;
+      this.onState('connecting');
+      try { this.ws = new WebSocket(this.url, ['mqtt']); } catch (_) { this._scheduleReconnect(); return; }
+      this.ws.binaryType = 'arraybuffer';
+      this.ws.onopen = () => {
+        this.buf = new Uint8Array(0);
+        const vh = [...this._encStr('MQTT'), 4, 2, 0, 50];
+        const pl = this._encStr(this.clientId);
+        this.ws.send(new Uint8Array([0x10, ...this._encLen(vh.length + pl.length), ...vh, ...pl]));
+      };
+      this.ws.onmessage = (ev) => {
+        const chunk = new Uint8Array(ev.data);
+        const next = new Uint8Array(this.buf.length + chunk.length);
+        next.set(this.buf, 0); next.set(chunk, this.buf.length);
+        this.buf = next;
+        this._drain();
+      };
+      this.ws.onerror = () => {};
+      this.ws.onclose = () => {
+        this.connected = false;
+        clearInterval(this.pingTimer);
+        if (!this.closed) { this.onState('reconnecting'); this._scheduleReconnect(); }
+      };
+    }
+    _scheduleReconnect() {
+      clearTimeout(this.reconnTimer);
+      this.reconnTimer = setTimeout(() => { if (!this.closed) this.connect(); }, 2200);
+    }
+    _drain() {
+      while (this.buf.length >= 2) {
+        let mult = 1, val = 0, idx = 1;
+        while (true) {
+          if (idx >= this.buf.length) return;
+          const byte = this.buf[idx++];
+          val += (byte & 127) * mult;
+          if ((byte & 128) === 0) break;
+          mult *= 128;
+        }
+        const total = idx + val;
+        if (this.buf.length < total) return;
+        const pkt = this.buf.slice(0, total);
+        this.buf = this.buf.slice(total);
+        const type = pkt[0] >> 4;
+        if (type === 2) { // CONNACK
+          if (pkt[idx + 1] === 0) {
+            this.connected = true;
+            this.subs.forEach(t => this._sendSub(t));
+            clearInterval(this.pingTimer);
+            this.pingTimer = setInterval(() => {
+              if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                try { this.ws.send(new Uint8Array([0xc0, 0x00])); } catch (_) {}
+              }
+            }, 25000);
+            this.onState('connected');
+          }
+        } else if (type === 3) { // PUBLISH
+          const qos = (pkt[0] >> 1) & 3;
+          let p = idx;
+          const tlen = (pkt[p] << 8) | pkt[p + 1]; p += 2;
+          const topic = new TextDecoder().decode(pkt.slice(p, p + tlen)); p += tlen;
+          if (qos > 0) p += 2;
+          const payload = new TextDecoder().decode(pkt.slice(p));
+          try { this.onMsg(topic, JSON.parse(payload)); } catch (_) {}
+        }
+      }
+    }
+    _sendSub(topic) {
+      if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+      const pid = this.pid = (this.pid % 65000) + 1;
+      const body = [pid >> 8, pid & 0xff, ...this._encStr(topic), 0];
+      this.ws.send(new Uint8Array([0x82, ...this._encLen(body.length), ...body]));
+    }
+    subscribe(topic) {
+      this.subs.add(topic);
+      if (this.connected) this._sendSub(topic);
+    }
+    publish(topic, obj) {
+      if (!this.connected || !this.ws || this.ws.readyState !== WebSocket.OPEN) return false;
+      const t = this._encStr(topic);
+      const p = new TextEncoder().encode(JSON.stringify(obj));
+      const body = new Uint8Array(t.length + p.length);
+      body.set(t, 0); body.set(p, t.length);
+      this.ws.send(new Uint8Array([0x30, ...this._encLen(body.length), ...body]));
+      return true;
+    }
+    close() {
+      this.closed = true; this.connected = false;
+      clearInterval(this.pingTimer); clearTimeout(this.reconnTimer);
+      try { if (this.ws) this.ws.close(); } catch (_) {}
+      this.ws = null;
+    }
+  }
+
+  const online = {
+    active: false, roomId: '', topic: '', client: null,
+    myId: 'p_' + Math.random().toString(36).slice(2, 10),
+    isHost: false, myColor: BLACK,
+    peer: null, // { id, name, avatar, color, lastSeen }
+    scoreBlack: 0, scoreWhite: 0, roundNo: 1,
+    hbTimer: null, pendingUndoFromPeer: false
+  };
+
+  /* ==================== 6. 对局核心状态与木纹预烘焙 ==================== */
+  let mode = 'mid'; // easy | mid | hard | pvp
+  let theme = prefs.theme || 'wood'; // wood | jade | obsidian
+  let humanColor = BLACK;
+  let confirmMode = !!prefs.confirmMode;
+  let showNums = !!prefs.showNums;
+  let useForbidden = !!prefs.forbidden;
+
+  let board = [];
+  let history = [];
+  let turn = BLACK;
+  let over = false;
+  let winLine = null;
+  let hintCell = null;
+  let hoverCell = null;
+  let pendingCell = null;
+  let aiThinking = false;
+  let replayIdx = -1; // >=0 时处于逐步复盘模式
+
+  // 落子涟漪与弹性动效
+  let stoneFx = null; // { r, c, t0 }
+  let fxRaf = 0;
+
+  // 离屏预烘焙棋盘底板缓存（零逐帧重绘木纹，保证 60fps）
+  let bgCache = null;
+  let bgCacheKey = '';
+  let cssSize = 480;
+  let pad = 26;
+  let cell = 30;
+
+  function buildBoardCache() {
+    const key = `${theme}_${cssSize}`;
+    if (bgCache && bgCacheKey === key) return;
+    const c = document.createElement('canvas');
+    c.width = cssSize; c.height = cssSize;
+    const g = c.getContext('2d');
+
+    if (theme === 'obsidian') {
+      const bg = g.createLinearGradient(0, 0, cssSize, cssSize);
+      bg.addColorStop(0, '#191e30'); bg.addColorStop(0.5, '#121625'); bg.addColorStop(1, '#0b0e18');
+      g.fillStyle = bg; g.fillRect(0, 0, cssSize, cssSize);
+      const glow = g.createRadialGradient(cssSize * 0.5, cssSize * 0.5, 10, cssSize * 0.5, cssSize * 0.5, cssSize * 0.6);
+      glow.addColorStop(0, 'rgba(236, 201, 123, 0.06)'); glow.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = glow; g.fillRect(0, 0, cssSize, cssSize);
+    } else if (theme === 'jade') {
+      const bg = g.createLinearGradient(0, 0, cssSize, cssSize);
+      bg.addColorStop(0, '#2a6b58'); bg.addColorStop(0.5, '#1e5444'); bg.addColorStop(1, '#143c30');
+      g.fillStyle = bg; g.fillRect(0, 0, cssSize, cssSize);
+      const glow = g.createRadialGradient(cssSize * 0.35, cssSize * 0.3, 12, cssSize * 0.5, cssSize * 0.5, cssSize * 0.65);
+      glow.addColorStop(0, 'rgba(167, 243, 208, 0.14)'); glow.addColorStop(1, 'rgba(0,0,0,0.12)');
+      g.fillStyle = glow; g.fillRect(0, 0, cssSize, cssSize);
+    } else {
+      // 金丝楠木：温润底色 + 细腻程序化木纹年轮线
+      const bg = g.createLinearGradient(0, 0, cssSize, cssSize);
+      bg.addColorStop(0, '#dfb977'); bg.addColorStop(0.45, '#cfa057'); bg.addColorStop(1, '#b5823b');
+      g.fillStyle = bg; g.fillRect(0, 0, cssSize, cssSize);
+      g.save();
+      for (let i = 0; i < 42; i++) {
+        const y0 = (i / 42) * cssSize;
+        g.strokeStyle = i % 3 === 0 ? 'rgba(92, 54, 16, 0.085)' : 'rgba(255, 232, 180, 0.065)';
+        g.lineWidth = 1 + (i % 2);
+        g.beginPath();
+        for (let x = 0; x <= cssSize; x += 24) {
+          const wave = Math.sin(x * 0.012 + i * 0.55) * 4.5 + Math.cos(x * 0.025 - i) * 1.8;
+          if (x === 0) g.moveTo(x, y0 + wave); else g.lineTo(x, y0 + wave);
+        }
+        g.stroke();
+      }
+      const vig = g.createRadialGradient(cssSize * 0.45, cssSize * 0.4, cssSize * 0.12, cssSize * 0.5, cssSize * 0.5, cssSize * 0.72);
+      vig.addColorStop(0, 'rgba(255, 244, 214, 0.12)'); vig.addColorStop(1, 'rgba(60, 32, 8, 0.18)');
+      g.fillStyle = vig; g.fillRect(0, 0, cssSize, cssSize);
+      g.restore();
+    }
+
+    // 15x15 棋线 + 加粗外框线
+    const lineCol = theme === 'obsidian' ? 'rgba(165, 180, 206, 0.36)'
+      : (theme === 'jade' ? 'rgba(209, 250, 229, 0.36)' : 'rgba(54, 30, 8, 0.68)');
+    g.strokeStyle = lineCol;
+    g.lineWidth = 1;
+    g.beginPath();
+    for (let i = 0; i < N; i++) {
+      const p = Math.round(pad + i * cell) + 0.5;
+      g.moveTo(pad, p); g.lineTo(cssSize - pad, p);
+      g.moveTo(p, pad); g.lineTo(p, cssSize - pad);
+    }
+    g.stroke();
+    g.lineWidth = 1.6;
+    g.strokeRect(pad - 0.5, pad - 0.5, (N - 1) * cell + 1, (N - 1) * cell + 1);
+
+    // 雅致棋盘坐标 (A-O, 15-1)
+    const coordCol = theme === 'obsidian' ? 'rgba(148, 163, 184, 0.52)'
+      : (theme === 'jade' ? 'rgba(167, 243, 208, 0.55)' : 'rgba(66, 38, 12, 0.62)');
+    const fontSz = Math.max(8, Math.round(pad * 0.36));
+    g.fillStyle = coordCol;
+    g.font = `700 ${fontSz}px system-ui, sans-serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (let i = 0; i < N; i++) {
+      const p = pad + i * cell;
+      g.fillText(COLS_LABEL[i], p, cssSize - pad * 0.42);
+      g.fillText(String(N - i), pad * 0.42, p);
+    }
+
+    // 五大星位天元
+    g.fillStyle = theme === 'obsidian' ? 'rgba(236, 201, 123, 0.78)'
+      : (theme === 'jade' ? 'rgba(254, 240, 138, 0.75)' : 'rgba(46, 24, 6, 0.84)');
+    for (const [r, col] of [[3, 3], [3, 11], [7, 7], [11, 3], [11, 11]]) {
+      g.beginPath();
+      g.arc(pad + col * cell, pad + r * cell, Math.max(2.7, cell * 0.115), 0, Math.PI * 2);
+      g.fill();
+    }
+
+    bgCache = c;
+    bgCacheKey = key;
+  }
+
+  function resizeBoard() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    cssSize = Math.max(240, Math.floor(Math.min(rect.width, rect.height) - (IS_MOBILE ? 8 : 14)));
+    const dpr = Math.min(window.devicePixelRatio || 1, IS_ANDROID ? 1.5 : 2);
+    canvas.width = Math.floor(cssSize * dpr);
+    canvas.height = Math.floor(cssSize * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pad = Math.round(cssSize * 0.062);
+    cell = (cssSize - pad * 2) / (N - 1);
+    bgCache = null;
+    buildBoardCache();
+    drawBoard();
+  }
+
+  function getVisibleHistory() {
+    return replayIdx >= 0 ? history.slice(0, replayIdx) : history;
+  }
+
+  function drawStone(x, y, rad, color, alpha = 1, scale = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const r = rad * scale;
+    // 柔落影
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+    ctx.beginPath(); ctx.arc(x + 1.6, y + 2.2, r, 0, Math.PI * 2); ctx.fill();
+
+    const g = ctx.createRadialGradient(x - r * 0.34, y - r * 0.34, r * 0.08, x, y, r);
+    if (color === BLACK) {
+      g.addColorStop(0, '#6a7284');
+      g.addColorStop(0.28, '#232730');
+      g.addColorStop(0.78, '#0c0d11');
+      g.addColorStop(1, '#040507');
+    } else {
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.5, '#f4efe3');
+      g.addColorStop(0.86, '#cfc7b5');
+      g.addColorStop(1, '#a69d8a');
+    }
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+
+    // 边缘玉石微光环
+    ctx.strokeStyle = color === BLACK ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBoard(nowTs = performance.now()) {
+    if (!board || board.length !== N) return;
+    buildBoardCache();
+    ctx.drawImage(bgCache, 0, 0, cssSize, cssSize);
+
+    const visHist = getVisibleHistory();
+    const rad = cell * 0.435;
+    const last = visHist.length ? visHist[visHist.length - 1] : null;
+    let needAnim = false;
+
+    // 1. 支招蓝圈
+    if (hintCell && !over && replayIdx < 0) {
+      const hx = pad + hintCell.c * cell, hy = pad + hintCell.r * cell;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(hx, hy, cell * 0.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.fill();
+    }
+
+    // 2. 棋子渲染
+    for (let i = 0; i < visHist.length; i++) {
+      const m = visHist[i];
+      const x = pad + m.c * cell, y = pad + m.r * cell;
+      let scale = 1;
+      if (stoneFx && stoneFx.r === m.r && stoneFx.c === m.c && i === visHist.length - 1) {
+        const dt = (nowTs - stoneFx.t0) / 260;
+        if (dt < 1) {
+          needAnim = true;
+          scale = dt < 0.45 ? 1.16 - 0.16 * (dt / 0.45) : 1;
+          // 扩散金环涟漪
+          ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - dt) * 0.72})`;
+          ctx.lineWidth = 2.2 * (1 - dt * 0.5);
+          ctx.beginPath(); ctx.arc(x, y, rad * (0.95 + dt * 0.85), 0, Math.PI * 2); ctx.stroke();
+        } else {
+          stoneFx = null;
+        }
+      }
+      drawStone(x, y, rad, m.color, 1, scale);
+
+      if (showNums || replayIdx >= 0) {
+        ctx.fillStyle = (last === m)
+          ? (m.color === BLACK ? '#fde047' : '#dc2626')
+          : (m.color === BLACK ? '#e2e8f0' : '#1e293b');
+        ctx.font = `800 ${Math.max(9, Math.round(rad * 0.78))}px system-ui, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(i + 1), x, y + 0.5);
+      } else if (last === m) {
+        // 朱砂红点 + 十字外框标亮最后一手
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath(); ctx.arc(x, y, Math.max(3, rad * 0.24), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(x, y, rad * 0.52, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    // 3. 防误触预选准星 & 桌面悬停半透明预览
+    const ghost = pendingCell || (!confirmMode ? hoverCell : null);
+    if (ghost && !over && replayIdx < 0 && canLocalAct() && board[ghost.r][ghost.c] === EMPTY) {
+      const gx = pad + ghost.c * cell, gy = pad + ghost.r * cell;
+      drawStone(gx, gy, rad, turn, pendingCell ? 0.62 : 0.36, 0.96);
+      if (pendingCell) {
+        // 四角准星支架
+        const bsz = rad * 1.14, arm = rad * 0.42;
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2;
+        for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          ctx.beginPath();
+          ctx.moveTo(gx + sx * bsz, gy + sy * (bsz - arm));
+          ctx.lineTo(gx + sx * bsz, gy + sy * bsz);
+          ctx.lineTo(gx + sx * (bsz - arm), gy + sy * bsz);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 4. 五连胜光轨 + 胜子高光环
+    if (winLine && winLine.length >= 5 && replayIdx < 0) {
+      const a = winLine[0], b2 = winLine[winLine.length - 1];
+      ctx.save();
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.9)';
+      ctx.lineWidth = Math.max(4.2, cell * 0.19);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pad + a[1] * cell, pad + a[0] * cell);
+      ctx.lineTo(pad + b2[1] * cell, pad + b2[0] * cell);
+      ctx.stroke();
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+      for (const [wr, wc] of winLine) {
+        ctx.beginPath(); ctx.arc(pad + wc * cell, pad + wr * cell, rad * 1.08, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (needAnim) {
+      cancelAnimationFrame(fxRaf);
+      fxRaf = requestAnimationFrame(drawBoard);
+    }
+  }
+
+  /* ==================== 7. 交互逻辑与对局流转 ==================== */
+  function canLocalAct() {
+    if (over || aiThinking || replayIdx >= 0) return false;
+    if (online.active) return !!online.peer && turn === online.myColor;
+    if (mode === 'pvp') return true;
+    return turn === humanColor;
+  }
+
+  function updateTurnLabel() {
+    const dot = `<span class="stone-dot ${turn === BLACK ? 'b' : 'w'}"></span>`;
+    if (replayIdx >= 0) {
+      turnLabel.innerHTML = `${dot}复盘模式（第 ${replayIdx}/${history.length} 手）`;
+      return;
+    }
+    if (online.active) {
+      if (!online.peer) {
+        turnLabel.innerHTML = `${dot}等待对手进房（房 ${online.roomId}）`;
+      } else if (over) {
+        turnLabel.innerHTML = `${dot}本局已定胜负`;
+      } else {
+        const myTurn = turn === online.myColor;
+        turnLabel.innerHTML = `${dot}${myTurn ? '轮到你落子' : `等待 ${online.peer.name} 落子…`}`;
+      }
+      $('seatBlack').classList.toggle('active-turn', !over && turn === BLACK);
+      $('seatWhite').classList.toggle('active-turn', !over && turn === WHITE);
+      return;
+    }
+    if (mode === 'pvp') {
+      turnLabel.innerHTML = `${dot}${turn === BLACK ? '轮到黑棋落子' : '轮到白棋落子'}`;
+    } else if (turn === humanColor) {
+      turnLabel.innerHTML = `${dot}轮到你落子（你执${humanColor === BLACK ? '黑' : '白'}）`;
+    } else {
+      turnLabel.innerHTML = `${dot}棋圣算杀中…`;
+    }
+  }
+
+  function clearPending() {
+    pendingCell = null;
+    $('confirmPill').classList.remove('show');
+  }
+
+  function setPending(r, c) {
+    pendingCell = { r, c };
+    $('confirmCoord').textContent = `${COLS_LABEL[c]}${N - r}`;
+    const pill = $('confirmPill');
+    pill.classList.toggle('at-top', r >= 11);
+    pill.classList.add('show');
+    sfx.tick();
+    drawBoard();
+  }
+
+  function resetGame(keepOnline = false) {
+    board = Array.from({ length: N }, () => new Array(N).fill(EMPTY));
+    history = [];
+    turn = BLACK;
+    over = false;
+    winLine = null;
+    hintCell = null;
+    hoverCell = null;
+    clearPending();
+    exitReplay(false);
+    aiThinking = false;
+    winBanner.classList.remove('show');
+    $('statMoves').textContent = '0';
+
+    if (online.active && keepOnline) {
+      masterTitle.textContent = `联机房 ${online.roomId} · 第 ${online.roundNo} 局`;
+      masterTitle.className = 'banter-tag live';
+      updateTurnLabel();
+      say(online.peer ? `第 ${online.roundNo} 局开战！你执${online.myColor === BLACK ? '黑棋先手' : '白棋后手'}。` : `已建房 ${online.roomId}，复制链接发微信拉人吧！`);
+      drawBoard();
+      return;
+    }
+
+    const names = { easy: '毒舌棋圣 · 入门', mid: '毒舌棋圣 · 宗师', hard: '毒舌棋圣 · 棋圣', pvp: '双人同屏对弈' };
+    masterTitle.textContent = names[mode];
+    masterTitle.className = 'banter-tag';
+    updateTurnLabel();
+    if (mode === 'pvp') {
+      say('双人同屏模式已开，手机放桌上各凭本事，落子无悔！');
+    } else if (humanColor === WHITE) {
+      say('让棋圣先走？行，那我天元一子先镇场！', 'smug');
+      drawBoard();
+      setTimeout(() => { if (!over && history.length === 0 && mode !== 'pvp' && !online.active) placeStone(7, 7, BLACK, false); }, 280);
+      return;
+    } else {
+      say('坐稳了，2.0 棋圣学会算跳三跳四了，别第一手还往边角躲。');
+    }
+    drawBoard();
+  }
+
+  function placeStone(r, c, color, fromNet = false) {
+    if (!inBounds(r, c) || board[r][c] !== EMPTY) return false;
+    board[r][c] = color;
+    history.push({ r, c, color });
+    hintCell = null;
+    clearPending();
+    stoneFx = { r, c, t0: performance.now() };
+    sfx.stone(color === BLACK);
+    $('statMoves').textContent = String(history.length);
+
+    if (online.active && !fromNet) {
+      sendOnline({ type: 'move', r, c, color, seq: history.length, roundNo: online.roundNo });
+    }
+
+    const wl = findWinLine(board, r, c, color);
+    if (wl) {
+      finishGame(color, wl, false);
+      return true;
+    }
+    if (history.length >= N * N) {
+      finishGame(0, null, true);
+      return true;
+    }
+
+    turn = oppOf(color);
+    updateTurnLabel();
+    drawBoard();
+    return false;
+  }
+
+  function finishGame(winnerColor, wl, isDraw, bySurrender = false) {
+    over = true;
+    winLine = wl;
+    aiThinking = false;
+    clearPending();
+    updateTurnLabel();
+    drawBoard();
+
+    if (isDraw) {
+      sfx.fanfare(true);
+      $('winTitle').textContent = '平局收官！';
+      $('winSub').textContent = '225 格下满难分伯仲，棋逢对手！';
+      say('居然把整个棋盘下满了，算咱俩打平！', 'normal');
+      winBanner.classList.add('show');
+      return;
+    }
+
+    if (online.active) {
+      const iWon = winnerColor === online.myColor;
+      if (winnerColor === BLACK) online.scoreBlack++; else online.scoreWhite++;
+      if (iWon) stats.olWins++; else stats.olLosses++;
+      saveStats();
+      updateOnlineScoreUI();
+      sfx.fanfare(iWon);
+      if (iWon) unlockAch('gomoku_3wins', '棋逢对手');
+      const winName = winnerColor === online.myColor ? myDisplayName() : (online.peer ? online.peer.name : '对手');
+      $('winTitle').textContent = iWon ? '你赢下这盘！' : `${winName} 胜出！`;
+      $('winSub').textContent = bySurrender
+        ? `${iWon ? '对手主动投子认负' : '你选择了投子认负'} · 共 ${history.length} 手 · 下一盘自动互换黑白`
+        : `共鏖战 ${history.length} 手 · 下一盘自动互换黑白先手`;
+      say(iWon ? `漂亮！把 ${online.peer ? online.peer.name : '对手'} 拿下了，点再来一盘换边继续！` : '这把失手了，换边再来一盘找回场子！', iWon ? 'smug' : 'panic');
+      winBanner.classList.add('show');
+      return;
+    }
+
+    if (mode === 'pvp') {
+      sfx.fanfare(true);
+      unlockAch('gomoku_3wins', '棋逢对手');
+      $('winTitle').textContent = winnerColor === BLACK ? '黑棋五连胜！' : '白棋五连胜！';
+      $('winSub').textContent = `共鏖战 ${history.length} 手，酣畅淋漓！`;
+      say(winnerColor === BLACK ? '黑棋拿下！白棋赶紧逐步复盘找借口吧。' : '白棋翻盘胜！黑棋这把没守住啊。', 'smug');
+      winBanner.classList.add('show');
+      return;
+    }
+
+    const playerWon = winnerColor === humanColor;
+    sfx.fanfare(playerWon);
+    if (playerWon) {
+      stats.wins++; saveStats();
+      if (mode === 'mid' || mode === 'hard') unlockAch('gomoku_master', '打服棋圣');
+      if (stats.wins >= 3) unlockAch('gomoku_3wins', '棋逢对手');
+      const line = pick(LINES.playerWin);
+      $('winTitle').textContent = '你战胜了棋圣！';
+      $('winSub').textContent = line;
+      say(line, 'panic');
+    } else {
+      stats.losses++; saveStats();
+      const line = pick(LINES.aiWin);
+      $('winTitle').textContent = '棋圣五连收官！';
+      $('winSub').textContent = line;
+      say(line, 'smug');
+    }
+    winBanner.classList.add('show');
+  }
+
+  function commitLocalMove(r, c) {
+    if (!canLocalAct() || !inBounds(r, c) || board[r][c] !== EMPTY) return;
+    if (useForbidden && turn === BLACK && isBlackForbidden(board, r, c)) {
+      sfx.tick();
+      showToast('黑棋触发禁手（三三/四四/长连），请换点落子');
+      say(pick(LINES.forbidden), 'smug');
+      return;
+    }
+
+    const aiColor = oppOf(humanColor);
+    const playerAtk = (!online.active && mode !== 'pvp') ? evalPointDetail(board, r, c, humanColor).score : 0;
+    const prevAiBest = (!online.active && mode !== 'pvp') ? getCandidates(board, aiColor, 1)[0] : null;
+    const missedWinBlock = prevAiBest && prevAiBest.atk >= 1_000_000 && !(prevAiBest.r === r && prevAiBest.c === c);
+
+    if (placeStone(r, c, turn, false)) return;
+    if (online.active || mode === 'pvp') return;
+
+    aiThinking = true;
+    updateTurnLabel();
+    setTimeout(() => {
+      if (over || online.active) { aiThinking = false; return; }
+      const move = computeBestMove(board, aiColor, mode);
+      const aiAtk = evalPointDetail(board, move.r, move.c, aiColor).score;
+      const won = placeStone(move.r, move.c, aiColor, false);
+      aiThinking = false;
+      updateTurnLabel();
+      if (won) return;
+
+      if (missedWinBlock) say(pick(LINES.blunder), 'smug');
+      else if (history.length <= 2) {
+        const edge = r <= 2 || r >= 12 || c <= 2 || c >= 12;
+        say(pick(edge ? LINES.openEdge : LINES.openGood), edge ? 'smug' : 'normal');
+      } else if (aiAtk >= 19_000) say(pick(LINES.aiAttack4), 'smug');
+      else if (playerAtk >= 16_000) say(pick(LINES.playerThreat), 'panic');
+      else if (aiAtk >= 16_000) say(pick(LINES.aiAttack3), 'smug');
+      else say(pick(LINES.normal), 'normal');
+    }, 180);
+  }
+
+  function pointerToCell(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const c = Math.round((clientX - rect.left - pad) / cell);
+    const r = Math.round((clientY - rect.top - pad) / cell);
+    return inBounds(r, c) ? { r, c } : null;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!canLocalAct()) return;
+    sfx.ensure();
+    const pt = pointerToCell(e.clientX, e.clientY);
+    if (!pt || board[pt.r][pt.c] !== EMPTY) return;
+    if (confirmMode) {
+      if (pendingCell && pendingCell.r === pt.r && pendingCell.c === pt.c) {
+        commitLocalMove(pt.r, pt.c);
+      } else {
+        setPending(pt.r, pt.c);
+      }
+    } else {
+      commitLocalMove(pt.r, pt.c);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !canLocalAct()) return;
+    const pt = pointerToCell(e.clientX, e.clientY);
+    const changed = (!!pt !== !!hoverCell) || (pt && hoverCell && (pt.r !== hoverCell.r || pt.c !== hoverCell.c));
+    if (changed) {
+      hoverCell = pt;
+      drawBoard();
+    }
+  });
+  canvas.addEventListener('pointerleave', () => {
+    if (hoverCell) { hoverCell = null; drawBoard(); }
+  });
+
+  $('btnConfirmPlace').addEventListener('click', () => {
+    if (pendingCell) commitLocalMove(pendingCell.r, pendingCell.c);
+  });
+  $('btnCancelPlace').addEventListener('click', () => { clearPending(); drawBoard(); });
+
+  /* ==================== 8. 逐步复盘播放器 ==================== */
+  function enterReplay() {
+    if (!history.length) { showToast('当前还没有落子可复盘'); return; }
+    winBanner.classList.remove('show');
+    clearPending();
+    replayIdx = history.length;
+    $('replayPill').classList.add('show');
+    syncReplayUI();
+  }
+  function exitReplay(redraw = true) {
+    replayIdx = -1;
+    $('replayPill').classList.remove('show');
+    if (redraw) { updateTurnLabel(); drawBoard(); }
+  }
+  function syncReplayUI() {
+    $('repStep').textContent = `${replayIdx}/${history.length}`;
+    updateTurnLabel();
+    drawBoard();
+  }
+  $('btnStartReplay').addEventListener('click', enterReplay);
+  $('btnReplayMob').addEventListener('click', () => { if (replayIdx >= 0) exitReplay(); else enterReplay(); });
+  $('repFirst').addEventListener('click', () => { replayIdx = 0; syncReplayUI(); });
+  $('repPrev').addEventListener('click', () => { if (replayIdx > 0) { replayIdx--; syncReplayUI(); } });
+  $('repNext').addEventListener('click', () => { if (replayIdx < history.length) { replayIdx++; syncReplayUI(); } });
+  $('repLast').addEventListener('click', () => { replayIdx = history.length; syncReplayUI(); });
+  $('repExit').addEventListener('click', () => exitReplay());
+
+  /* ==================== 9. 联机房间同步协议 ==================== */
+  function sendOnline(payload) {
+    if (!online.active || !online.client) return;
+    online.client.publish(online.topic, Object.assign({ from: online.myId, ts: Date.now() }, payload));
+  }
+
+  function updateOnlineScoreUI() {
+    const txt = `${online.scoreBlack} : ${online.scoreWhite}`;
+    $('sideDuelScore').textContent = txt;
+    $('onlineScoreMini').textContent = `黑${online.scoreBlack} : 白${online.scoreWhite}`;
+  }
+
+  function syncOnlineSeatsUI() {
+    const showOl = online.active;
+    $('olDuelCard').classList.toggle('show', showOl);
+    $('modeCardDesktop').style.display = showOl ? 'none' : 'block';
+    const swapRow = $('swapSideRow');
+    if (swapRow) swapRow.style.display = showOl ? 'none' : 'flex';
+    $('btnOnline').classList.toggle('live', showOl);
+    $('btnOnline').textContent = showOl ? `房${online.roomId}` : '⚔ 联机';
+    $('onlineScoreMini').classList.toggle('show', showOl);
+    $('btnTauntMob').style.display = showOl && IS_MOBILE ? 'inline-flex' : 'none';
+    $('btnSurrenderMob').style.display = showOl ? 'inline-flex' : 'none';
+    $('btnHint').style.display = showOl ? 'none' : 'inline-flex';
+
+    $('olEntryView').style.display = showOl ? 'none' : 'flex';
+    $('olRoomView').style.display = showOl ? 'flex' : 'none';
+    if (!showOl) return;
+
+    $('olRoomCodeText').textContent = online.roomId;
+    $('sideRoomCode').textContent = online.roomId;
+    const me = { name: `${myDisplayName()} (我)`, avatar: myAvatar };
+    const peer = online.peer ? { name: online.peer.name, avatar: online.peer.avatar } : { name: '等待对手进房…', avatar: 2 };
+    const blackP = online.myColor === BLACK ? me : peer;
+    const whiteP = online.myColor === WHITE ? me : peer;
+    $('seatBlackName').textContent = blackP.name;
+    $('seatBlackAva').src = avatarUrl(blackP.avatar);
+    $('seatWhiteName').textContent = whiteP.name;
+    $('seatWhiteAva').src = avatarUrl(whiteP.avatar);
+    $('olPeerHint').textContent = online.peer
+      ? `对手「${online.peer.name}」已入座！关闭弹窗即可开杀。`
+      : '等待对手进房… 点右上「复制邀战链接」丢微信群里，对方点开秒进！';
+    updateOnlineScoreUI();
+    updateTurnLabel();
+  }
+
+  function handleOnlineMsg(_topic, msg) {
+    if (!msg || msg.from === online.myId) return;
+
+    if (msg.type === 'hello') {
+      const firstJoin = !online.peer || online.peer.id !== msg.from;
+      // 房主保留自己颜色，非房主根据房主颜色自适应
+      if (!online.isHost && msg.isHost && msg.color) {
+        online.myColor = oppOf(msg.color);
+      }
+      online.peer = {
+        id: msg.from, name: String(msg.name || '对手').slice(0, 12),
+        avatar: Number(msg.avatar) || 0, color: oppOf(online.myColor), lastSeen: Date.now()
+      };
+      if (firstJoin) {
+        showToast(`⚔ ${online.peer.name} 进入房间！`, 2000);
+        closeModal('onlineModal');
+        say(`${online.peer.name} 已入座！你执${online.myColor === BLACK ? '黑先手' : '白后手'}，开干！`, 'normal');
+      }
+      syncOnlineSeatsUI();
+      // 房主主动同步当前完整棋局快照给刚进房/重连的对手
+      if (online.isHost) {
+        sendOnline({
+          type: 'sync', hostColor: online.myColor, roundNo: online.roundNo,
+          scoreBlack: online.scoreBlack, scoreWhite: online.scoreWhite,
+          moves: history, over, forbidden: useForbidden,
+          name: myDisplayName(), avatar: myAvatar
+        });
+      }
+    } else if (msg.type === 'sync') {
+      if (online.isHost) return;
+      online.myColor = oppOf(msg.hostColor || BLACK);
+      online.peer = {
+        id: msg.from, name: String(msg.name || '房主').slice(0, 12),
+        avatar: Number(msg.avatar) || 0, color: msg.hostColor || BLACK, lastSeen: Date.now()
+      };
+      online.roundNo = msg.roundNo || 1;
+      online.scoreBlack = msg.scoreBlack || 0;
+      online.scoreWhite = msg.scoreWhite || 0;
+      useForbidden = !!msg.forbidden;
+      syncToggleBtns();
+      // 若本地步数少于房主快照则全量恢复棋盘
+      if (Array.isArray(msg.moves) && msg.moves.length !== history.length) {
+        rebuildBoardFromMoves(msg.moves);
+      }
+      closeModal('onlineModal');
+      syncOnlineSeatsUI();
+      say(`已连上 ${online.peer.name} 的房间！你执${online.myColor === BLACK ? '黑先手' : '白后手'}。`, 'normal');
+    } else if (msg.type === 'move') {
+      if (msg.roundNo && msg.roundNo !== online.roundNo) return;
+      if (msg.seq === history.length + 1 && board[msg.r][msg.c] === EMPTY) {
+        placeStone(msg.r, msg.c, msg.color, true);
+      } else if (msg.seq > history.length + 1) {
+        sendOnline({ type: 'hello', isHost: online.isHost, color: online.myColor, name: myDisplayName(), avatar: myAvatar });
+      }
+    } else if (msg.type === 'taunt') {
+      const who = online.peer ? online.peer.name : '对手';
+      const txt = String(msg.text || '').slice(0, 30);
+      spawnDanmaku(`${who}：${txt}`);
+      say(`${who} 挑衅道：「${txt}」`, 'smug');
+      sfx.tick();
+    } else if (msg.type === 'undo_req') {
+      online.pendingUndoFromPeer = true;
+      $('undoReqText').textContent = `${online.peer ? online.peer.name : '对手'} 申请悔棋，同不同意？`;
+      $('undoReqBar').classList.add('show');
+      sfx.tick();
+    } else if (msg.type === 'undo_res') {
+      if (msg.ok) {
+        applyOnlineUndo(msg.popCount || 1);
+        showToast('对手大度批准了你的悔棋！');
+      } else {
+        showToast('对手无情拒绝了你的悔棋要求！');
+        spawnDanmaku('对手拒绝悔棋：落子无悔！');
+      }
+    } else if (msg.type === 'surrender') {
+      if (!over) finishGame(online.myColor, null, false, true);
+    } else if (msg.type === 'rematch') {
+      online.roundNo = msg.roundNo || (online.roundNo + 1);
+      online.myColor = oppOf(msg.senderNewColor || BLACK);
+      syncOnlineSeatsUI();
+      resetGame(true);
+      showToast(`换边再战！本局你执${online.myColor === BLACK ? '黑先手' : '白后手'}`);
+    } else if (msg.type === 'swap_color') {
+      if (!history.length) {
+        online.myColor = oppOf(msg.senderNewColor || BLACK);
+        syncOnlineSeatsUI();
+        resetGame(true);
+        showToast(`房主切换先手：现在你执${online.myColor === BLACK ? '黑' : '白'}`);
+      }
+    } else if (msg.type === 'leave') {
+      showToast(`${online.peer ? online.peer.name : '对手'} 离开了房间`);
+      online.peer = null;
+      syncOnlineSeatsUI();
+    }
+  }
+
+  function rebuildBoardFromMoves(moves) {
+    board = Array.from({ length: N }, () => new Array(N).fill(EMPTY));
+    history = [];
+    winLine = null; over = false; winBanner.classList.remove('show');
+    for (const m of moves) {
+      if (!inBounds(m.r, m.c)) continue;
+      board[m.r][m.c] = m.color;
+      history.push({ r: m.r, c: m.c, color: m.color });
+    }
+    turn = history.length % 2 === 0 ? BLACK : WHITE;
+    $('statMoves').textContent = String(history.length);
+    if (history.length) {
+      const last = history[history.length - 1];
+      const wl = findWinLine(board, last.r, last.c, last.color);
+      if (wl) { over = true; winLine = wl; }
+    }
+    updateTurnLabel();
+    drawBoard();
+  }
+
+  function applyOnlineUndo(popCnt) {
+    over = false; winLine = null; winBanner.classList.remove('show');
+    for (let i = 0; i < popCnt; i++) {
+      const m = history.pop();
+      if (m) board[m.r][m.c] = EMPTY;
+    }
+    turn = history.length % 2 === 0 ? BLACK : WHITE;
+    $('statMoves').textContent = String(history.length);
+    updateTurnLabel();
+    drawBoard();
+  }
+
+  function enterOnlineRoom(roomCode, asHost) {
+    const clean = String(roomCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    if (clean.length < 4) { $('olErr').textContent = '请输入 4 位有效房号'; return; }
+    $('olErr').textContent = '';
+
+    // 保存昵称
+    const nick = $('olNickInput').value.trim().slice(0, 12);
+    myNick = nick;
+    try { localStorage.setItem(STORAGE_NICK, myNick); } catch (_) {}
+
+    if (online.client) online.client.close();
+    clearInterval(online.hbTimer);
+
+    online.active = true;
+    online.roomId = clean;
+    online.isHost = asHost;
+    online.myColor = asHost ? BLACK : WHITE;
+    online.peer = null;
+    online.scoreBlack = 0; online.scoreWhite = 0; online.roundNo = 1;
+    online.topic = `hsx/gomoku/v2/${clean}`;
+
+    // 更新地址栏便于刷新保房
+    try {
+      const u = new URL(location.href);
+      u.searchParams.set('room', clean);
+      history.replaceState(null, '', u.toString());
+    } catch (_) {}
+
+    const cid = `hsx_gm_${clean}_${online.myId}`;
+    online.client = new MiniMqtt(MQTT_BROKERS.E, cid, handleOnlineMsg, (st) => {
+      const label = st === 'connected' ? '已连接' : (st === 'connecting' ? '连接中…' : '重连中…');
+      $('olConnBadge').textContent = label;
+      $('sideConnState').textContent = label;
+      if (st === 'connected') {
+        sendOnline({ type: 'hello', isHost: online.isHost, color: online.myColor, name: myDisplayName(), avatar: myAvatar });
+      }
+    });
+    online.client.subscribe(online.topic);
+    online.client.connect();
+
+    online.hbTimer = setInterval(() => {
+      if (online.active && online.client && online.client.connected && !online.peer) {
+        sendOnline({ type: 'hello', isHost: online.isHost, color: online.myColor, name: myDisplayName(), avatar: myAvatar });
+      }
+    }, 3000);
+
+    syncOnlineSeatsUI();
+    resetGame(true);
+  }
+
+  function leaveOnlineRoom() {
+    if (online.active) sendOnline({ type: 'leave' });
+    clearInterval(online.hbTimer);
+    if (online.client) { online.client.close(); online.client = null; }
+    online.active = false; online.roomId = ''; online.peer = null;
+    $('undoReqBar').classList.remove('show');
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete('room');
+      history.replaceState(null, '', u.toString());
+    } catch (_) {}
+    syncOnlineSeatsUI();
+    closeModal('onlineModal');
+    resetGame(false);
+    showToast('已退出联机房，回到单机模式');
+  }
+
+  function copyInviteLink() {
+    const base = location.origin && location.origin !== 'null'
+      ? `${location.origin}${location.pathname}`
+      : 'https://hsx.loc.cc/gomoku.html';
+    const url = `${base}?room=${online.roomId}`;
+    const text = `来杀一盘毒舌五子棋 2.0！房号 ${online.roomId}，点链接直接进：${url}`;
+    const ok = () => showToast(`已复制邀战链接（房号 ${online.roomId}），直接粘贴发微信！`, 2600);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok).catch(() => window.prompt('复制下面邀战信息发微信群：', text));
+    } else {
+      window.prompt('复制下面邀战信息发微信群：', text);
+    }
+  }
+
+  function genRoomCode() {
+    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    let s = '';
+    for (let i = 0; i < 4; i++) s += chars[Math.floor(Math.random() * chars.length)];
+    return s;
+  }
+
+  /* ==================== 10. UI 事件绑定 ==================== */
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(id) { $(id).classList.remove('open'); }
+  document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  document.querySelectorAll('.modal-mask').forEach(m => m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); }));
+
+  function syncAvatarPicker() {
+    $('olNickInput').value = myNick;
+    document.querySelectorAll('#olAvaPicker .ava-opt').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.ava) === myAvatar);
+    });
+  }
+  document.querySelectorAll('#olAvaPicker .ava-opt').forEach(b => {
+    b.addEventListener('click', () => {
+      myAvatar = Number(b.dataset.ava) || 0;
+      try { localStorage.setItem(STORAGE_AVATAR, String(myAvatar)); } catch (_) {}
+      syncAvatarPicker();
+      if (online.active) {
+        syncOnlineSeatsUI();
+        sendOnline({ type: 'hello', isHost: online.isHost, color: online.myColor, name: myDisplayName(), avatar: myAvatar });
+      }
+      showToast(`已切换头像：${AVA_LABELS[myAvatar]}`, 1200);
+    });
+  });
+
+  $('btnOnline').addEventListener('click', () => { syncAvatarPicker(); syncOnlineSeatsUI(); openModal('onlineModal'); });
+  $('btnOpenProfile').addEventListener('click', () => { syncAvatarPicker(); openModal('onlineModal'); });
+  $('avaClickArea').addEventListener('click', () => { syncAvatarPicker(); openModal('onlineModal'); });
+  $('btnCreateRoom').addEventListener('click', () => enterOnlineRoom(genRoomCode(), true));
+  $('btnJoinRoom').addEventListener('click', () => enterOnlineRoom($('olRoomInput').value, false));
+  $('olRoomInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') enterOnlineRoom(e.currentTarget.value, false); });
+  $('btnCopyInvite').addEventListener('click', copyInviteLink);
+  $('btnCopyRoomSide').addEventListener('click', copyInviteLink);
+  $('btnLeaveRoom').addEventListener('click', leaveOnlineRoom);
+
+  $('btnSwapRoomColor').addEventListener('click', () => {
+    if (!online.active) return;
+    if (history.length > 0) { showToast('对局中无法换边，打完这局自动互换'); return; }
+    online.myColor = oppOf(online.myColor);
+    sendOnline({ type: 'swap_color', senderNewColor: online.myColor });
+    syncOnlineSeatsUI();
+    resetGame(true);
+    showToast(`已切换：你执${online.myColor === BLACK ? '黑先手' : '白后手'}`);
+  });
+
+  function doSurrender() {
+    if (!online.active || over || !online.peer) return;
+    sendOnline({ type: 'surrender' });
+    finishGame(oppOf(online.myColor), null, false, true);
+  }
+  $('btnSurrenderSide').addEventListener('click', doSurrender);
+  $('btnSurrenderMob').addEventListener('click', doSurrender);
+
+  // 悔棋
+  $('btnUndo').addEventListener('click', () => {
+    if (aiThinking || !history.length || replayIdx >= 0) return;
+    if (online.active) {
+      if (!online.peer) return;
+      sendOnline({ type: 'undo_req' });
+      showToast('已向对手发送悔棋申请，等对方点头…');
+      return;
+    }
+    over = false; winLine = null; winBanner.classList.remove('show');
+    const popCnt = (mode !== 'pvp' && turn === humanColor && history.length >= 2) ? 2 : 1;
+    for (let i = 0; i < popCnt; i++) {
+      const m = history.pop();
+      if (m) board[m.r][m.c] = EMPTY;
+    }
+    turn = history.length % 2 === 0 ? BLACK : WHITE;
+    $('statMoves').textContent = String(history.length);
+    updateTurnLabel();
+    say(pick(LINES.undo), 'smug');
+    drawBoard();
+  });
+
+  $('btnApproveUndo').addEventListener('click', () => {
+    $('undoReqBar').classList.remove('show');
+    if (!online.active || !history.length) return;
+    const popCnt = (turn === online.myColor) ? 1 : Math.min(2, history.length);
+    applyOnlineUndo(popCnt);
+    sendOnline({ type: 'undo_res', ok: true, popCount: popCnt });
+    showToast('已同意对手悔棋');
+  });
+  $('btnRejectUndo').addEventListener('click', () => {
+    $('undoReqBar').classList.remove('show');
+    sendOnline({ type: 'undo_res', ok: false });
+    showToast('已拒绝悔棋：落子无悔！');
+  });
+
+  // 支招
+  $('btnHint').addEventListener('click', () => {
+    if (over || aiThinking || online.active || replayIdx >= 0) return;
+    hintCell = computeBestMove(board, turn, 'mid');
+    say(pick(LINES.hint), 'normal');
+    drawBoard();
+  });
+
+  // 重开 / 再来一盘
+  function handlePlayAgain() {
+    if (online.active) {
+      online.roundNo++;
+      online.myColor = oppOf(online.myColor);
+      sendOnline({ type: 'rematch', roundNo: online.roundNo, senderNewColor: online.myColor });
+      syncOnlineSeatsUI();
+      resetGame(true);
+      showToast(`第 ${online.roundNo} 局！换边你执${online.myColor === BLACK ? '黑先手' : '白后手'}`);
+    } else {
+      resetGame(false);
+    }
+  }
+  $('btnReset').addEventListener('click', handlePlayAgain);
+  $('btnPlayAgain').addEventListener('click', handlePlayAgain);
+  $('btnHideWin').addEventListener('click', () => winBanner.classList.remove('show'));
+
+  // 音效开关
+  $('btnSound').addEventListener('click', (e) => {
+    sfx.enabled = !sfx.enabled;
+    e.currentTarget.classList.toggle('active', sfx.enabled);
+    e.currentTarget.textContent = sfx.enabled ? '音效' : '静音';
+  });
+
+  // 快捷弹幕渲染
+  function sendTaunt(txt) {
+    if (!online.active) return;
+    sendOnline({ type: 'taunt', text: txt });
+    spawnDanmaku(`我：${txt}`);
+    closeModal('tauntModal');
+  }
+  ['tauntGridSide', 'tauntGridMob'].forEach(gid => {
+    const box = $(gid);
+    TAUNTS.forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'taunt-btn'; b.type = 'button'; b.textContent = t;
+      b.addEventListener('click', () => sendTaunt(t));
+      box.appendChild(b);
+    });
+  });
+  $('btnTauntMob').addEventListener('click', () => openModal('tauntModal'));
+
+  // 模式切换
+  document.querySelectorAll('[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (online.active) { showToast('请先退出联机房再切单机模式'); return; }
+      mode = btn.dataset.mode;
+      document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      resetGame(false);
+    });
+  });
+
+  // 棋盘材质切换
+  function applyTheme(t) {
+    theme = t;
+    prefs.theme = t; savePrefs();
+    boardFrame.className = 'board-frame' + (t === 'wood' ? '' : ` ${t}`);
+    document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+    bgCache = null;
+    drawBoard();
+  }
+  document.querySelectorAll('[data-theme]').forEach(btn => {
+    btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+  });
+
+  // 手感与规则切换
+  function syncToggleBtns() {
+    $('btnSwapSide').textContent = humanColor === BLACK ? '执黑先手' : '执白后手';
+    $('btnSwapSideMob').textContent = humanColor === BLACK ? '执黑' : '执白';
+
+    $('btnConfirmMode').textContent = confirmMode ? '已开启' : '关闭';
+    $('btnConfirmMode').classList.toggle('active', confirmMode);
+    $('btnConfirmModeMob').textContent = confirmMode ? '防误触:开' : '防误触:关';
+    $('btnConfirmModeMob').classList.toggle('active', confirmMode);
+
+    $('btnShowNums').textContent = showNums ? '已开启' : '关闭';
+    $('btnShowNums').classList.toggle('active', showNums);
+    $('btnShowNumsMob').classList.toggle('active', showNums);
+
+    $('btnForbidden').textContent = useForbidden ? '已开启' : '关闭';
+    $('btnForbidden').classList.toggle('active', useForbidden);
+    $('btnForbiddenMob').textContent = useForbidden ? '禁手:开' : '禁手:关';
+    $('btnForbiddenMob').classList.toggle('active', useForbidden);
+  }
+
+  function toggleSwapSide() {
+    if (online.active) { showToast('联机请在房间弹窗内互换先手'); return; }
+    humanColor = oppOf(humanColor);
+    syncToggleBtns();
+    resetGame(false);
+  }
+  function toggleConfirm() {
+    confirmMode = !confirmMode;
+    prefs.confirmMode = confirmMode; savePrefs();
+    clearPending(); syncToggleBtns(); drawBoard();
+    showToast(confirmMode ? '已开启防误触：点一次预览，再点或按确认落子' : '已切换为单击直接落子', 1800);
+  }
+  function toggleNums() {
+    showNums = !showNums;
+    prefs.showNums = showNums; savePrefs();
+    syncToggleBtns(); drawBoard();
+  }
+  function toggleForbidden() {
+    useForbidden = !useForbidden;
+    prefs.forbidden = useForbidden; savePrefs();
+    syncToggleBtns();
+    showToast(useForbidden ? '已开启黑棋三三/四四/长连禁手' : '已切回无禁手自由规则', 1600);
+  }
+
+  $('btnSwapSide').addEventListener('click', toggleSwapSide);
+  $('btnSwapSideMob').addEventListener('click', toggleSwapSide);
+  $('btnConfirmMode').addEventListener('click', toggleConfirm);
+  $('btnConfirmModeMob').addEventListener('click', toggleConfirm);
+  $('btnShowNums').addEventListener('click', toggleNums);
+  $('btnShowNumsMob').addEventListener('click', toggleNums);
+  $('btnForbidden').addEventListener('click', toggleForbidden);
+  $('btnForbiddenMob').addEventListener('click', toggleForbidden);
+
+  // 初始化
+  window.addEventListener('resize', resizeBoard);
+  saveStats();
+  syncAvatarPicker();
+  syncToggleBtns();
+  applyTheme(theme);
+  resizeBoard();
+
+  // 检查 URL ?room=XXXX 自动进房
+  const urlRoom = new URLSearchParams(location.search).get('room');
+  if (urlRoom && urlRoom.trim().length >= 4) {
+    enterOnlineRoom(urlRoom, false);
+  } else {
+    resetGame(false);
+  }
+})();
+</script>
+</body>
+</html>
