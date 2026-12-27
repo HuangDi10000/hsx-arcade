@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0a07">
-<title>毒舌五子棋 2.0 · 棋圣对弈 · HSX ARCADE</title>
+<title>毒舌五子棋 2.1 · 棋神对弈 · HSX ARCADE</title>
 <style>
   :root {
     --bg: #0c0907;
@@ -242,6 +242,22 @@
   }
   .chip:hover { border-color: rgba(236, 201, 123, 0.42); color: #f5efe4; }
   .chip.active { border-color: var(--gold); background: rgba(202, 148, 48, 0.28); color: #fff; }
+  .chip.span2 { grid-column: span 2; }
+  .chip.god { border-color: rgba(192, 132, 252, 0.45); color: #e9d5ff; }
+  .chip.god.active { border-color: #c084fc; background: linear-gradient(135deg, rgba(126, 34, 206, 0.6), rgba(190, 24, 93, 0.45)); color: #fff; }
+  .btn.god-btn { border-color: rgba(192, 132, 252, 0.55); color: #e9d5ff; }
+  .btn.god-btn.active { border-color: #c084fc; background: rgba(126, 34, 206, 0.6); color: #fff; }
+  .cert-pill { display: none; padding: 0 6px; border-radius: 4px; font-weight: 800; font-size: 10px; }
+  .cert-pill.show { display: inline-block; }
+  .cert-pill.clean { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+  .cert-pill.dirty { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.4); }
+  .cert-stamp {
+    display: none; align-self: center; padding: 4px 12px; border-radius: 6px;
+    border: 2px solid #f59e0b; color: #fcd34d; font-size: 12px; font-weight: 900; letter-spacing: 1px;
+    transform: rotate(-3deg);
+  }
+  .cert-stamp.show { display: inline-block; }
+  .cert-stamp.clean { border-color: #10b981; color: #6ee7b7; }
   .toggle-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     font-size: 11.5px; color: #ddd2be; padding: 4px 0;
@@ -369,7 +385,7 @@
   <header class="topbar">
     <div class="brand">
       <a class="back-btn" href="./index.html">← 大厅</a>
-      <div class="title">毒舌五子棋<span class="title-badge">2.0</span><span class="title-sub"> · 棋圣对弈</span></div>
+      <div class="title">毒舌五子棋<span class="title-badge">2.1</span><span class="title-sub"> · 棋神对弈</span></div>
     </div>
     <div class="top-btns">
       <button class="btn online-btn" id="btnOnline" type="button">⚔ 联机</button>
@@ -389,6 +405,7 @@
       <div class="banter-meta">
         <span class="banter-tag" id="masterTitle">毒舌棋圣 · 宗师</span>
         <span class="turn-pill" id="turnLabel"><span class="stone-dot b"></span>黑棋先手（你执黑）</span>
+        <span class="cert-pill" id="certPill"></span>
       </div>
       <div class="banter-text" id="banterText">坐稳了，2.0 棋圣学会算跳三跳四了，别第一手还往边角躲。</div>
     </div>
@@ -422,6 +439,7 @@
         <div class="win-banner" id="winBanner">
           <h3 id="winTitle">黑棋五连胜！</h3>
           <p id="winSub">行啊，这步冲四真把我晃到了。</p>
+          <div class="cert-stamp" id="certStamp"></div>
           <div class="win-actions">
             <button class="primary-btn" id="btnPlayAgain" type="button">再来一盘</button>
             <button class="btn" id="btnStartReplay" type="button" style="height:34px;padding:0 12px;">逐步复盘</button>
@@ -469,7 +487,8 @@
           <button class="chip" data-mode="easy" type="button">入门陪练</button>
           <button class="chip active" data-mode="mid" type="button">宗师 AI</button>
           <button class="chip" data-mode="hard" type="button">棋圣 AI</button>
-          <button class="chip" data-mode="pvp" type="button">双人同屏</button>
+          <button class="chip god" data-mode="god" type="button">⚡ 棋神 AI</button>
+          <button class="chip span2" data-mode="pvp" type="button">双人同屏</button>
         </div>
       </div>
 
@@ -509,6 +528,7 @@
         </div>
         <div class="score-row"><span>战胜 AI 局数</span><strong id="statWins">0</strong></div>
         <div class="score-row"><span>被棋圣暴打</span><strong id="statLosses">0</strong></div>
+        <div class="score-row"><span>斩落棋神</span><strong id="statGodWins">0</strong></div>
         <div class="score-row"><span>联机胜 / 负</span><strong id="statOlRecord">0 / 0</strong></div>
         <div class="score-row"><span>当前手数</span><strong id="statMoves">0</strong></div>
       </div>
@@ -522,12 +542,11 @@
         <button class="btn" data-mode="easy" type="button">入门</button>
         <button class="btn active" data-mode="mid" type="button">宗师</button>
         <button class="btn" data-mode="hard" type="button">棋圣</button>
+        <button class="btn god-btn" data-mode="god" type="button">⚡棋神</button>
         <button class="btn" data-mode="pvp" type="button">双人</button>
       </div>
       <div class="mob-group">
-        <button class="btn active" data-theme="wood" type="button">楠木</button>
-        <button class="btn" data-theme="jade" type="button">翠玉</button>
-        <button class="btn" data-theme="obsidian" type="button">曜石</button>
+        <button class="btn active" id="btnThemeMob" type="button">楠木</button>
       </div>
     </div>
     <div class="mob-row">
@@ -665,7 +684,7 @@
       '行，这手放角落我算你战略性让三步。'
     ],
     openGood: [
-      '中腹落子，还算懂点棋理，2.0 棋圣可不会手软。',
+      '中腹落子，还算懂点棋理，可别小看这盘棋。',
       '天元附近摆架势？行，那我就不让着你了。',
       '有点东西，这开局像练过两天。'
     ],
@@ -721,6 +740,36 @@
   };
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
+  const GOD_LINES = {
+    start: [
+      '棋神已入座：连续冲四、连续活三、多层推演全开，发毒誓也救不了你。',
+      '想赢我？先零悔棋零支招再说，认证章我都替你刻好了。',
+      '棋圣是我徒弟。它漏的那些点，我一个都不会漏。'
+    ],
+    vcf: [
+      '连续冲四已经算穿了，接下来你每一步都只能跟着我堵。',
+      '这条冲四链我早算到头了，堵吧，堵到底也是五连。'
+    ],
+    vct: [
+      '活三连环算杀启动，喘口气的机会都不给你。',
+      '一路活三压过去，你防得了一条防不了两条。'
+    ],
+    kill: [
+      '推演到底了，这盘已经没有翻盘点。',
+      '终局我看到了，你还在看下一步。'
+    ],
+    aiWin: [
+      '棋神收官。钓鱼佬的毒誓，留着下次用吧。',
+      '五连到手，回去把棋圣再练一百盘再来。',
+      '算杀到底，复盘看看你是哪一步开始没得选的。'
+    ],
+    playerWin: [
+      '……行，这盘我认。截图吧，你配得上。',
+      '被你斩了？这盘复盘我自己都要看三遍。',
+      '能赢棋神的人不多，你算一个。'
+    ]
+  };
+
   let toastTimer = null;
   function showToast(msg, ms = 2200) {
     const el = $('toastEl');
@@ -748,7 +797,7 @@
     } else if (online.active && online.peer) {
       masterAva.innerHTML = `<img src="${avatarUrl(online.peer.avatar)}" alt="">`;
     } else {
-      masterAva.innerHTML = `<img src="${avatarUrl(mode === 'hard' ? 1 : (mode === 'mid' ? 2 : 3))}" alt="">`;
+      masterAva.innerHTML = `<img src="${avatarUrl(mode === 'god' ? 0 : (mode === 'hard' ? 1 : (mode === 'mid' ? 2 : 3)))}" alt="">`;
     }
     moodDot.textContent = mood === 'panic' ? '汗' : (mood === 'smug' ? '笑' : (online.active ? '战' : '棋'));
   }
@@ -1108,12 +1157,13 @@
 
   const stats = (() => {
     try {
-      return Object.assign({ wins: 0, losses: 0, olWins: 0, olLosses: 0 }, JSON.parse(localStorage.getItem(STAT_KEY) || '{}'));
-    } catch (_) { return { wins: 0, losses: 0, olWins: 0, olLosses: 0 }; }
+      return Object.assign({ wins: 0, losses: 0, olWins: 0, olLosses: 0, godWins: 0 }, JSON.parse(localStorage.getItem(STAT_KEY) || '{}'));
+    } catch (_) { return { wins: 0, losses: 0, olWins: 0, olLosses: 0, godWins: 0 }; }
   })();
   function saveStats() {
     try { localStorage.setItem(STAT_KEY, JSON.stringify(stats)); } catch (_) {}
     $('statWins').textContent = stats.wins;
+    $('statGodWins').textContent = stats.godWins || 0;
     $('statLosses').textContent = stats.losses;
     $('statOlRecord').textContent = `${stats.olWins} / ${stats.olLosses}`;
   }
@@ -1267,6 +1317,51 @@
   let pendingCell = null;
   let aiThinking = false;
   let replayIdx = -1; // >=0 时处于逐步复盘模式
+  let gameUndos = 0, gameHints = 0, gameToken = 0;
+
+  // 棋神引擎：独立 Web Worker 后台推演，不卡主线程
+  let godWorker = null, godReqId = 0, godPending = null;
+  function getGodWorker() {
+    if (godWorker) return godWorker;
+    try {
+      godWorker = new Worker('./assets/gomoku-god.js?v=1');
+      godWorker.onmessage = (e) => {
+        const d = e.data || {};
+        if (godPending && d.id === godPending.id) {
+          const cb = godPending.cb;
+          godPending = null;
+          cb(d.error ? null : d);
+        }
+      };
+      godWorker.onerror = () => {
+        try { godWorker.terminate(); } catch (_) {}
+        godWorker = null;
+        if (godPending) { const cb = godPending.cb; godPending = null; cb(null); }
+      };
+    } catch (_) { godWorker = null; }
+    return godWorker;
+  }
+  function requestGodMove(aiColor, cb) {
+    const w = getGodWorker();
+    if (!w) { cb(null); return; }
+    const id = ++godReqId;
+    godPending = { id, cb };
+    w.postMessage({
+      type: 'think', id, aiColor, forbidden: useForbidden,
+      timeMs: IS_MOBILE ? 2200 : 1800,
+      moves: history.map(m => ({ r: m.r, c: m.c, color: m.color }))
+    });
+  }
+
+  function updateCertPill() {
+    const el = $('certPill');
+    if (!el) return;
+    const show = !online.active && mode !== 'pvp';
+    if (!show) { el.className = 'cert-pill'; return; }
+    const clean = gameUndos === 0 && gameHints === 0;
+    el.className = 'cert-pill show ' + (clean ? 'clean' : 'dirty');
+    el.textContent = clean ? '零悔棋 · 零支招' : `悔棋 ${gameUndos} · 支招 ${gameHints}`;
+  }
 
   // 落子涟漪与弹性动效
   let stoneFx = null; // { r, c, t0 }
@@ -1540,12 +1635,17 @@
       $('seatWhite').classList.toggle('active-turn', !over && turn === WHITE);
       return;
     }
+    updateCertPill();
+    if (over) {
+      turnLabel.innerHTML = `${dot}本局已结束 · 点「再来一盘」`;
+      return;
+    }
     if (mode === 'pvp') {
       turnLabel.innerHTML = `${dot}${turn === BLACK ? '轮到黑棋落子' : '轮到白棋落子'}`;
     } else if (turn === humanColor) {
       turnLabel.innerHTML = `${dot}轮到你落子（你执${humanColor === BLACK ? '黑' : '白'}）`;
     } else {
-      turnLabel.innerHTML = `${dot}棋圣算杀中…`;
+      turnLabel.innerHTML = `${dot}${mode === 'god' ? '棋神推演中…' : '棋圣算杀中…'}`;
     }
   }
 
@@ -1575,6 +1675,8 @@
     clearPending();
     exitReplay(false);
     aiThinking = false;
+    gameUndos = 0; gameHints = 0; gameToken++;
+    $('certStamp').className = 'cert-stamp';
     winBanner.classList.remove('show');
     $('statMoves').textContent = '0';
 
@@ -1587,7 +1689,7 @@
       return;
     }
 
-    const names = { easy: '毒舌棋圣 · 入门', mid: '毒舌棋圣 · 宗师', hard: '毒舌棋圣 · 棋圣', pvp: '双人同屏对弈' };
+    const names = { easy: '毒舌棋圣 · 入门', mid: '毒舌棋圣 · 宗师', hard: '毒舌棋圣 · 棋圣', god: '⚡ 毒舌棋神 · 弑神关', pvp: '双人同屏对弈' };
     masterTitle.textContent = names[mode];
     masterTitle.className = 'banter-tag';
     updateTurnLabel();
@@ -1598,6 +1700,8 @@
       drawBoard();
       setTimeout(() => { if (!over && history.length === 0 && mode !== 'pvp' && !online.active) placeStone(7, 7, BLACK, false); }, 280);
       return;
+    } else if (mode === 'god') {
+      say(pick(GOD_LINES.start), 'smug');
     } else {
       say('坐稳了，2.0 棋圣学会算跳三跳四了，别第一手还往边角躲。');
     }
@@ -1680,19 +1784,29 @@
     }
 
     const playerWon = winnerColor === humanColor;
+    const isGod = mode === 'god';
+    const clean = gameUndos === 0 && gameHints === 0;
     sfx.fanfare(playerWon);
+    const stamp = $('certStamp');
+    stamp.className = 'cert-stamp show' + (clean ? ' clean' : '');
+    stamp.textContent = clean
+      ? `✔ 零悔棋 · 零支招${isGod ? ' · 棋神局' : ''}`
+      : `悔棋 ${gameUndos} 次 · 支招 ${gameHints} 次`;
     if (playerWon) {
-      stats.wins++; saveStats();
-      if (mode === 'mid' || mode === 'hard') unlockAch('gomoku_master', '打服棋圣');
+      stats.wins++;
+      if (isGod) stats.godWins = (stats.godWins || 0) + 1;
+      saveStats();
+      if (mode === 'mid' || mode === 'hard' || isGod) unlockAch('gomoku_master', '打服棋圣');
       if (stats.wins >= 3) unlockAch('gomoku_3wins', '棋逢对手');
-      const line = pick(LINES.playerWin);
-      $('winTitle').textContent = '你战胜了棋圣！';
+      if (isGod && clean) setTimeout(() => unlockAch('gomoku_god', '逆天弑神'), 1200);
+      const line = isGod ? pick(GOD_LINES.playerWin) : pick(LINES.playerWin);
+      $('winTitle').textContent = isGod ? (clean ? '⚡ 逆天弑神！' : '你斩落了棋神！') : '你战胜了棋圣！';
       $('winSub').textContent = line;
       say(line, 'panic');
     } else {
       stats.losses++; saveStats();
-      const line = pick(LINES.aiWin);
-      $('winTitle').textContent = '棋圣五连收官！';
+      const line = isGod ? pick(GOD_LINES.aiWin) : pick(LINES.aiWin);
+      $('winTitle').textContent = isGod ? '棋神五连收官！' : '棋圣五连收官！';
       $('winSub').textContent = line;
       say(line, 'smug');
     }
@@ -1718,16 +1832,19 @@
 
     aiThinking = true;
     updateTurnLabel();
-    setTimeout(() => {
-      if (over || online.active) { aiThinking = false; return; }
-      const move = computeBestMove(board, aiColor, mode);
+    const token = gameToken;
+    const afterAi = (res) => {
+      if (token !== gameToken || over || online.active) { if (token === gameToken) aiThinking = false; return; }
+      let move = res;
+      if (!move || !inBounds(move.r, move.c) || board[move.r][move.c] !== EMPTY) move = computeBestMove(board, aiColor, 'hard');
       const aiAtk = evalPointDetail(board, move.r, move.c, aiColor).score;
       const won = placeStone(move.r, move.c, aiColor, false);
       aiThinking = false;
       updateTurnLabel();
       if (won) return;
 
-      if (missedWinBlock) say(pick(LINES.blunder), 'smug');
+      if (mode === 'god' && res && (res.tag === 'vcf' || res.tag === 'vct' || res.tag === 'kill')) say(pick(GOD_LINES[res.tag]), 'smug');
+      else if (missedWinBlock) say(pick(LINES.blunder), 'smug');
       else if (history.length <= 2) {
         const edge = r <= 2 || r >= 12 || c <= 2 || c >= 12;
         say(pick(edge ? LINES.openEdge : LINES.openGood), edge ? 'smug' : 'normal');
@@ -1735,7 +1852,9 @@
       else if (playerAtk >= 16_000) say(pick(LINES.playerThreat), 'panic');
       else if (aiAtk >= 16_000) say(pick(LINES.aiAttack3), 'smug');
       else say(pick(LINES.normal), 'normal');
-    }, 180);
+    };
+    if (mode === 'god') requestGodMove(aiColor, afterAi);
+    else setTimeout(() => afterAi(computeBestMove(board, aiColor, mode)), 180);
   }
 
   function pointerToCell(clientX, clientY) {
@@ -2051,7 +2170,7 @@
       ? `${location.origin}${location.pathname}`
       : 'https://hsx.loc.cc/gomoku.html';
     const url = `${base}?room=${online.roomId}`;
-    const text = `来杀一盘毒舌五子棋 2.0！房号 ${online.roomId}，点链接直接进：${url}`;
+    const text = `来杀一盘毒舌五子棋 2.1！房号 ${online.roomId}，点链接直接进：${url}`;
     const ok = () => showToast(`已复制邀战链接（房号 ${online.roomId}），直接粘贴发微信！`, 2600);
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(ok).catch(() => window.prompt('复制下面邀战信息发微信群：', text));
@@ -2137,8 +2256,10 @@
     }
     turn = history.length % 2 === 0 ? BLACK : WHITE;
     $('statMoves').textContent = String(history.length);
+    if (mode !== 'pvp') gameUndos++;
+    $('certStamp').className = 'cert-stamp';
     updateTurnLabel();
-    say(pick(LINES.undo), 'smug');
+    say(mode === 'god' ? '悔棋记下了。赢了也拿不到「零悔棋」认证，想清楚。' : pick(LINES.undo), 'smug');
     drawBoard();
   });
 
@@ -2160,7 +2281,8 @@
   $('btnHint').addEventListener('click', () => {
     if (over || aiThinking || online.active || replayIdx >= 0) return;
     hintCell = computeBestMove(board, turn, 'mid');
-    say(pick(LINES.hint), 'normal');
+    if (mode !== 'pvp') { gameHints++; updateCertPill(); }
+    say(mode === 'god' ? '支招记下了，这盘弑神勋章与你无缘。' : pick(LINES.hint), 'normal');
     drawBoard();
   });
 
@@ -2222,11 +2344,17 @@
     prefs.theme = t; savePrefs();
     boardFrame.className = 'board-frame' + (t === 'wood' ? '' : ` ${t}`);
     document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+    const tm = $('btnThemeMob');
+    if (tm) tm.textContent = ({ wood: '楠木', jade: '翠玉', obsidian: '曜石' })[t] || '楠木';
     bgCache = null;
     drawBoard();
   }
   document.querySelectorAll('[data-theme]').forEach(btn => {
     btn.addEventListener('click', () => applyTheme(btn.dataset.theme));
+  });
+  $('btnThemeMob').addEventListener('click', () => {
+    const seq = ['wood', 'jade', 'obsidian'];
+    applyTheme(seq[(seq.indexOf(theme) + 1) % seq.length]);
   });
 
   // 手感与规则切换
