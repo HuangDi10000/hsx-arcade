@@ -1322,7 +1322,7 @@
       </button>
       <button class="nav-tab" data-view="bank">
         <span>词库</span>
-        <span class="badge-count" id="tabWordCount">24</span>
+        <span class="badge-count" id="tabWordCount">45</span>
       </button>
       <button class="nav-tab" data-view="manage">
         <span>计划/加词</span>
@@ -1341,6 +1341,10 @@
           <option value="day3">第 3 天（温度 + 智能体 11–15）</option>
           <option value="day4">第 4 天（工作流 + 连路 + 输出 16–20）</option>
           <option value="day5">第 5 天（结果与毛病 21–24）</option>
+          <option value="day6">第 6 天（AI 补充 + 今天 25–29）</option>
+          <option value="day7">第 7 天（日常词 30–34）</option>
+          <option value="day8">第 8 天（日常 + Python 35–39）</option>
+          <option value="day9">第 9 天（Python 词 40–45）</option>
           <option value="all">全部词库（乱序刷）</option>
         </select>
 
@@ -1519,7 +1523,7 @@
     'use strict';
 
     // =========================================================
-    // 1. BUILT-IN 24 AI WORDS (Strictly aligned with user's doc)
+    // 1. BUILT-IN 45 WORDS (24 AI + dataset/algorithm + 日常8 + Python9 + variable/node)
     // =========================================================
     const BUILTIN_WORDS = [
       // 模型本身 (6)
@@ -1746,6 +1750,195 @@
         ipa: '/ˈkwoʊ.tə/', syllables: 'quo + ta',
         cloze: '会员不同档位对应的可用总量和「倍数」，叫 ___ 。',
         confusable: '注意是 qu-o-ta，不是 qouta。'
+      },
+      {
+        id: 'w25', day: 6, group: 'AI 补充',
+        word: 'dataset', cn: '数据集',
+        explain: '喂给模型学习的一批数据。',
+        where: '训练、微调都要用',
+        ipa: '/ˈdeɪ.tə.set/', syllables: 'da + ta + set',
+        cloze: '喂给模型学习的那一批数据，叫 ___ 。',
+        confusable: 'data（数据）+ set（一套），连写。'
+      },
+      {
+        id: 'w26', day: 6, group: 'AI 补充',
+        word: 'algorithm', cn: '算法',
+        explain: '解决问题的一套步骤。',
+        where: '程序背后的办法',
+        ipa: '/ˈæl.ɡə.rɪ.ðəm/', syllables: 'al + go + ri + thm',
+        cloze: '解决问题的一套固定步骤，叫 ___ 。',
+        confusable: '别跟 parameter 混：algorithm 是办法，parameter 是参数。'
+      },
+      {
+        id: 'w27', day: 6, group: 'AI 补充',
+        word: 'variable', cn: '变量',
+        explain: '给一个值起的名字，之后用名字取它。',
+        where: 'Python 里 score 就是',
+        ipa: '/ˈveə.ri.ə.bəl/', syllables: 'va + ri + a + ble',
+        cloze: '给一个值起名字、之后用名字取它，这个名字叫 ___ 。',
+        confusable: '拆 va-ri-a-ble，结尾是 ble 不是 bel。'
+      },
+      {
+        id: 'w28', day: 6, group: 'AI 补充',
+        word: 'node', cn: '节点',
+        explain: '流程图里的一步、一个点。',
+        where: 'Dify 工作流里一块块的',
+        ipa: '/noʊd/', syllables: 'node（单音节）',
+        cloze: 'Dify 工作流里一块块的每一步，叫一个 ___ 。',
+        confusable: '注意字母顺序 n-o-d-e，别串成 onde。'
+      },
+      {
+        id: 'w29', day: 6, group: '日常词',
+        word: 'today', cn: '今天',
+        explain: '就是今天。',
+        where: '日常安排',
+        ipa: '/təˈdeɪ/', syllables: 'to + day',
+        cloze: '不是昨天也不是明天，就是 ___ 。',
+        confusable: 'to + day（天）。'
+      },
+      {
+        id: 'w30', day: 7, group: '日常词',
+        word: 'busy', cn: '忙',
+        explain: '没空、忙着。',
+        where: '推迟学习时说',
+        ipa: '/ˈbɪz.i/', syllables: 'bus + y',
+        cloze: '没空、忙着的时候说 ___ 。',
+        confusable: '读音像“比兹”，拼写 bus+y。'
+      },
+      {
+        id: 'w31', day: 7, group: '日常词',
+        word: 'want', cn: '想要',
+        explain: '心里想要。',
+        where: '跟 need 分清',
+        ipa: '/wɒnt/', syllables: 'want（单音节）',
+        cloze: '心里想要、但不一定必须，是 ___ 。',
+        confusable: 'want 是想要，need 是需要、必须。'
+      },
+      {
+        id: 'w32', day: 7, group: '日常词',
+        word: 'price', cn: '价格',
+        explain: '东西卖多少钱。',
+        where: '买东西先看',
+        ipa: '/praɪs/', syllables: 'price（单音节）',
+        cloze: '买东西先看它卖多少钱，就是看 ___ 。',
+        confusable: '结尾 ce 发 s 音。'
+      },
+      {
+        id: 'w33', day: 7, group: '日常词',
+        word: 'work', cn: '工作',
+        explain: '干活、上班。',
+        where: '找工作',
+        ipa: '/wɜːrk/', syllables: 'work（单音节）',
+        cloze: '干活、上班，叫 ___ 。',
+        confusable: 'workflow 里也有它。'
+      },
+      {
+        id: 'w34', day: 7, group: '日常词',
+        word: 'learn', cn: '学习',
+        explain: '学新东西。',
+        where: '每天在做的事',
+        ipa: '/lɜːrn/', syllables: 'learn（单音节）',
+        cloze: '学新东西这个动作，叫 ___ 。',
+        confusable: '注意 ea 组合。'
+      },
+      {
+        id: 'w35', day: 8, group: '日常词',
+        word: 'need', cn: '需要',
+        explain: '必须有、少不了。',
+        where: '跟 want 分清',
+        ipa: '/niːd/', syllables: 'need（单音节）',
+        cloze: '必须有、少不了，是 ___ 。',
+        confusable: 'need 是需要，want 是想要。'
+      },
+      {
+        id: 'w36', day: 8, group: '日常词',
+        word: 'tomorrow', cn: '明天',
+        explain: '今天的下一天。',
+        where: '约明天再说',
+        ipa: '/təˈmɒr.oʊ/', syllables: 'to + mor + row',
+        cloze: '今天的下一天，叫 ___ 。',
+        confusable: '中间双 r：to-mor-row。'
+      },
+      {
+        id: 'w37', day: 8, group: 'Python 词',
+        word: 'name', cn: '名字',
+        explain: '变量名、名称。',
+        where: 'name = "圣上"',
+        ipa: '/neɪm/', syllables: 'name（单音节）',
+        cloze: '给变量起的那个称呼，叫 ___ 。',
+        confusable: ''
+      },
+      {
+        id: 'w38', day: 8, group: 'Python 词',
+        word: 'score', cn: '分数',
+        explain: '成绩、得分。',
+        where: 'score = 80',
+        ipa: '/skɔːr/', syllables: 'score（单音节）',
+        cloze: '考试得的那个数，叫 ___ 。',
+        confusable: ''
+      },
+      {
+        id: 'w39', day: 8, group: 'Python 词',
+        word: 'print', cn: '打印 / 输出',
+        explain: '把内容显示出来。',
+        where: 'print(score)',
+        ipa: '/prɪnt/', syllables: 'print（单音节）',
+        cloze: '把内容显示到屏幕上，用 ___ 。',
+        confusable: '别拼成 pint，中间有 r。'
+      },
+      {
+        id: 'w40', day: 9, group: 'Python 词',
+        word: 'input', cn: '输入',
+        explain: '从键盘读进来。',
+        where: 'input("请输入分数")',
+        ipa: '/ˈɪn.pʊt/', syllables: 'in + put',
+        cloze: '从键盘把内容读进来，用 ___ 。',
+        confusable: 'in（进）+ put（放），反义词 output。读进来的都是文字。'
+      },
+      {
+        id: 'w41', day: 9, group: 'Python 词',
+        word: 'if', cn: '如果',
+        explain: '条件成立就执行。',
+        where: 'if score > 60:',
+        ipa: '/ɪf/', syllables: 'if（单音节）',
+        cloze: '“如果分数大于 60”，这个如果就是 ___ 。',
+        confusable: '带冒号，下一行空 4 格。'
+      },
+      {
+        id: 'w42', day: 9, group: 'Python 词',
+        word: 'else', cn: '否则',
+        explain: '条件不成立时执行。',
+        where: 'else: print("no")',
+        ipa: '/els/', syllables: 'else（单音节）',
+        cloze: '跟 if 搭档的“否则”，是 ___ 。',
+        confusable: '带冒号，下一行空 4 格。'
+      },
+      {
+        id: 'w43', day: 9, group: 'Python 词',
+        word: 'your', cn: '你的',
+        explain: '属于你的。',
+        where: 'your score',
+        ipa: '/jɔːr/', syllables: 'your（单音节）',
+        cloze: '“你的分数”里的“你的”，是 ___ 。',
+        confusable: ''
+      },
+      {
+        id: 'w44', day: 9, group: 'Python 词',
+        word: 'clear', cn: '清除',
+        explain: '把屏幕清干净。',
+        where: '外屋敲 clear',
+        ipa: '/klɪər/', syllables: 'clear（单音节）',
+        cloze: '在外屋把屏幕清干净，敲 ___ 。',
+        confusable: 'clear 是清除屏幕，del 是删除变量，别混。'
+      },
+      {
+        id: 'w45', day: 9, group: 'Python 词',
+        word: 'del', cn: '删除',
+        explain: '把一个变量删掉。',
+        where: 'del print',
+        ipa: '/del/', syllables: 'del（单音节）',
+        cloze: '把一个变量删掉，用 ___ 。',
+        confusable: 'del 是删除，clear 是清屏，别混。'
       }
     ];
 
@@ -1793,7 +1986,7 @@
           const dayWords = BUILTIN_WORDS.filter(w => w.day === merged.planDay);
           const studiedCount = dayWords.filter(w => (merged.stats[w.id]?.okCount || 0) > 0).length;
           if (studiedCount >= Math.min(3, dayWords.length)) {
-            merged.planDay = merged.planDay >= 5 ? 1 : merged.planDay + 1;
+            merged.planDay = merged.planDay >= 9 ? 1 : merged.planDay + 1;
           }
           merged.lastActiveDate = tk;
         }
@@ -2085,7 +2278,7 @@
         items = words
           .filter(w => getStat(w.id).hardPronounce)
           .map(w => ({ wordObj: w, reason: '念不顺专练', firstTry: true }));
-      } else if (/^day([1-5])$/.test(scope)) {
+      } else if (/^day([1-9])$/.test(scope)) {
         const d = Number(RegExp.$1);
         items = words
           .filter(w => w.day === d)
@@ -2191,7 +2384,7 @@
       elTabWord.textContent = words.length;
       const due = buildQueue('today').length;
       elTabDue.textContent = due;
-      elTopSub.textContent = `铁面考官 · 第 ${state.planDay}/5 天`;
+      elTopSub.textContent = `铁面考官 · 第 ${state.planDay}/9 天`;
     }
 
     function renderSlotBoard(typedValue = '') {
@@ -2380,7 +2573,7 @@
         btns.push(`<button class="btn-secondary accent" id="btnDrillWrongNow">趁热再考错词 (${wrongCount})</button>`);
       }
       if (state.scope === 'today') {
-        const nextDay = state.planDay >= 5 ? 1 : state.planDay + 1;
+        const nextDay = state.planDay >= 9 ? 1 : state.planDay + 1;
         btns.push(`<button class="btn-secondary" id="btnNextDay">加练第 ${nextDay} 天</button>`);
       }
       btns.push(`<button class="btn-secondary" id="btnRestartScope">本组重考一遍</button>`);
@@ -2391,7 +2584,7 @@
       if (bWrong) bWrong.onclick = () => startSession('wrong');
       const bNext = document.getElementById('btnNextDay');
       if (bNext) bNext.onclick = () => {
-        state.planDay = state.planDay >= 5 ? 1 : state.planDay + 1;
+        state.planDay = state.planDay >= 9 ? 1 : state.planDay + 1;
         saveState();
         renderScheduleGrid();
         startSession(`day${state.planDay}`);
@@ -2711,7 +2904,7 @@
     // =========================================================
     function renderScheduleGrid() {
       elPlanDayBadge.textContent = `当前第 ${state.planDay} 天`;
-      const days = [1, 2, 3, 4, 5];
+      const days = [1, 2, 3, 4, 5, 6, 7, 8, 9];
       elScheduleGrid.innerHTML = days.map(d => {
         const ws = BUILTIN_WORDS.filter(w => w.day === d);
         const mastered = ws.filter(w => (getStat(w.id).level || 0) >= 2).length;
